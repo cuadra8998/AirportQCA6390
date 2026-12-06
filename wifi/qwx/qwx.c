@@ -213,6 +213,65 @@ qwx_node_clear_peer_id(struct qwx_softc *sc, struct ath11k_peer *peer)
 	splx(s);
 }
 
+#ifdef __APPLE__
+/*
+ * Idle-crash hunt: the firmware asserted (cmnos_thread.c:494) 3-4 minutes
+ * after it started, idle or not. Log how full every ring is (entries between
+ * producer and consumer, hardware side read from the shared pointers) and
+ * which WMI events arrived, so a ring running full or empty shows up as a
+ * trend; also at the crash itself.
+ */
+void
+qwx_macos_ring_report(struct qwx_softc *sc, const char *why)
+{
+	struct ath11k_hal *hal = &sc->hal;
+	char line[480];
+	size_t n = 0;
+	int id, i;
+
+	sc->macos_ring_reports++;
+	for (id = 0; id < HAL_SRNG_RING_ID_MAX; id++) {
+		struct hal_srng *srng = &hal->srng_list[id];
+		uint32_t hp, tp, used;
+
+		if (!srng->initialized || srng->ring_size == 0 || srng->entry_size == 0)
+			continue;
+		if (srng->ring_dir == HAL_SRNG_DIR_SRC) {
+			hp = srng->u.src_ring.hp;
+			tp = srng->u.src_ring.tp_addr ? *(volatile uint32_t *)srng->u.src_ring.tp_addr : 0xffffffff;
+		} else {
+			hp = srng->u.dst_ring.hp_addr ? *srng->u.dst_ring.hp_addr : 0xffffffff;
+			tp = srng->u.dst_ring.tp;
+		}
+		if (hp == 0xffffffff || tp == 0xffffffff) {
+			n += snprintf(line + n, sizeof(line) - n, " %d%c:?", id,
+			    srng->ring_dir == HAL_SRNG_DIR_SRC ? 's' : 'd');
+		} else {
+			used = ((hp - tp) & (srng->ring_size - 1)) / srng->entry_size;
+			if (used == 0)
+				continue;	/* empty rings left out: "id(s|d):entries/size" */
+			n += snprintf(line + n, sizeof(line) - n, " %d%c:%u/%u", id,
+			    srng->ring_dir == HAL_SRNG_DIR_SRC ? 's' : 'd', used,
+			    srng->num_entries);
+		}
+		if (n >= sizeof(line) - 24) {
+			printf("%s: rings (%s):%s\n", sc->sc_dev.dv_xname, why, line);
+			n = 0;
+		}
+	}
+	printf("%s: rings (%s):%s\n", sc->sc_dev.dv_xname, why, n ? line : " all empty");
+
+	n = 0;
+	for (i = 0; i < (int)nitems(sc->macos_wmi_ev_id) && sc->macos_wmi_ev_cnt[i]; i++)
+		n += snprintf(line + n, sizeof(line) - n, " 0x%x:%u",
+		    sc->macos_wmi_ev_id[i], sc->macos_wmi_ev_cnt[i]);
+	printf("%s: wmi events since last report:%s other %u\n", sc->sc_dev.dv_xname,
+	    n ? line : " none", sc->macos_wmi_ev_other);
+	memset(sc->macos_wmi_ev_cnt, 0, sizeof(sc->macos_wmi_ev_cnt));
+	sc->macos_wmi_ev_other = 0;
+}
+#endif
+
 void
 qwx_free_peers(struct qwx_softc *sc)
 {
@@ -14475,6 +14534,22 @@ qwx_wmi_tlv_op_rx(struct qwx_softc *sc, struct mbuf *m)
 	id = (enum wmi_tlv_event_id)(FIELD_GET(WMI_CMD_HDR_CMD_ID, (cmd_hdr->cmd_id)));
 
 	m_adj(m, sizeof(struct wmi_cmd_hdr));
+#ifdef __APPLE__
+	{
+		int i;
+
+		for (i = 0; i < (int)nitems(sc->macos_wmi_ev_id); i++) {
+			if (sc->macos_wmi_ev_cnt[i] == 0)
+				sc->macos_wmi_ev_id[i] = id;
+			if (sc->macos_wmi_ev_id[i] == (uint32_t)id) {
+				sc->macos_wmi_ev_cnt[i]++;
+				break;
+			}
+		}
+		if (i == (int)nitems(sc->macos_wmi_ev_id))
+			sc->macos_wmi_ev_other++;
+	}
+#endif
 
 	switch (id) {
 		/* Process all the WMI events here */

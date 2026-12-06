@@ -1906,6 +1906,9 @@ struct qwx_softc {
 	uint32_t		macos_rx_delivered, macos_rx_dropped;
 	uint32_t		macos_crashes;
 	int			macos_crash_steps;	/* a crash is being handled: log + publish each teardown step */
+	/* WMI events by id since the last ring report (idle-crash hunt). */
+	uint32_t		macos_wmi_ev_id[12], macos_wmi_ev_cnt[12], macos_wmi_ev_other;
+	uint32_t		macos_ring_reports;
 #endif
 	struct {
 		u_char *data;
@@ -2073,6 +2076,7 @@ void	qwx_node_free(struct ieee80211com *, struct ieee80211_node *);
 #ifdef __APPLE__
 void	qwx_macos_crash_step(struct qwx_softc *, const char *);
 void	qwx_free_peers(struct qwx_softc *);
+void	qwx_macos_ring_report(struct qwx_softc *, const char *);
 #endif
 #endif
 int	qwx_set_key(struct ieee80211com *, struct ieee80211_node *,

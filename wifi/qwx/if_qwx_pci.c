@@ -321,6 +321,7 @@ struct qwx_pci_softc {
 	uint32_t		sc_ia_ce[16];		/* runs where copy engine pipe i had work */
 	uint32_t		sc_ia_dp;		/* runs where a DP ring group had work */
 	uint32_t		sc_ia_total;		/* handler runs since attach */
+	uint32_t		sc_ia_reports;		/* 5 s summaries: every 4th adds the ring report */
 	int			sc_ia_tripped;		/* the storm guard turned MSI off */
 	qwz_timeout_t		sc_poll_to;		/* poll mode: runs qwx_pci_intr every QWX_POLL_MS */
 	int			sc_polling;
@@ -3736,6 +3737,7 @@ qwx_macos_crash_snapshot(struct qwx_softc *sc)
 	printf("%s: crash: interrupts %u since attach, %u in the current second (mhi %u dp %u), %s\n",
 	    sc->sc_dev.dv_xname, psc->sc_ia_total, psc->sc_ia_calls, psc->sc_ia_mhi,
 	    psc->sc_ia_dp, psc->sc_polling ? "poll mode" : "MSI");
+	qwx_macos_ring_report(sc, "at the crash");
 }
 
 /*
@@ -4698,6 +4700,8 @@ qwx_pci_intr_account(struct qwx_pci_softc *psc, int mhi, uint32_t ce, int dp)
 			    psc->sc_ia_ce[4], psc->sc_ia_ce[5], psc->sc_ia_ce[6], psc->sc_ia_ce[7],
 			    psc->sc_ia_ce[8], psc->sc_ia_total);
 			psc->sc_ia_log_ns = now;
+			if (++psc->sc_ia_reports % 4 == 0)
+				qwx_macos_ring_report(sc, "20 s");
 		}
 		psc->sc_ia_win_ns = now;
 		psc->sc_ia_calls = psc->sc_ia_mhi = psc->sc_ia_dp = 0;
