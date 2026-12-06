@@ -282,6 +282,15 @@ qwx_init(struct ifnet *ifp)
 		splx(s);
 		return EIO;
 	}
+	if (sc->macos_fw_crashed && !(ifp->if_flags & IFF_RUNNING)) {
+		/* A crash the init task could not handle (lock busy): tear down here, then boot the firmware. */
+		printf("%s: crash: restarting the firmware from interface up\n",
+		    sc->sc_dev.dv_xname);
+		sc->macos_fw_up = 0;
+		sc->macos_vif_up = 0;
+		qwx_core_deinit(sc);
+		sc->macos_fw_crashed = 0;
+	}
 	if (sc->macos_fw_up)
 		goto macos_fw_running;	/* Linux model: no second firmware boot */
 #endif
@@ -16633,8 +16642,16 @@ qwx_dp_tx_complete_msdu(struct qwx_softc *sc, struct dp_tx_ring *tx_ring,
 #endif
 	if (ts->buf_rel_source != HAL_WBM_REL_SRC_MODULE_TQM) {
 		/* Must not happen */
+#ifdef __APPLE__
+		sc->macos_tx_err++;
+#endif
 		return;
 	}
+#ifdef __APPLE__
+	sc->macos_tx_done++;
+	if (ts->status != HAL_WBM_TQM_REL_REASON_FRAME_ACKED)
+		sc->macos_tx_notacked++;
+#endif
 
 	if (tx_data->m) {
 		bus_dmamap_unload(sc->sc_dmat, tx_data->map);
@@ -18085,6 +18102,9 @@ qwx_dp_rx_deliver_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu)
 	}
 #endif
 	ni = ieee80211_find_rxnode(ic, wh);
+#ifdef __APPLE__
+	sc->macos_rx_delivered++;
+#endif
 
 #if NBPFILTER > 0
 	if (sc->sc_drvbpf != NULL) {
@@ -18149,6 +18169,7 @@ qwx_dp_rx_process_received_packets(struct qwx_softc *sc,
 #ifdef __APPLE__
 			static unsigned int nfail;
 
+			sc->macos_rx_dropped++;
 			if (nfail++ < 20)
 				printf("%s: join: rx msdu dropped: process error %d\n",
 				    sc->sc_dev.dv_xname, ret);
@@ -19042,9 +19063,12 @@ qwx_dp_service_srng(struct qwx_softc *sc, int grp_id)
 			c_ns = now;
 		if (now - c_ns >= 5000000000ULL) {
 			if (sc->sc_ic.ic_state >= IEEE80211_S_AUTH || c_rx || c_err || c_wbm || c_dmaerr)
-				printf("%s: join: dp rings in 5 s: rx %u reo-exception %u wbm-error %u rxdma-error %u (state %s)\n",
+				printf("%s: join: dp rings in 5 s: rx %u reo-exception %u wbm-error %u rxdma-error %u (state %s) | totals: tx sent %u full %u done %u not-acked %u err %u, rx delivered %u dropped %u\n",
 				    sc->sc_dev.dv_xname, c_rx, c_err, c_wbm, c_dmaerr,
-				    ieee80211_state_name[sc->sc_ic.ic_state]);
+				    ieee80211_state_name[sc->sc_ic.ic_state],
+				    sc->macos_tx_sent, sc->macos_tx_full, sc->macos_tx_done,
+				    sc->macos_tx_notacked, sc->macos_tx_err,
+				    sc->macos_rx_delivered, sc->macos_rx_dropped);
 			c_rx = c_err = c_wbm = c_dmaerr = 0;
 			c_ns = now;
 		}
@@ -25044,6 +25068,11 @@ qwx_init_task(void *arg)
 	 * we are being reconfigured or reset already.
 	 */
 	if (rw_enter(&sc->ioctl_rwl, RW_WRITE | RW_NOSLEEP) != 0) {
+#ifdef __APPLE__
+		if (sc->macos_fw_crashed)
+			printf("%s: crash: recovery waits for the interface lock; the next interface up restarts the firmware\n",
+			    sc->sc_dev.dv_xname);
+#endif
 		splx(s);
 		return;
 	}
@@ -26236,6 +26265,9 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	tx_ring = &dp->tx_ring[ti.ring_id];
 
 	if (tx_ring->queued >= sc->hw_params.tx_ring_size) {
+#ifdef __APPLE__
+		sc->macos_tx_full++;
+#endif
 		m_freem(m);
 		return ENOSPC;
 	}
@@ -26243,6 +26275,9 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	msdu_id = tx_ring->cur;
 	tx_data = &tx_ring->data[msdu_id];
 	if (tx_data->m != NULL) {
+#ifdef __APPLE__
+		sc->macos_tx_full++;
+#endif
 		m_freem(m);
 		return ENOSPC;
 	}
@@ -26384,6 +26419,9 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 #endif
 		bus_dmamap_unload(sc->sc_dmat, tx_data->map);
 		m_freem(m);
+#ifdef __APPLE__
+		sc->macos_tx_full++;	/* no TCL descriptor */
+#endif
 		return ENOMEM;
 	}
 
@@ -26401,6 +26439,9 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 #endif
 	tx_ring->queued++;
 	tx_ring->cur = (tx_ring->cur + 1) % sc->hw_params.tx_ring_size;
+#ifdef __APPLE__
+	sc->macos_tx_sent++;
+#endif
 
 	if (tx_ring->queued >= sc->hw_params.tx_ring_size - 1)
 		sc->qfullmsk |= (1 << ti.ring_id); 

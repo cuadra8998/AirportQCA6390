@@ -455,6 +455,11 @@ int	qwx_mhi_fw_load_bhie(struct qwx_pci_softc *, uint8_t *, size_t);
 void	qwx_rddm_prepare(struct qwx_pci_softc *);
 #ifdef QWX_DEBUG
 void	qwx_rddm_task(void *);
+#elif defined(__APPLE__)
+void	qwx_macos_rddm_task(void *);
+#endif
+#ifdef __APPLE__
+void	qwx_macos_crash_snapshot(struct qwx_softc *);
 #endif
 void *	qwx_pci_event_ring_get_elem(struct qwx_pci_event_ring *, uint64_t);
 void	qwx_pci_intr_ctrl_event_mhi(struct qwx_pci_softc *, uint32_t);
@@ -1080,6 +1085,8 @@ unsupported_wcn6855_soc:
 #endif
 #ifdef QWX_DEBUG
 	task_set(&psc->rddm_task, qwx_rddm_task, psc);
+#elif defined(__APPLE__)
+	task_set(&psc->rddm_task, qwx_macos_rddm_task, psc);
 #endif
 	ic->ic_phytype = IEEE80211_T_OFDM;	/* not only, but not used */
 	ic->ic_opmode = IEEE80211_M_STA;	/* default to BSS mode */
@@ -3613,8 +3620,23 @@ qwx_rddm_prepare(struct qwx_pci_softc *psc)
 	size_t nseg, remain, vec_size;
 	int i;
 
+#ifdef __APPLE__
+	/*
+	 * Allocated once, but the BHIE RX vector registers must be programmed
+	 * after every chip reset (crash recovery resets the chip): returning
+	 * early left a second crash without a dump.
+	 */
+	if (psc->rddm_data != NULL) {
+		nseg = howmany(len, chunk_size);
+		vec_size = nseg * sizeof(*vec);
+		data_adm = psc->rddm_data;
+		vec_adm = psc->rddm_vec;
+		goto program;
+	}
+#else
 	if (psc->rddm_data != NULL)
 		return; /* already allocated */
+#endif
 
 	nseg = howmany(len, chunk_size);
 	if (nseg == 0) {
@@ -3653,6 +3675,9 @@ qwx_rddm_prepare(struct qwx_pci_softc *psc)
 			vec[i].size = remain;
 	}
 
+#ifdef __APPLE__
+program:
+#endif
 	/* Set vector physical address and length. */
 	paddr = QWX_DMA_DVA(vec_adm);
 	qwx_pci_write(sc, psc->bhie_off + MHI_BHIE_RXVECADDR_HIGH_OFFS,
@@ -3674,6 +3699,148 @@ qwx_rddm_prepare(struct qwx_pci_softc *psc)
 	psc->rddm_data = data_adm;
 	psc->rddm_vec = vec_adm;
 }
+
+#ifdef __APPLE__
+/* Everything the driver knows at the moment of a firmware crash, into the log ring. */
+void
+qwx_macos_crash_snapshot(struct qwx_softc *sc)
+{
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)sc;
+	struct ieee80211com *ic = &sc->sc_ic;
+	int i;
+
+	sc->macos_crashes++;
+	printf("%s: crash #%u: state %s, channel %d, rssi %d, flags 0x%x, if_flags 0x%x\n",
+	    sc->sc_dev.dv_xname, sc->macos_crashes, ieee80211_state_name[ic->ic_state],
+	    ic->ic_bss && ic->ic_bss->ni_chan ? ieee80211_chan2ieee(ic, ic->ic_bss->ni_chan) : -1,
+	    ic->ic_bss ? ic->ic_bss->ni_rssi : 0, (unsigned)sc->sc_flags,
+	    (unsigned)ic->ic_if.if_flags);
+	printf("%s: crash: tx sent %u full %u done %u not-acked %u err %u; rx delivered %u dropped %u; mgmt queued %d\n",
+	    sc->sc_dev.dv_xname, sc->macos_tx_sent, sc->macos_tx_full,
+	    sc->macos_tx_done, sc->macos_tx_notacked, sc->macos_tx_err,
+	    sc->macos_rx_delivered, sc->macos_rx_dropped, sc->sc_vif.txmgmt.queued);
+	for (i = 0; i < DP_TCL_NUM_RING_MAX; i++)
+		printf("%s: crash: tx ring %d queued %d cur %d\n", sc->sc_dev.dv_xname,
+		    i, sc->dp.tx_ring[i].queued, sc->dp.tx_ring[i].cur);
+	printf("%s: crash: interrupts %u since attach, %u in the current second (mhi %u dp %u), %s\n",
+	    sc->sc_dev.dv_xname, psc->sc_ia_total, psc->sc_ia_calls, psc->sc_ia_mhi,
+	    psc->sc_ia_dp, psc->sc_polling ? "poll mode" : "MSI");
+}
+#endif
+
+#if defined(__APPLE__) && !defined(QWX_DEBUG)
+/*
+ * Firmware crash capture (macOS). On RDDM the chip copies its memory into the
+ * BHIE RX vector qwx_rddm_prepare() armed at firmware load. Wait for the
+ * transfer, publish the dump as the I/O Registry property QwxRDDM on the
+ * controller (`ioreg -l -w0 -r -k QwxRDDM`), log the assert/exception text
+ * found in it plus a counter snapshot to the log ring, then queue the recovery
+ * (qwx_init_task), which resets the chip.
+ */
+static int
+qwx_rddm_interesting(const char *s, size_t n)
+{
+	static const char *const keys[] = { "assert", "ASSERT", "Assert", "xception",
+	    "XCEPTION", "fatal", "FATAL", "Fatal", "panic", "PANIC", "crash", "CRASH",
+	    "err_fatal", ".c:", ".c\"", ".cpp", "line ", "Line ", "PC ", "pc:", "lr:" };
+	size_t i, k, kl;
+
+	for (k = 0; k < nitems(keys); k++) {
+		kl = strlen(keys[k]);
+		for (i = 0; i + kl <= n; i++)
+			if (memcmp(s + i, keys[k], kl) == 0)
+				return 1;
+	}
+	return 0;
+}
+
+void
+qwx_macos_rddm_task(void *arg)
+{
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)arg;
+	struct qwx_softc *sc = &psc->sc_sc;
+	uint32_t reg, state = MHI_BHIE_RXVECSTATUS_STATUS_RESET;
+	const size_t len = QWX_RDDM_DUMP_SIZE;
+	uint8_t *rddm;
+	size_t used, i, start;
+	int tries, nstr = 0, s = splnet();
+	char line[168];
+	static int ident;
+
+	printf("%s: crash: firmware entered RDDM; ee 0x%x mhi state 0x%x\n",
+	    sc->sc_dev.dv_xname, psc->bhi_ee, psc->mhi_state);
+	qwx_macos_crash_snapshot(sc);
+
+	if (psc->rddm_data == NULL) {
+		printf("%s: crash: no dump buffer was armed (allocation failed at firmware load)\n",
+		    sc->sc_dev.dv_xname);
+		goto recover;
+	}
+	/* Up to 3 s, with the gate released between reads (the transfer is the chip's). */
+	for (tries = 0; tries < 30; tries++) {
+		reg = qwx_pci_read(sc, psc->bhie_off + MHI_BHIE_RXVECSTATUS_OFFS);
+		state = (reg & MHI_BHIE_RXVECSTATUS_STATUS_BMSK) >>
+		    MHI_BHIE_RXVECSTATUS_STATUS_SHFT;
+		if (state == MHI_BHIE_RXVECSTATUS_STATUS_XFER_COMPL ||
+		    state == MHI_BHIE_RXVECSTATUS_STATUS_ERROR)
+			break;
+		tsleep_nsec(&ident, 0, "qwxrddm", MSEC_TO_NSEC(100));
+	}
+	printf("%s: crash: dump transfer %s after %d ms (status reg 0x%08x)\n",
+	    sc->sc_dev.dv_xname,
+	    state == MHI_BHIE_RXVECSTATUS_STATUS_XFER_COMPL ? "complete" :
+	    state == MHI_BHIE_RXVECSTATUS_STATUS_ERROR ? "FAILED" : "not finished",
+	    tries * 100, reg);
+
+	bus_dmamap_sync(sc->sc_dmat, QWX_DMA_MAP(psc->rddm_data), 0, len,
+	    BUS_DMASYNC_POSTREAD);
+	rddm = (uint8_t *)QWX_DMA_KVA(psc->rddm_data);
+
+	/* Publish up to the last non-zero 4 KB page. */
+	for (used = len; used > 0; used -= MIN(used, (size_t)4096)) {
+		size_t from = used - MIN(used, (size_t)4096);
+
+		for (i = from; i < used && rddm[i] == 0; i++)
+			;
+		if (i < used)
+			break;
+	}
+	if (used > 0) {
+		if (qwz_compat_publish_blob("QwxRDDM", rddm, used) == 0)
+			printf("%s: crash: dump of %zu bytes published as I/O Registry property QwxRDDM\n",
+			    sc->sc_dev.dv_xname, used);
+		qwz_hexdump("crash dump head", rddm, 64, 0);
+	} else
+		printf("%s: crash: the dump buffer is empty\n", sc->sc_dev.dv_xname);
+
+	/* The firmware's own words: printable runs that look like an assert or exception. */
+	for (i = 0; i < used && nstr < 40; ) {
+		if (rddm[i] < 0x20 || rddm[i] > 0x7e) {
+			i++;
+			continue;
+		}
+		start = i;
+		while (i < used && rddm[i] >= 0x20 && rddm[i] <= 0x7e)
+			i++;
+		if (i - start >= 6 &&
+		    qwx_rddm_interesting((const char *)rddm + start, i - start)) {
+			size_t n = MIN(i - start, sizeof(line) - 1);
+
+			memcpy(line, rddm + start, n);
+			line[n] = '\0';
+			printf("%s: crash: text @0x%zx: %s\n", sc->sc_dev.dv_xname, start, line);
+			nstr++;
+		}
+	}
+	if (used > 0 && nstr == 0)
+		printf("%s: crash: no assert/exception text found in the dump\n", sc->sc_dev.dv_xname);
+	qwz_log_publish();
+
+recover:
+	splx(s);
+	task_add(systq, &sc->init_task);
+}
+#endif
 
 #ifdef QWX_DEBUG
 void
@@ -4332,11 +4499,12 @@ qwx_pci_intr(void *arg)
 		 */
 		if (!sc->macos_fw_crashed &&
 		    !test_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags)) {
-			printf("%s: fatal firmware error: scheduling a firmware restart\n",
+			printf("%s: fatal firmware error: reading the crash dump, then restarting the firmware\n",
 			    sc->sc_dev.dv_xname);
 			set_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
 			sc->macos_fw_crashed = 1;
-			task_add(systq, &sc->init_task);
+			/* The dump must be read before the recovery resets the chip; the task queues the recovery. */
+			task_add(systq, &psc->rddm_task);
 		}
 #else
 		printf("%s: fatal firmware error\n",
