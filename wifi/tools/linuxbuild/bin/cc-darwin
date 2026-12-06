@@ -14,5 +14,10 @@ done
 # Xcode supplies libkmodc++ and libcc_kext. On x86_64 both have nothing a kext needs
 # (C++ init is the kernel's; builtins are checked after the link), so empty archives
 # from setup-toolchain.sh stand in, searched after the build's own -L paths.
+# Upstream LLVM lowers global destructors on Darwin to __cxa_atexit, which the kernel
+# does not export (OpenCore: "Invalid Parameter"). Every kext link gets a private
+# __cxa_atexit (../kext_cxa_atexit.c, built by setup-toolchain.sh); see that file.
+extra=()
+for a in "${args[@]}"; do [ "$a" = -kext ] && extra=("$KEXTTOOLS/lib/kext/kext_cxa_atexit.o"); done
 exec "$DRV" -target x86_64-apple-macos13.0 --ld-path="$KEXTTOOLS/bin/x86_64-apple-darwin-ld" \
-  -Wno-unused-command-line-argument "${args[@]}" -L"$KEXTTOOLS/lib/kext"
+  -Wno-unused-command-line-argument "${args[@]}" ${extra[@]+"${extra[@]}"} -L"$KEXTTOOLS/lib/kext"

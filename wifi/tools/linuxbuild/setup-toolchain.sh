@@ -47,5 +47,7 @@ box /usr/bin/clang -target x86_64-apple-macos13.0 -c "$P/lib/kext/empty.c" -o "$
 for l in libkmodc++.a libcc_kext.a; do
   [ -f "$P/lib/kext/$l" ] || box "$P/bin/x86_64-apple-darwin-ar" rcs "$P/lib/kext/$l" "$P/lib/kext/empty.o"
 done
+box /usr/bin/clang -target x86_64-apple-macos13.0 -mkernel -O2 \
+  -c "$(cd "$(dirname "$0")" && pwd)/kext_cxa_atexit.c" -o "$P/lib/kext/kext_cxa_atexit.o"
 box "$P/bin/x86_64-apple-darwin-ld" -v 2>&1 | head -1
 echo "toolchain ready in $P; build with tools/linuxbuild/build-linux.sh"
