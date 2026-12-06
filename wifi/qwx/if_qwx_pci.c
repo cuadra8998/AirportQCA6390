@@ -50,32 +50,7 @@
  * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "bpfilter.h"
-
-#include <sys/param.h>
-#include <sys/mbuf.h>
-#include <sys/lock.h>
-#include <sys/socket.h>
-#include <sys/systm.h>
-#include <sys/malloc.h>
-#include <sys/device.h>
-#include <sys/endian.h>
-
-#include <machine/bus.h>
-#include <machine/intr.h>
-
-#include <net/if.h>
-#include <net/if_media.h>
-
-#include <netinet/in.h>
-#include <netinet/if_ether.h>
-
-#include <net80211/ieee80211_var.h>
-#include <net80211/ieee80211_radiotap.h>
-
-#include <dev/pci/pcireg.h>
-#include <dev/pci/pcivar.h>
-#include <dev/pci/pcidevs.h>
+#include "qwz_compat.h"	/* macOS: replaces the OpenBSD kernel headers (shared with qwz) */
 
 /* XXX linux porting goo */
 #ifdef __LP64__
@@ -93,10 +68,10 @@
 
 /* #define QWX_DEBUG */
 
-#include <dev/ic/qwxreg.h>
-#include <dev/ic/qwxvar.h>
+#include "qwxreg.h"
+#include "qwxvar.h"
 
-#ifdef QWX_DEBUG 
+#if defined(QWX_DEBUG) && !defined(__APPLE__)
 /* Headers needed for RDDM dump */
 #include <sys/namei.h>
 #include <sys/pledge.h>
@@ -1289,13 +1264,13 @@ qwx_pci_alloc_xfer_ring(struct qwx_softc *sc, struct qwx_pci_xfer_ring *ring,
 			}
 
 			MCLGETL(m, M_DONTWAIT, QWX_PCI_XFER_MAX_DATA_SIZE);
-			if ((m->m_flags & M_EXT) == 0) {
+			if ((M_FLAGS(m) & M_EXT) == 0) {
 				m_freem(m);
 				err = ENOBUFS;
 				goto fail;
 			}
 
-			m->m_len = m->m_pkthdr.len = QWX_PCI_XFER_MAX_DATA_SIZE;
+			M_SETLEN(m, QWX_PCI_XFER_MAX_DATA_SIZE);
 			err = bus_dmamap_load_mbuf(sc->sc_dmat, xfer->map,
 			    m, BUS_DMA_READ | BUS_DMA_NOWAIT);
 			if (err) {
@@ -2772,9 +2747,9 @@ qwx_mhi_submit_xfer(struct qwx_softc *sc, struct mbuf *m)
 	if (ring->queued >= ring->num_elements)
 		return 1;
 
-	if (m->m_pkthdr.len > QWX_PCI_XFER_MAX_DATA_SIZE) {
+	if (M_PKTLEN(m) > QWX_PCI_XFER_MAX_DATA_SIZE) {
 		/* TODO: chunk xfers */
-		printf("%s: xfer too large: %d bytes\n", __func__, m->m_pkthdr.len);
+		printf("%s: xfer too large: %d bytes\n", __func__, M_PKTLEN(m));
 		return 1;
 
 	}
@@ -2807,14 +2782,14 @@ qwx_mhi_submit_xfer(struct qwx_softc *sc, struct mbuf *m)
 		}
 	}
 
-	bus_dmamap_sync(sc->sc_dmat, xfer->map, 0, m->m_pkthdr.len,
+	bus_dmamap_sync(sc->sc_dmat, xfer->map, 0, M_PKTLEN(m),
 	    BUS_DMASYNC_PREWRITE);
 
 	xfer->m = m;
 	paddr = xfer->map->dm_segs[0].ds_addr;
 
 	e->ptr = htole64(paddr);
-	e->dword[0] = htole32((m->m_pkthdr.len << MHI_TRE0_DATA_LEN_SHFT) &
+	e->dword[0] = htole32((M_PKTLEN(m) << MHI_TRE0_DATA_LEN_SHFT) &
 	    MHI_TRE0_DATA_LEN_MASK);
 	e->dword[1] = htole32(MHI_TRE1_DATA_IEOT |
 	    MHI_TRE1_DATA_TYPE_TRANSFER << MHI_TRE1_DATA_TYPE_SHIFT);
@@ -4003,10 +3978,10 @@ qwx_pci_intr_data_event_tx(struct qwx_pci_softc *psc, struct qwx_mhi_ring_elemen
 			if (ring->rp == evrp)
 				len = evlen;
 			else
-				len = xfer->m->m_pkthdr.len;
+				len = M_PKTLEN(xfer->m);
 
 			bus_dmamap_sync(sc->sc_dmat, xfer->map, 0,
-			    xfer->m->m_pkthdr.len, BUS_DMASYNC_POSTREAD);
+			    M_PKTLEN(xfer->m), BUS_DMASYNC_POSTREAD);
 #ifdef QWX_DEBUG
 			{
 			int i;
@@ -4030,10 +4005,9 @@ qwx_pci_intr_data_event_tx(struct qwx_pci_softc *psc, struct qwx_mhi_ring_elemen
 				qwx_qrtr_recv_msg(sc, xfer->m);
 
 				/* Reset RX mbuf instead of free/alloc */
-				KASSERT(xfer->m->m_next == NULL);
+				KASSERT(mbuf_next(xfer->m) == NULL);
 				xfer->m->m_data = o_data;
-				xfer->m->m_len = xfer->m->m_pkthdr.len =
-				    QWX_PCI_XFER_MAX_DATA_SIZE;
+				M_SETLEN(xfer->m, QWX_PCI_XFER_MAX_DATA_SIZE);
 
 				paddr = xfer->map->dm_segs[0].ds_addr;
 

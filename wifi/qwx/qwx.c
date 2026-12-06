@@ -54,37 +54,10 @@
  * Driver for Qualcomm Technologies 802.11ax chipset.
  */
 
-#include "bpfilter.h"
-
-#include <sys/types.h>
-#include <sys/param.h>
-#include <sys/device.h>
-#include <sys/rwlock.h>
-#include <sys/systm.h>
-#include <sys/socket.h>
-#include <sys/sockio.h>
-
-#include <sys/refcnt.h>
-#include <sys/task.h>
-
-#include <machine/bus.h>
-#include <machine/intr.h>
-
-#ifdef __HAVE_FDT
-#include <dev/ofw/openfirm.h>
+#include "qwz_compat.h"	/* macOS: replaces the OpenBSD kernel headers (shared with qwz) */
+#ifdef __APPLE__
+#include <pexpert/pexpert.h>
 #endif
-
-#if NBPFILTER > 0
-#include <net/bpf.h>
-#endif
-#include <net/if.h>
-#include <net/if_media.h>
-
-#include <netinet/in.h>
-#include <netinet/if_ether.h>
-
-#include <net80211/ieee80211_var.h>
-#include <net80211/ieee80211_radiotap.h>
 
 /* XXX linux porting goo */
 #ifdef __LP64__
@@ -101,9 +74,8 @@
 #define test_bit(i, a)  ((a) & (1 << (i)))
 #define clear_bit(i, a) ((a)) &= ~(1 << (i))
 #define set_bit(i, a)   ((a)) |= (1 << (i))
-#define container_of(ptr, type, member) ({			\
-	const __typeof( ((type *)0)->member ) *__mptr = (ptr);	\
-	(type *)( (char *)__mptr - offsetof(type,member) );})
+#define container_of(ptr, type, member) \
+	((type *)((char *)(ptr) - offsetof(type, member)))	/* macOS: C++-safe */
 
 static inline uint8_t
 hweight8(uint8_t x)
@@ -116,8 +88,13 @@ hweight8(uint8_t x)
 
 /* #define QWX_DEBUG */
 
-#include <dev/ic/qwxreg.h>
-#include <dev/ic/qwxvar.h>
+#include "qwxreg.h"
+#include "qwxvar.h"
+
+#ifdef __APPLE__
+/* itl80211 defines this in ieee80211_node.c without a header prototype. */
+void ieee80211_node_switch_bss(struct ieee80211com *, struct ieee80211_node *);
+#endif
 
 #ifdef QWX_DEBUG
 uint32_t	qwx_debug = 0
@@ -207,7 +184,7 @@ qwx_node_clear_peer_id(struct qwx_softc *sc, struct ath11k_peer *peer)
 	if (nq->peer_id == peer->peer_id)
 		nq->peer_id = HAL_INVALID_PEERID;
 
-	RBT_FOREACH(ni, ieee80211_tree, &ic->ic_tree) {
+	RB_FOREACH(ni, ieee80211_tree, &ic->ic_tree) {
 		nq = (struct qwx_node *)ni;
 		if (nq->peer_id == peer->peer_id)
 			nq->peer_id = HAL_INVALID_PEERID;
@@ -236,7 +213,7 @@ int
 qwx_init(struct ifnet *ifp)
 {
 	int error;
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 	struct ieee80211com *ic = &sc->sc_ic;
 	int s = splnet();
 
@@ -317,8 +294,7 @@ qwx_init(struct ifnet *ifp)
 			    sc->sc_dev.dv_xname, ether_sprintf(ic->ic_myaddr),
 			    error);
 
-		ieee80211_media_init(ifp, ieee80211_media_change,
-		    ieee80211_media_status);
+		ieee80211_media_init(ifp);	/* macOS: itl80211 fills in the callbacks */
 	}
 
 	if (ifp->if_flags & IFF_UP) {
@@ -366,7 +342,7 @@ qwx_del_task(struct qwx_softc *sc, struct taskq *taskq, struct task *task)
 void
 qwx_mfp_leave_done(struct ieee80211com *ic, struct ieee80211_node *ni)
 {
-	struct qwx_softc *sc = ic->ic_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 	struct ifnet *ifp = &ic->ic_if;
 
 	if ((ifp->if_flags & IFF_RUNNING) &&
@@ -381,7 +357,7 @@ void
 qwx_mfp_leave(struct qwx_softc *sc)
 {
 	struct ieee80211com *ic = &sc->sc_ic;
-	struct ieee80211_node *ni = (void *)ic->ic_bss;
+	struct ieee80211_node *ni = (struct ieee80211_node *)((void *)ic->ic_bss);
 
 	ic->ic_xflags |= IEEE80211_F_TX_MGMT_ONLY;
 	sc->deauth_sent = 0;
@@ -439,7 +415,7 @@ qwx_vif_purge(struct qwx_softc *sc)
 void
 qwx_stop(struct ifnet *ifp)
 {
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 	struct ieee80211com *ic = &sc->sc_ic;
 	int s = splnet();
 	int was_running;
@@ -534,7 +510,7 @@ qwx_free_firmware(struct qwx_softc *sc)
 int
 qwx_ioctl(struct ifnet *ifp, u_long cmd, caddr_t data)
 {
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 	int s, err = 0;
 
 	/*
@@ -642,7 +618,7 @@ qwx_tx(struct qwx_softc *sc, struct mbuf *m, struct ieee80211_node *ni)
 void
 qwx_start(struct ifnet *ifp)
 {
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct ieee80211_node *ni;
 	struct ether_header *eh;
@@ -661,7 +637,7 @@ qwx_start(struct ifnet *ifp)
 		/* need to send management frames even if we're not RUNning */
 		m = mq_dequeue(&ic->ic_mgtq);
 		if (m) {
-			ni = m->m_pkthdr.ph_cookie;
+			ni = ((struct ieee80211_node *)mbuf_pkthdr_rcvif(m));
 			goto sendit;
 		}
 
@@ -672,7 +648,7 @@ qwx_start(struct ifnet *ifp)
 		m = ifq_dequeue(&ifp->if_snd);
 		if (!m)
 			break;
-		if (m->m_len < sizeof (*eh) &&
+		if (M_LEN(m) < sizeof (*eh) &&
 		    (m = m_pullup(m, sizeof (*eh))) == NULL) {
 			ifp->if_oerrors++;
 			continue;
@@ -705,7 +681,7 @@ qwx_start(struct ifnet *ifp)
 void
 qwx_watchdog(struct ifnet *ifp)
 {
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 
 	ifp->if_timer = 0;
 
@@ -727,7 +703,7 @@ int
 qwx_queue_setkey_cmd(struct ieee80211com *ic, struct ieee80211_node *ni,
     struct ieee80211_key *k, int cmd)
 {
-	struct qwx_softc *sc = ic->ic_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 	struct qwx_setkey_task_arg *a;
 
 	if (sc->setkey_nkeys >= nitems(sc->setkey_arg) ||
@@ -748,7 +724,7 @@ int
 qwx_set_key(struct ieee80211com *ic, struct ieee80211_node *ni,
     struct ieee80211_key *k)
 {
-	struct qwx_softc *sc = ic->ic_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 
 	if (test_bit(ATH11K_FLAG_HW_CRYPTO_DISABLED, sc->sc_flags) ||
 	    k->k_cipher == IEEE80211_CIPHER_WEP40 ||
@@ -763,7 +739,7 @@ void
 qwx_delete_key(struct ieee80211com *ic, struct ieee80211_node *ni,
     struct ieee80211_key *k)
 {
-	struct qwx_softc *sc = ic->ic_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 
 	if (test_bit(ATH11K_FLAG_HW_CRYPTO_DISABLED, sc->sc_flags) ||
 	    k->k_cipher == IEEE80211_CIPHER_WEP40 ||
@@ -994,7 +970,7 @@ qwx_del_sta_key(struct qwx_softc *sc, struct ieee80211_node *ni,
 void
 qwx_setkey_task(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct qwx_setkey_task_arg *a;
 	int err = 0, s = splnet();
@@ -1114,7 +1090,7 @@ int
 qwx_newstate(struct ieee80211com *ic, enum ieee80211_state nstate, int arg)
 {
 	struct ifnet *ifp = &ic->ic_if;
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 
 	/* We may get triggered by received frames during qwx_stop(). */
 	if (test_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags) ||
@@ -1272,9 +1248,11 @@ out:
 	splx(s);
 }
 
+#ifndef __APPLE__
 struct cfdriver qwx_cd = {
 	NULL, "qwx", DV_IFNET
 };
+#endif
 
 void
 qwx_init_wmi_config_qca6390(struct qwx_softc *sc,
@@ -6217,8 +6195,7 @@ const struct qmi_elem_info qmi_wlanfw_shadow_reg_cfg_s_v01_ei[] = {
 					   offset),
 	},
 	{
-		.data_type	= QMI_EOTI,
-		.array_type	= QMI_COMMON_TLV_TYPE,
+		.data_type	= QMI_EOTI,	/* macOS: .array_type = QMI_COMMON_TLV_TYPE dropped (C++ enum; 0 is NO_ARRAY) */
 	},
 };
 
@@ -6451,7 +6428,7 @@ const struct qmi_elem_info qmi_wlanfw_wlan_cfg_resp_msg_v01_ei[] = {
 int
 qwx_ce_intr(void *arg)
 {
-	struct qwx_ce_pipe *pipe = arg;
+	struct qwx_ce_pipe *pipe = (struct qwx_ce_pipe *)(arg);
 	struct qwx_softc *sc = pipe->sc;
 
 	if (!test_bit(ATH11K_FLAG_CE_IRQ_ENABLED, sc->sc_flags) ||
@@ -6467,7 +6444,7 @@ qwx_ce_intr(void *arg)
 int
 qwx_ext_intr(void *arg)
 {
-	struct qwx_ext_irq_grp *irq_grp = arg;
+	struct qwx_ext_irq_grp *irq_grp = (struct qwx_ext_irq_grp *)(arg);
 	struct qwx_softc *sc = irq_grp->sc;
 
 	if (!test_bit(ATH11K_FLAG_EXT_IRQ_ENABLED, sc->sc_flags)) {
@@ -6783,7 +6760,7 @@ qwx_qmi_decode_datalen(struct qwx_softc *sc, size_t *used, uint32_t *datalen,
 		    sc->sc_dev.dv_xname, ei->tlv_type);
 		return -1;
 	}
-	memcpy(output + ei->offset, datalen, sizeof(*datalen));
+	memcpy(((uint8_t *)output) + ei->offset, datalen, sizeof(*datalen));
 	return 0;
 }
 
@@ -6848,7 +6825,7 @@ qwx_qmi_decode_string(struct qwx_softc *sc, size_t *used_total,
 
 	memcpy(output, p, len);
 
-	p = output;
+	p = (uint8_t *)(output);
 	p[len] = '\0';
 	DNPRINTF(QWX_D_QMI, "%s: string (len %u): %s\n", __func__, len, p);
 
@@ -6938,7 +6915,7 @@ qwx_qmi_decode_struct(struct qwx_softc *sc, size_t *used_total,
 		    ei->data_type, ei->elem_size, ei->elem_size, remain);
 		switch (ei->data_type) {
 		case QMI_UNSIGNED_1_BYTE:
-			if (qwx_qmi_decode_byte(output + ei->offset, ei, p))
+			if (qwx_qmi_decode_byte(((uint8_t *)output) + ei->offset, ei, p))
 				return -1;
 			remain -= ei->elem_size;
 			p += ei->elem_size;
@@ -6946,7 +6923,7 @@ qwx_qmi_decode_struct(struct qwx_softc *sc, size_t *used_total,
 			break;
 		case QMI_UNSIGNED_2_BYTE:
 		case QMI_SIGNED_2_BYTE_ENUM:
-			if (qwx_qmi_decode_word(output + ei->offset, ei, p))
+			if (qwx_qmi_decode_word(((uint8_t *)output) + ei->offset, ei, p))
 				return -1;
 			remain -= ei->elem_size;
 			p += ei->elem_size;
@@ -6954,14 +6931,14 @@ qwx_qmi_decode_struct(struct qwx_softc *sc, size_t *used_total,
 			break;
 		case QMI_UNSIGNED_4_BYTE:
 		case QMI_SIGNED_4_BYTE_ENUM:
-			if (qwx_qmi_decode_dword(output + ei->offset, ei, p))
+			if (qwx_qmi_decode_dword(((uint8_t *)output) + ei->offset, ei, p))
 				return -1;
 			remain -= ei->elem_size;
 			p += ei->elem_size;
 			*used_total += ei->elem_size;
 			break;
 		case QMI_UNSIGNED_8_BYTE:
-			if (qwx_qmi_decode_qword(output + ei->offset, ei, p))
+			if (qwx_qmi_decode_qword(((uint8_t *)output) + ei->offset, ei, p))
 				return -1;
 			remain -= ei->elem_size;
 			p += ei->elem_size;
@@ -6976,7 +6953,7 @@ qwx_qmi_decode_struct(struct qwx_softc *sc, size_t *used_total,
 			}
 			used = 0;
 			if (qwx_qmi_decode_struct(sc, &used,
-			    output + ei->offset, output_len - ei->offset,
+			    ((uint8_t *)output) + ei->offset, output_len - ei->offset,
 			    ei, p, remain, nested + 1))
 				return -1;
 			remain -= used;
@@ -6986,7 +6963,7 @@ qwx_qmi_decode_struct(struct qwx_softc *sc, size_t *used_total,
 		case QMI_STRING:
 			used = 0;
 			if (qwx_qmi_decode_string(sc, &used,
-			    output + ei->offset, output_len - ei->offset,
+			    ((uint8_t *)output) + ei->offset, output_len - ei->offset,
 			    ei, p, remain, 0, 1))
 				return -1;
 			remain -= used;
@@ -7157,7 +7134,7 @@ qwx_qmi_decode_msg(struct qwx_softc *sc, void *output, size_t output_len,
 			case QMI_STRUCT:
 				used = 0;
 				if (qwx_qmi_decode_struct(sc, &used,
-				    output + outoff, output_len - outoff,
+				    ((uint8_t *)output) + outoff, output_len - outoff,
 				    ei, p, remain, 0))
 					return -1;
 				remain -= used;
@@ -7176,7 +7153,7 @@ qwx_qmi_decode_msg(struct qwx_softc *sc, void *output, size_t output_len,
 			case QMI_STRING:
 				used = 0;
 				if (qwx_qmi_decode_string(sc, &used,
-				    output + outoff, output_len - outoff,
+				    ((uint8_t *)output) + outoff, output_len - outoff,
 				    ei, p, remain, datalen, 0))
 					return -1;
 				remain -= used;
@@ -7198,7 +7175,7 @@ qwx_qmi_decode_msg(struct qwx_softc *sc, void *output, size_t output_len,
 					    "short\n", __func__);
 					return -1;
 				}
-				if (qwx_qmi_decode_byte(output + outoff,
+				if (qwx_qmi_decode_byte(((uint8_t *)output) + outoff,
 				    ei, p))
 					return -1;
 				remain -= ei->elem_size;
@@ -7211,7 +7188,7 @@ qwx_qmi_decode_msg(struct qwx_softc *sc, void *output, size_t output_len,
 					    "short\n", __func__);
 					return -1;
 				}
-				if (qwx_qmi_decode_word(output + outoff,
+				if (qwx_qmi_decode_word(((uint8_t *)output) + outoff,
 				    ei, p))
 					return -1;
 				remain -= ei->elem_size;
@@ -7224,7 +7201,7 @@ qwx_qmi_decode_msg(struct qwx_softc *sc, void *output, size_t output_len,
 					    "short\n", __func__);
 					return -1;
 				}
-				if (qwx_qmi_decode_dword(output + outoff,
+				if (qwx_qmi_decode_dword(((uint8_t *)output) + outoff,
 				    ei, p))
 					return -1;
 				remain -= ei->elem_size;
@@ -7236,7 +7213,7 @@ qwx_qmi_decode_msg(struct qwx_softc *sc, void *output, size_t output_len,
 					    "short 4\n", __func__);
 					return -1;
 				}
-				if (qwx_qmi_decode_qword(output + outoff,
+				if (qwx_qmi_decode_qword(((uint8_t *)output) + outoff,
 				    ei, p))
 					return -1;
 				remain -= ei->elem_size;
@@ -7683,12 +7660,12 @@ qwx_qrtr_say_hello(struct qwx_softc *sc)
 		MCLGET(m, M_DONTWAIT);
 	else
 		MCLGETL(m, M_DONTWAIT, padlen);
-	if ((m->m_flags & M_EXT) == 0) {
+	if ((M_FLAGS(m) & M_EXT) == 0) {
 		err = ENOBUFS;
 		goto done;
 	}
 
-	m->m_len = m->m_pkthdr.len = padlen;
+	M_SETLEN(m, padlen);
 
 	memset(&hdr, 0, sizeof(hdr));
 	hdr.version = htole32(QRTR_PROTO_VER_1);
@@ -7747,12 +7724,12 @@ qwx_qrtr_resume_tx(struct qwx_softc *sc)
 		MCLGET(m, M_DONTWAIT);
 	else
 		MCLGETL(m, M_DONTWAIT, padlen);
-	if ((m->m_flags & M_EXT) == 0) {
+	if ((M_FLAGS(m) & M_EXT) == 0) {
 		err = ENOBUFS;
 		goto done;
 	}
 
-	m->m_len = m->m_pkthdr.len = padlen;
+	M_SETLEN(m, padlen);
 
 	memset(&hdr, 0, sizeof(hdr));
 	hdr.version = htole32(QRTR_PROTO_VER_1);
@@ -7828,7 +7805,7 @@ qwx_qrtr_recv_msg(struct qwx_softc *sc, struct mbuf *m)
 		return;
 	}
 
-	if (size > m->m_pkthdr.len) {
+	if (size > M_PKTLEN(m)) {
 		printf("%s: bad size in qrtr message header: %u\n",
 		    sc->sc_dev.dv_xname, size);
 		return;
@@ -7874,7 +7851,7 @@ int
 qwx_qmi_encode_datalen(uint8_t *p, uint32_t *datalen,
     const struct qmi_elem_info *ei, void *input)
 {
-	memcpy(datalen, input + ei->offset, sizeof(uint32_t));
+	memcpy(datalen, ((uint8_t *)input) + ei->offset, sizeof(uint32_t));
 
 	if (ei->elem_size == sizeof(uint8_t)) {
 		p[0] = (*datalen & 0xff);
@@ -7901,7 +7878,7 @@ qwx_qmi_encode_byte(uint8_t *p, const struct qmi_elem_info *ei, void *input,
 	if (p == NULL)
 		return 0;
 
-	memcpy(p, input + ei->offset + (i * ei->elem_size), ei->elem_size);
+	memcpy(p, ((uint8_t *)input) + ei->offset + (i * ei->elem_size), ei->elem_size);
 	return 0;
 }
 
@@ -7919,7 +7896,7 @@ qwx_qmi_encode_word(uint8_t *p, const struct qmi_elem_info *ei, void *input,
 	if (p == NULL)
 		return 0;
 
-	memcpy(&val, input + ei->offset + (i * ei->elem_size), ei->elem_size);
+	memcpy(&val, ((uint8_t *)input) + ei->offset + (i * ei->elem_size), ei->elem_size);
 	val = htole16(val);
 	memcpy(p, &val, sizeof(val));
 	return 0;
@@ -7939,7 +7916,7 @@ qwx_qmi_encode_dword(uint8_t *p, const struct qmi_elem_info *ei, void *input,
 	if (p == NULL)
 		return 0;
 
-	memcpy(&val, input + ei->offset + (i * ei->elem_size), ei->elem_size);
+	memcpy(&val, ((uint8_t *)input) + ei->offset + (i * ei->elem_size), ei->elem_size);
 	val = htole32(val);
 	memcpy(p, &val, sizeof(val));
 	return 0;
@@ -7959,7 +7936,7 @@ qwx_qmi_encode_qword(uint8_t *p, const struct qmi_elem_info *ei, void *input,
 	if (p == NULL)
 		return 0;
 
-	memcpy(&val, input + ei->offset + (i * ei->elem_size), ei->elem_size);
+	memcpy(&val, ((uint8_t *)input) + ei->offset + (i * ei->elem_size), ei->elem_size);
 	val = htole64(val);
 	memcpy(p, &val, sizeof(val));
 	return 0;
@@ -7978,7 +7955,7 @@ qwx_qmi_encode_struct(uint8_t *p, size_t *encoded_len,
 		if (ei->data_type == QMI_OPT_FLAG) {
 			uint8_t do_encode, tlv_type;
 
-			memcpy(&do_encode, input + ei->offset, sizeof(uint8_t));
+			memcpy(&do_encode, ((uint8_t *)input) + ei->offset, sizeof(uint8_t));
 			ei++; /* Advance to element we might have to encode. */
 			if (ei->data_type == QMI_OPT_FLAG ||
 			    ei->data_type == QMI_EOTI) {
@@ -8039,7 +8016,7 @@ int
 qwx_qmi_encode_string(uint8_t *p, size_t *encoded_len,
     const struct qmi_elem_info *string_ei, void *input, size_t input_len)
 {
-	*encoded_len = strnlen(input, input_len);
+	*encoded_len = strnlen((const char *)input, input_len);
 	if (*encoded_len > string_ei->elem_len) {
 		printf("%s: QMI message buffer too short\n", __func__);
 		return -1;
@@ -8082,7 +8059,7 @@ qwx_qmi_encode_msg(uint8_t **encoded_msg, size_t *encoded_len, int type,
 		if (ei->data_type == QMI_OPT_FLAG) {
 			uint8_t do_encode, tlv_type;
 
-			memcpy(&do_encode, input + ei->offset, sizeof(uint8_t));
+			memcpy(&do_encode, ((uint8_t *)input) + ei->offset, sizeof(uint8_t));
 			ei++; /* Advance to element we might have to encode. */
 			if (ei->data_type == QMI_OPT_FLAG ||
 			    ei->data_type == QMI_EOTI) {
@@ -8121,7 +8098,7 @@ qwx_qmi_encode_msg(uint8_t **encoded_msg, size_t *encoded_len, int type,
 
 					if (qwx_qmi_encode_struct(NULL,
 					    &encoded_struct_len, ei,
-					    input + inoff, input_len - inoff))
+					    ((uint8_t *)input) + inoff, input_len - inoff))
 						goto err;
 
 					*encoded_len += encoded_struct_len;
@@ -8135,7 +8112,7 @@ qwx_qmi_encode_msg(uint8_t **encoded_msg, size_t *encoded_len, int type,
 
 			if (qwx_qmi_encode_string(NULL,
 			    &encoded_string_len, ei,
-			    input + inoff, input_len - inoff))
+			    ((uint8_t *)input) + inoff, input_len - inoff))
 				goto err;
 			*encoded_len += encoded_string_len;
 			ei++;
@@ -8167,7 +8144,7 @@ qwx_qmi_encode_msg(uint8_t **encoded_msg, size_t *encoded_len, int type,
 		if (ei->data_type == QMI_OPT_FLAG) {
 			uint8_t do_encode, tlv_type;
 
-			memcpy(&do_encode, input + ei->offset, sizeof(uint8_t));
+			memcpy(&do_encode, ((uint8_t *)input) + ei->offset, sizeof(uint8_t));
 			ei++; /* Advance to element we might have to encode. */
 			if (ei->data_type == QMI_OPT_FLAG ||
 			    ei->data_type == QMI_EOTI) {
@@ -8238,7 +8215,7 @@ qwx_qmi_encode_msg(uint8_t **encoded_msg, size_t *encoded_len, int type,
 			case QMI_STRUCT:
 				if (qwx_qmi_encode_struct(p,
 				    &encoded_struct_len, ei,
-				    input + inoff, input_len - inoff))
+				    ((uint8_t *)input) + inoff, input_len - inoff))
 					goto err;
 				remain -= encoded_struct_len;
 				p += encoded_struct_len;
@@ -8246,7 +8223,7 @@ qwx_qmi_encode_msg(uint8_t **encoded_msg, size_t *encoded_len, int type,
 			case QMI_STRING:
 				if (qwx_qmi_encode_string(p,
 				    &encoded_string_len, ei,
-				    input + inoff, input_len - inoff))
+				    ((uint8_t *)input) + inoff, input_len - inoff))
 					goto err;
 				remain -= encoded_string_len;
 				p += encoded_string_len;
@@ -8316,12 +8293,12 @@ qwx_qmi_send_request(struct qwx_softc *sc, uint16_t msg_id, size_t msg_len,
 		MCLGET(m, M_DONTWAIT);
 	else
 		MCLGETL(m, M_DONTWAIT, padlen);
-	if ((m->m_flags & M_EXT) == 0) {
+	if ((M_FLAGS(m) & M_EXT) == 0) {
 		err = ENOBUFS;
 		goto done;
 	}
 
-	m->m_len = m->m_pkthdr.len = padlen;
+	M_SETLEN(m, padlen);
 
 	memset(&hdr, 0, sizeof(hdr));
 	hdr.version = htole32(QRTR_PROTO_VER_1);
@@ -8888,17 +8865,17 @@ qwx_core_parse_bd_ie_board(struct qwx_softc *sc,
 
 	/* go through ATH11K_BD_IE_BOARD_/ATH11K_BD_IE_REGDB_ elements */
 	while (buf_len > sizeof(struct ath11k_fw_ie)) {
-		hdr = buf;
+		hdr = (const struct ath11k_fw_ie *)(buf);
 		board_ie_id = le32toh(hdr->id);
 		board_ie_len = le32toh(hdr->len);
 		board_ie_data = hdr->data;
 
 		buf_len -= sizeof(*hdr);
-		buf += sizeof(*hdr);
+		buf = (uint8_t *)buf + sizeof(*hdr);
 
 		if (buf_len < roundup(board_ie_len, 4)) {
 			printf("%s: invalid %s length: %zu < %zu\n",
-			    sc->sc_dev.dv_xname, qwx_bd_ie_type_str(ie_id),
+			    sc->sc_dev.dv_xname, qwx_bd_ie_type_str((enum ath11k_bd_ie_type)ie_id),
 			    buf_len, roundup(board_ie_len, 4));
 			return EINVAL;
 		}
@@ -8913,28 +8890,28 @@ qwx_core_parse_bd_ie_board(struct qwx_softc *sc,
 
 			name_match_found = 1;
 			   DPRINTF("%s: found match %s for name '%s'", __func__,
-			       qwx_bd_ie_type_str(ie_id), boardname);
+			       qwx_bd_ie_type_str((enum ath11k_bd_ie_type)ie_id), boardname);
 		} else if (board_ie_id == data_id) {
 			if (!name_match_found)
 				/* no match found */
 				goto next;
 
 			DPRINTF("%s: found %s for '%s'", __func__,
-			    qwx_bd_ie_type_str(ie_id), boardname);
+			    qwx_bd_ie_type_str((enum ath11k_bd_ie_type)ie_id), boardname);
 
-			*boardfw = board_ie_data;
+			*boardfw = (const u_char *)(board_ie_data);
 			*boardfw_len = board_ie_len;
 			return 0;
 		} else {
 			printf("%s: unknown %s id found: %d\n", __func__,
-			    qwx_bd_ie_type_str(ie_id), board_ie_id);
+			    qwx_bd_ie_type_str((enum ath11k_bd_ie_type)ie_id), board_ie_id);
 		}
 next:
 		/* jump over the padding */
 		board_ie_len = roundup(board_ie_len, 4);
 
 		buf_len -= board_ie_len;
-		buf += board_ie_len;
+		buf = (uint8_t *)buf + board_ie_len;
 	}
 
 	/* no match found */
@@ -9181,7 +9158,7 @@ qwx_qmi_load_file_target_mem(struct qwx_softc *sc, const u_char *data,
 	while (remaining) {
 		req->valid = 1;
 		req->file_id_valid = 1;
-		req->file_id = sc->qmi_target.board_id;
+		req->file_id = (enum qmi_wlanfw_cal_temp_id_enum_v01)(sc->qmi_target.board_id);
 		req->total_size_valid = 1;
 		req->total_size = remaining;
 		req->seg_id_valid = 1;
@@ -9664,7 +9641,7 @@ qwx_dp_srng_msi_setup(struct qwx_softc *sc, struct hal_srng_params *ring_params,
 	int ret;
 
 	ret = sc->ops.get_user_msi_vector(sc, "DP",
-	    &msi_data_count, &msi_data_start, &msi_irq_start);
+	    (int *)(&msi_data_count), &msi_data_start, &msi_irq_start);
 	if (ret)
 		return;
 
@@ -9733,7 +9710,7 @@ qwx_dp_srng_setup(struct qwx_softc *sc, struct dp_srng *ring,
 		}
 	}
 
-	ring->vaddr = QWX_DMA_KVA(ring->mem);
+	ring->vaddr = (uint32_t *)(QWX_DMA_KVA(ring->mem));
 	ring->paddr = QWX_DMA_DVA(ring->mem);
 
 	params.ring_base_vaddr = ring->vaddr;
@@ -9940,7 +9917,7 @@ qwx_dp_link_desc_bank_alloc(struct qwx_softc *sc,
 			goto err;
 		}
 
-		desc_bank[i].vaddr = QWX_DMA_KVA(desc_bank[i].mem);
+		desc_bank[i].vaddr = (caddr_t *)(QWX_DMA_KVA(desc_bank[i].mem));
 		desc_bank[i].paddr = QWX_DMA_DVA(desc_bank[i].mem);
 		desc_bank[i].size = desc_sz;
 	}
@@ -9962,7 +9939,7 @@ qwx_hal_setup_link_idle_list(struct qwx_softc *sc,
 	int i;
 	uint32_t reg_scatter_buf_sz = HAL_WBM_IDLE_SCATTER_BUF_SIZE / 64;
 
-	link_addr = (void *)sbuf[0].vaddr + HAL_WBM_IDLE_SCATTER_BUF_SIZE;
+	link_addr = (struct ath11k_buffer_addr *)(((uint8_t *)sbuf[0].vaddr) + HAL_WBM_IDLE_SCATTER_BUF_SIZE);
 
 	for (i = 1; i < nsbufs; i++) {
 		link_addr->info0 = sbuf[i].paddr & HAL_ADDR_LSB_REG_MASK;
@@ -9972,8 +9949,8 @@ qwx_hal_setup_link_idle_list(struct qwx_softc *sc,
 		    FIELD_PREP(HAL_WBM_SCATTERED_DESC_MSB_BASE_ADDR_MATCH_TAG,
 		    BASE_ADDR_MATCH_TAG_VAL);
 
-		link_addr = (void *)sbuf[i].vaddr +
-		    HAL_WBM_IDLE_SCATTER_BUF_SIZE;
+		link_addr = (struct ath11k_buffer_addr *)(((uint8_t *)sbuf[i].vaddr) +
+		    HAL_WBM_IDLE_SCATTER_BUF_SIZE);
 	}
 
 	sc->ops.write32(sc,
@@ -10091,7 +10068,7 @@ qwx_dp_scatter_idle_link_desc_setup(struct qwx_softc *sc, int size,
 			goto err;
 		}
 
-		slist[i].vaddr = QWX_DMA_KVA(slist[i].mem);
+		slist[i].vaddr = (struct hal_wbm_link_desc *)(QWX_DMA_KVA(slist[i].mem));
 		slist[i].paddr = QWX_DMA_DVA(slist[i].mem);
 	}
 
@@ -10320,7 +10297,7 @@ qwx_dp_shadow_start_timer(struct qwx_softc *sc, struct hal_srng *srng,
 void
 qwx_dp_shadow_timer_handler(void *arg)
 {
-	struct qwx_hp_update_timer *update_timer = arg;
+	struct qwx_hp_update_timer *update_timer = (struct qwx_hp_update_timer *)(arg);
 	struct qwx_softc *sc = update_timer->sc;
 	struct hal_srng	*srng = &sc->hal.srng_list[update_timer->ring_id];
 	int s;
@@ -11299,7 +11276,7 @@ qwx_qmi_firmware_stop(struct qwx_softc *sc)
 {
 	int ret;
 
-	ret = qwx_qmi_wlanfw_mode_send(sc, ATH11K_FIRMWARE_MODE_OFF);
+	ret = qwx_qmi_wlanfw_mode_send(sc, (enum ath11k_firmware_mode)ATH11K_FIRMWARE_MODE_OFF);
 	if (ret) {
 		printf("%s: qmi failed to send wlan mode off: %d\n",
 		    sc->sc_dev.dv_xname, ret);
@@ -11375,7 +11352,7 @@ qwx_wmi_htc_tx_complete(struct qwx_softc *sc, struct mbuf *m)
 	uint8_t wmi_ep_count;
 	uint8_t eid;
 
-	eid = (uintptr_t)m->m_pkthdr.ph_cookie;
+	eid = (uintptr_t)((struct ieee80211_node *)mbuf_pkthdr_rcvif(m));
 	m_freem(m);
 
 	if (eid >= ATH11K_HTC_EP_COUNT)
@@ -11531,20 +11508,20 @@ qwx_wmi_tlv_iter(struct qwx_softc *sc, const void *ptr, size_t len,
 		if (len < sizeof(*tlv)) {
 			printf("%s: wmi tlv parse failure at byte %zd "
 			    "(%zu bytes left, %zu expected)\n", __func__,
-			    ptr - begin, len, sizeof(*tlv));
+			    (const uint8_t *)ptr - (const uint8_t *)begin, len, sizeof(*tlv));
 			return EINVAL;
 		}
 
-		tlv = ptr;
+		tlv = (const struct wmi_tlv *)(ptr);
 		tlv_tag = FIELD_GET(WMI_TLV_TAG, tlv->header);
 		tlv_len = FIELD_GET(WMI_TLV_LEN, tlv->header);
-		ptr += sizeof(*tlv);
+		ptr = (uint8_t *)ptr + sizeof(*tlv);
 		len -= sizeof(*tlv);
 
 		if (tlv_len > len) {
 			printf("%s: wmi tlv parse failure of tag %u "
 			    "at byte %zd (%zu bytes left, %u expected)\n",
-			    __func__, tlv_tag, ptr - begin, len, tlv_len);
+			    __func__, tlv_tag, (const uint8_t *)ptr - (const uint8_t *)begin, len, tlv_len);
 			return EINVAL;
 		}
 
@@ -11554,7 +11531,7 @@ qwx_wmi_tlv_iter(struct qwx_softc *sc, const void *ptr, size_t len,
 			printf("%s: wmi tlv parse failure of tag %u "
 			    "at byte %zd (%u bytes is less than "
 			    "min length %zu)\n", __func__,
-			    tlv_tag, ptr - begin, tlv_len,
+			    tlv_tag, (const uint8_t *)ptr - (const uint8_t *)begin, tlv_len,
 			    wmi_tlv_policies[tlv_tag].min_len);
 			return EINVAL;
 		}
@@ -11563,7 +11540,7 @@ qwx_wmi_tlv_iter(struct qwx_softc *sc, const void *ptr, size_t len,
 		if (ret)
 			return ret;
 
-		ptr += tlv_len;
+		ptr = (uint8_t *)ptr + tlv_len;
 		len -= tlv_len;
 	}
 
@@ -11574,7 +11551,7 @@ int
 qwx_pull_service_ready_tlv(struct qwx_softc *sc, const void *evt_buf,
     struct ath11k_targ_cap *cap)
 {
-	const struct wmi_service_ready_event *ev = evt_buf;
+	const struct wmi_service_ready_event *ev = (const struct wmi_service_ready_event *)(evt_buf);
 
 	if (!ev)
 		return EINVAL;
@@ -11622,7 +11599,7 @@ int
 qwx_wmi_tlv_svc_rdy_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
     const void *ptr, void *data)
 {
-	struct wmi_tlv_svc_ready_parse *svc_ready = data;
+	struct wmi_tlv_svc_ready_parse *svc_ready = (struct wmi_tlv_svc_ready_parse *)(data);
 	struct qwx_pdev_wmi *wmi_handle = &sc->wmi.wmi[0];
 	uint16_t expect_len;
 
@@ -11641,7 +11618,7 @@ qwx_wmi_tlv_svc_rdy_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
 				return EINVAL;
 			}
 
-			qwx_wmi_service_bitmap_copy(wmi_handle, ptr);
+			qwx_wmi_service_bitmap_copy(wmi_handle, (const uint32_t *)ptr);
 
 			svc_ready->wmi_svc_bitmap_done = 1;
 		}
@@ -11659,7 +11636,7 @@ qwx_service_ready_event(struct qwx_softc *sc, struct mbuf *m)
 	struct wmi_tlv_svc_ready_parse svc_ready = { };
 	int ret;
 
-	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), m->m_pkthdr.len,
+	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), M_PKTLEN(m),
 	    qwx_wmi_tlv_svc_rdy_parse, &svc_ready);
 	if (ret) {
 		printf("%s: failed to parse tlv %d\n", __func__, ret);
@@ -11673,7 +11650,7 @@ int
 qwx_pull_svc_ready_ext(struct qwx_pdev_wmi *wmi_handle, const void *ptr,
     struct ath11k_service_ext_param *param)
 {
-	const struct wmi_service_ready_ext_event *ev = ptr;
+	const struct wmi_service_ready_ext_event *ev = (const struct wmi_service_ready_ext_event *)(ptr);
 
 	if (!ev)
 		return EINVAL;
@@ -11731,7 +11708,7 @@ qwx_pull_mac_phy_cap_svc_ready_ext(struct qwx_pdev_wmi *wmi_handle,
 	pdev_cap->supported_bands |= mac_phy_caps->supported_bands;
 	pdev_cap->ampdu_density = mac_phy_caps->ampdu_density;
 	sc->target_pdev_ids[sc->target_pdev_count].supported_bands =
-	    mac_phy_caps->supported_bands;
+	    (enum WMI_HOST_WLAN_BAND)(mac_phy_caps->supported_bands);
 	sc->target_pdev_ids[sc->target_pdev_count].pdev_id = mac_phy_caps->pdev_id;
 	sc->target_pdev_count++;
 
@@ -11820,7 +11797,7 @@ qwx_wmi_tlv_ext_soc_hal_reg_caps_parse(struct qwx_softc *sc, uint16_t len,
     const void *ptr, void *data)
 {
 	struct qwx_pdev_wmi *wmi_handle = &sc->wmi.wmi[0];
-	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = data;
+	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = (struct wmi_tlv_svc_rdy_ext_parse *)(data);
 	uint8_t hw_mode_id = svc_rdy_ext->pref_hw_mode_caps.hw_mode_id;
 	uint32_t phy_id_map;
 	int pdev_index = 0;
@@ -11874,7 +11851,7 @@ int
 qwx_wmi_tlv_hw_mode_caps_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
     const void *ptr, void *data)
 {
-	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = data;
+	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = (struct wmi_tlv_svc_rdy_ext_parse *)(data);
 	struct wmi_hw_mode_capabilities *hw_mode_cap;
 	uint32_t phy_map = 0;
 
@@ -11915,7 +11892,7 @@ int
 qwx_wmi_tlv_hw_mode_caps(struct qwx_softc *sc, uint16_t len,
     const void *ptr, void *data)
 {
-	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = data;
+	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = (struct wmi_tlv_svc_rdy_ext_parse *)(data);
 	struct wmi_hw_mode_capabilities *hw_mode_caps;
 	enum wmi_host_hw_mode_config_type mode, pref;
 	uint32_t i;
@@ -11934,7 +11911,7 @@ qwx_wmi_tlv_hw_mode_caps(struct qwx_softc *sc, uint16_t len,
 	i = 0;
 	while (i < svc_rdy_ext->n_hw_mode_caps) {
 		hw_mode_caps = &svc_rdy_ext->hw_mode_caps[i];
-		mode = hw_mode_caps->hw_mode_id;
+		mode = (enum wmi_host_hw_mode_config_type)(hw_mode_caps->hw_mode_id);
 		pref = sc->wmi.preferred_hw_mode;
 
 		if (qwx_hw_mode_pri_map[mode] < qwx_hw_mode_pri_map[pref]) {
@@ -11956,7 +11933,7 @@ int
 qwx_wmi_tlv_mac_phy_caps_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
     const void *ptr, void *data)
 {
-	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = data;
+	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = (struct wmi_tlv_svc_rdy_ext_parse *)(data);
 
 	if (tag != WMI_TAG_MAC_PHY_CAPABILITIES)
 		return EPROTO;
@@ -11985,7 +11962,7 @@ int
 qwx_wmi_tlv_ext_hal_reg_caps_parse(struct qwx_softc *sc,
     uint16_t tag, uint16_t len, const void *ptr, void *data)
 {
-	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = data;
+	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = (struct wmi_tlv_svc_rdy_ext_parse *)(data);
 
 	if (tag != WMI_TAG_HAL_REG_CAPABILITIES_EXT)
 		return EPROTO;
@@ -12032,7 +12009,7 @@ qwx_wmi_tlv_ext_hal_reg_caps(struct qwx_softc *sc, uint16_t len,
     const void *ptr, void *data)
 {
 	struct qwx_pdev_wmi *wmi_handle = &sc->wmi.wmi[0];
-	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = data;
+	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = (struct wmi_tlv_svc_rdy_ext_parse *)(data);
 	struct ath11k_hal_reg_capabilities_ext reg_cap;
 	int ret;
 	uint32_t i;
@@ -12068,7 +12045,7 @@ int
 qwx_wmi_tlv_dma_ring_caps_parse(struct qwx_softc *sc, uint16_t tag,
     uint16_t len, const void *ptr, void *data)
 {
-	struct wmi_tlv_dma_ring_caps_parse *parse = data;
+	struct wmi_tlv_dma_ring_caps_parse *parse = (struct wmi_tlv_dma_ring_caps_parse *)(data);
 
 	if (tag != WMI_TAG_DMA_RING_CAPABILITIES)
 		return EPROTO;
@@ -12087,7 +12064,7 @@ qwx_wmi_alloc_dbring_caps(struct qwx_softc *sc, uint32_t num_cap)
 	if (!ptr)
 		return ENOMEM;
 
-	sc->db_caps = ptr;
+	sc->db_caps = (struct qwx_dbring_cap *)(ptr);
 	sc->num_db_cap = num_cap;
 
 	return 0;
@@ -12106,7 +12083,7 @@ int
 qwx_wmi_tlv_dma_ring_caps(struct qwx_softc *sc, uint16_t len,
     const void *ptr, void *data)
 {
-	struct wmi_tlv_dma_ring_caps_parse *dma_caps_parse = data;
+	struct wmi_tlv_dma_ring_caps_parse *dma_caps_parse = (struct wmi_tlv_dma_ring_caps_parse *)(data);
 	struct wmi_dma_ring_capabilities *dma_caps;
 	struct qwx_dbring_cap *dir_buff_caps;
 	int ret;
@@ -12145,7 +12122,7 @@ qwx_wmi_tlv_dma_ring_caps(struct qwx_softc *sc, uint16_t len,
 			goto free_dir_buff;
 		}
 
-		dir_buff_caps[i].id = dma_caps[i].module_id;
+		dir_buff_caps[i].id = (enum wmi_direct_buffer_module)(dma_caps[i].module_id);
 		dir_buff_caps[i].pdev_id = DP_HW2SW_MACID(dma_caps[i].pdev_id);
 		dir_buff_caps[i].min_elem = dma_caps[i].min_elem;
 		dir_buff_caps[i].min_buf_sz = dma_caps[i].min_buf_sz;
@@ -12164,7 +12141,7 @@ qwx_wmi_tlv_svc_rdy_ext_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
     const void *ptr, void *data)
 {
 	struct qwx_pdev_wmi *wmi_handle = &sc->wmi.wmi[0];
-	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = data;
+	struct wmi_tlv_svc_rdy_ext_parse *svc_rdy_ext = (struct wmi_tlv_svc_rdy_ext_parse *)(data);
 	int ret;
 
 	switch (tag) {
@@ -12244,7 +12221,7 @@ qwx_service_ready_ext_event(struct qwx_softc *sc, struct mbuf *m)
 	struct wmi_tlv_svc_rdy_ext_parse svc_rdy_ext = { };
 	int ret;
 
-	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), m->m_pkthdr.len,
+	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), M_PKTLEN(m),
 	    qwx_wmi_tlv_svc_rdy_ext_parse, &svc_rdy_ext);
 	if (ret) {
 		printf("%s: failed to parse tlv %d\n", __func__, ret);
@@ -12265,7 +12242,7 @@ int
 qwx_wmi_tlv_svc_rdy_ext2_parse(struct qwx_softc *sc,
     uint16_t tag, uint16_t len, const void *ptr, void *data)
 {
-	struct wmi_tlv_svc_rdy_ext2_parse *parse = data;
+	struct wmi_tlv_svc_rdy_ext2_parse *parse = (struct wmi_tlv_svc_rdy_ext2_parse *)(data);
 	int ret;
 
 	switch (tag) {
@@ -12292,7 +12269,7 @@ qwx_service_ready_ext2_event(struct qwx_softc *sc, struct mbuf *m)
 	struct wmi_tlv_svc_rdy_ext2_parse svc_rdy_ext2 = { };
 	int ret;
 
-	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), m->m_pkthdr.len,
+	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), M_PKTLEN(m),
 	    qwx_wmi_tlv_svc_rdy_ext2_parse, &svc_rdy_ext2);
 	if (ret) {
 		printf("%s: failed to parse ext2 event tlv %d\n",
@@ -12312,7 +12289,7 @@ qwx_service_available_event(struct qwx_softc *sc, struct mbuf *m)
 {
 	int ret;
 
-	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), m->m_pkthdr.len,
+	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), M_PKTLEN(m),
 	    qwx_wmi_tlv_services_parser, NULL);
 	if (ret)
 		printf("%s: failed to parse services available tlv %d\n",
@@ -12329,7 +12306,7 @@ qwx_pull_peer_assoc_conf_ev(struct qwx_softc *sc, struct mbuf *m,
 	const struct wmi_peer_assoc_conf_event *ev;
 	int ret;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -12337,7 +12314,7 @@ qwx_pull_peer_assoc_conf_ev(struct qwx_softc *sc, struct mbuf *m,
 		return ret;
 	}
 
-	ev = tb[WMI_TAG_PEER_ASSOC_CONF_EVENT];
+	ev = (const struct wmi_peer_assoc_conf_event *)(tb[WMI_TAG_PEER_ASSOC_CONF_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch peer assoc conf ev\n",
 		    sc->sc_dev.dv_xname);
@@ -12375,7 +12352,7 @@ int
 qwx_wmi_tlv_rdy_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
     const void *ptr, void *data)
 {
-	struct wmi_tlv_rdy_parse *rdy_parse = data;
+	struct wmi_tlv_rdy_parse *rdy_parse = (struct wmi_tlv_rdy_parse *)(data);
 	struct wmi_ready_event fixed_param;
 	struct wmi_mac_addr *addr_list;
 	struct qwx_pdev *pdev;
@@ -12422,7 +12399,7 @@ qwx_ready_event(struct qwx_softc *sc, struct mbuf *m)
 	struct wmi_tlv_rdy_parse rdy_parse = { };
 	int ret;
 
-	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), m->m_pkthdr.len,
+	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), M_PKTLEN(m),
 	    qwx_wmi_tlv_rdy_parse, &rdy_parse);
 	if (ret) {
 		printf("%s: failed to parse tlv %d\n", __func__, ret);
@@ -12443,7 +12420,7 @@ qwx_pull_peer_del_resp_ev(struct qwx_softc *sc, struct mbuf *m,
 	const struct wmi_peer_delete_resp_event *ev;
 	int ret;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -12451,7 +12428,7 @@ qwx_pull_peer_del_resp_ev(struct qwx_softc *sc, struct mbuf *m,
 		return ret;
 	}
 
-	ev = tb[WMI_TAG_PEER_DELETE_RESP_EVENT];
+	ev = (const struct wmi_peer_delete_resp_event *)(tb[WMI_TAG_PEER_DELETE_RESP_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch peer delete resp ev\n",
 		    sc->sc_dev.dv_xname);
@@ -12513,7 +12490,7 @@ qwx_pull_vdev_start_resp_tlv(struct qwx_softc *sc, struct mbuf *m,
 	const struct wmi_vdev_start_resp_event *ev;
 	int ret;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -12521,7 +12498,7 @@ qwx_pull_vdev_start_resp_tlv(struct qwx_softc *sc, struct mbuf *m,
 		return ret;
 	}
 
-	ev = tb[WMI_TAG_VDEV_START_RESPONSE_EVENT];
+	ev = (const struct wmi_vdev_start_resp_event *)(tb[WMI_TAG_VDEV_START_RESPONSE_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch vdev start resp ev\n",
 		    sc->sc_dev.dv_xname);
@@ -12579,7 +12556,7 @@ qwx_pull_vdev_stopped_param_tlv(struct qwx_softc *sc, struct mbuf *m,
 	const struct wmi_vdev_stopped_event *ev;
 	int ret;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -12587,7 +12564,7 @@ qwx_pull_vdev_stopped_param_tlv(struct qwx_softc *sc, struct mbuf *m,
 		return ret;
 	}
 
-	ev = tb[WMI_TAG_VDEV_STOPPED_EVENT];
+	ev = (const struct wmi_vdev_stopped_event *)(tb[WMI_TAG_VDEV_STOPPED_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch vdev stop ev\n",
 		    sc->sc_dev.dv_xname);
@@ -12623,7 +12600,7 @@ int
 qwx_wmi_tlv_iter_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
     const void *ptr, void *data)
 {
-	const void **tb = data;
+	const void **tb = (const void **)(data);
 
 	if (tag < WMI_TAG_MAX)
 		tb[tag] = ptr;
@@ -12721,14 +12698,14 @@ qwx_pull_reg_chan_list_update_ev(struct qwx_softc *sc, struct mbuf *m,
 	DNPRINTF(QWX_D_WMI, "%s: processing regulatory channel list\n",
 	    __func__);
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM; /* XXX allocation failure or parsing failure? */
 		printf("%s: failed to parse tlv: %d\n", __func__, ret);
 		return ENOMEM;
 	}
 
-	chan_list_event_hdr = tb[WMI_TAG_REG_CHAN_LIST_CC_EVENT];
+	chan_list_event_hdr = (const struct wmi_reg_chan_list_cc_event *)(tb[WMI_TAG_REG_CHAN_LIST_CC_EVENT]);
 	if (!chan_list_event_hdr) {
 		printf("%s: failed to fetch reg chan list update ev\n",
 		    __func__);
@@ -12758,7 +12735,7 @@ qwx_pull_reg_chan_list_update_ev(struct qwx_softc *sc, struct mbuf *m,
 	    qwx_cc_status_to_str(reg_info->status_code));
 
 	reg_info->status_code =
-		qwx_wmi_cc_setting_code_to_reg(chan_list_event_hdr->status_code);
+		qwx_wmi_cc_setting_code_to_reg((enum wmi_reg_cc_setting_code)chan_list_event_hdr->status_code);
 
 	reg_info->is_ext_reg_event = false;
 
@@ -12885,14 +12862,14 @@ qwx_pull_reg_chan_list_ext_update_ev(struct qwx_softc *sc, struct mbuf *m,
 	DNPRINTF(QWX_D_WMI, "%s: processing regulatory ext channel list\n",
 	    __func__);
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM; /* XXX allocation failure or parsing failure? */
 		printf("%s: failed to parse tlv: %d\n", __func__, ret);
 		return ENOMEM;
 	}
 
-	chan_list_event_hdr = tb[WMI_TAG_REG_CHAN_LIST_CC_EXT_EVENT];
+	chan_list_event_hdr = (const struct wmi_reg_chan_list_cc_ext_event *)(tb[WMI_TAG_REG_CHAN_LIST_CC_EXT_EVENT]);
 	if (!chan_list_event_hdr) {
 		printf("%s: failed to fetch reg chan list ext update ev\n",
 		    __func__);
@@ -12928,7 +12905,7 @@ qwx_pull_reg_chan_list_ext_update_ev(struct qwx_softc *sc, struct mbuf *m,
 	reg_info->ctry_code = chan_list_event_hdr->country_id;
 	reg_info->reg_dmn_pair = chan_list_event_hdr->domain_code;
 	reg_info->status_code = qwx_wmi_cc_setting_code_to_reg(
-	    chan_list_event_hdr->status_code);
+	    (enum wmi_reg_cc_setting_code)chan_list_event_hdr->status_code);
 	reg_info->is_ext_reg_event = true;
 
 	reg_info->min_bw_2ghz = chan_list_event_hdr->min_bw_2ghz;
@@ -13375,13 +13352,13 @@ qwx_pull_scan_ev(struct qwx_softc *sc, struct mbuf *m,
 	const void **tb;
 	const struct wmi_scan_event *ev;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		DPRINTF("%s: failed to parse tlv\n", __func__);
 		return EINVAL;
 	}
 
-	ev = tb[WMI_TAG_SCAN_EVENT];
+	ev = (const struct wmi_scan_event *)(tb[WMI_TAG_SCAN_EVENT]);
 	if (!ev) {
 		DPRINTF("%s: failed to fetch scan ev\n", __func__);
 		free(tb, M_DEVBUF, WMI_TAG_MAX * sizeof(*tb));
@@ -13589,7 +13566,7 @@ qwx_pull_chan_info_ev(struct qwx_softc *sc, uint8_t *evt_buf, uint32_t len,
 		return EINVAL;
 	}
 
-	ev = tb[WMI_TAG_CHAN_INFO_EVENT];
+	ev = (const struct wmi_chan_info_event *)(tb[WMI_TAG_CHAN_INFO_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch chan info ev\n",
 		    sc->sc_dev.dv_xname);
@@ -13623,7 +13600,7 @@ qwx_chan_info_event(struct qwx_softc *sc, struct mbuf *m)
 	/* HW channel counters frequency value in hertz */
 	uint32_t cc_freq_hz = sc->cc_freq_hz;
 
-	if (qwx_pull_chan_info_ev(sc, mtod(m, void *), m->m_pkthdr.len,
+	if (qwx_pull_chan_info_ev(sc, mtod(m, uint8_t *), M_PKTLEN(m),
 	    &ch_info_ev) != 0) {
 		printf("%s: failed to extract chan info event\n",
 		    sc->sc_dev.dv_xname);
@@ -13690,15 +13667,15 @@ int
 qwx_wmi_tlv_mgmt_rx_parse(struct qwx_softc *sc, uint16_t tag, uint16_t len,
     const void *ptr, void *data)
 {
-	struct wmi_tlv_mgmt_rx_parse *parse = data;
+	struct wmi_tlv_mgmt_rx_parse *parse = (struct wmi_tlv_mgmt_rx_parse *)(data);
 
 	switch (tag) {
 	case WMI_TAG_MGMT_RX_HDR:
-		parse->fixed = ptr;
+		parse->fixed = (const struct wmi_mgmt_rx_hdr *)(ptr);
 		break;
 	case WMI_TAG_ARRAY_BYTE:
 		if (!parse->frame_buf_done) {
-			parse->frame_buf = ptr;
+			parse->frame_buf = (const uint8_t *)(ptr);
 			parse->frame_buf_done = 1;
 		}
 		break;
@@ -13716,7 +13693,7 @@ qwx_pull_mgmt_rx_params_tlv(struct qwx_softc *sc, struct mbuf *m,
 	int ret;
 	size_t totlen, hdrlen;
 
-	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), m->m_pkthdr.len,
+	ret = qwx_wmi_tlv_iter(sc, mtod(m, void *), M_PKTLEN(m),
 	    qwx_wmi_tlv_mgmt_rx_parse, &parse);
 	if (ret) {
 		printf("%s: failed to parse mgmt rx tlv %d\n",
@@ -13738,7 +13715,7 @@ qwx_pull_mgmt_rx_params_tlv(struct qwx_softc *sc, struct mbuf *m,
 	hdr->channel = le32toh(ev->channel);
 	hdr->snr = le32toh(ev->snr);
 	hdr->rate = le32toh(ev->rate);
-	hdr->phy_mode = le32toh(ev->phy_mode);
+	hdr->phy_mode = (enum wmi_phy_mode)(le32toh(ev->phy_mode));
 	hdr->buf_len = le32toh(ev->buf_len);
 	hdr->status = le32toh(ev->status);
 	hdr->flags = le32toh(ev->flags);
@@ -13747,7 +13724,7 @@ qwx_pull_mgmt_rx_params_tlv(struct qwx_softc *sc, struct mbuf *m,
 	memcpy(hdr->rssi_ctl, ev->rssi_ctl, sizeof(hdr->rssi_ctl));
 
 	if (frame < mtod(m, uint8_t *) ||
-	    frame >= mtod(m, uint8_t *) + m->m_pkthdr.len) {
+	    frame >= mtod(m, uint8_t *) + M_PKTLEN(m)) {
 		printf("%s: invalid mgmt rx frame pointer\n",
 		    sc->sc_dev.dv_xname);
 		return EPROTO;
@@ -13760,14 +13737,14 @@ qwx_pull_mgmt_rx_params_tlv(struct qwx_softc *sc, struct mbuf *m,
 		return EPROTO;
 	}
 	totlen = hdrlen + hdr->buf_len;
-	if (m->m_pkthdr.len < totlen) {
+	if (M_PKTLEN(m) < totlen) {
 		printf("%s: invalid length in mgmt rx hdr ev\n",
 		    sc->sc_dev.dv_xname);
 		return EPROTO;
 	}
 
 	/* shift the mbuf to point at `frame` */
-	m->m_len = m->m_pkthdr.len = totlen;
+	M_SETLEN(m, totlen);
 	m_adj(m, hdrlen);
 
 #if 0 /* Not needed on OpenBSD? */
@@ -13853,7 +13830,7 @@ qwx_mgmt_rx_event(struct qwx_softc *sc, struct mbuf *m)
 
 	DNPRINTF(QWX_D_MGMT,
 	    "%s: event mgmt rx skb %p len %d ftype %02x stype %02x\n",
-	    __func__, m, m->m_pkthdr.len,
+	    __func__, m, M_PKTLEN(m),
 	    wh->i_fc[0] & IEEE80211_FC0_TYPE_MASK,
 	    wh->i_fc[0] & IEEE80211_FC0_SUBTYPE_MASK);
 
@@ -13902,7 +13879,7 @@ qwx_pull_mgmt_tx_compl_param_tlv(struct qwx_softc *sc, struct mbuf *m,
 	const struct wmi_mgmt_tx_compl_event *ev;
 	int ret = 0;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -13910,7 +13887,7 @@ qwx_pull_mgmt_tx_compl_param_tlv(struct qwx_softc *sc, struct mbuf *m,
 		return ENOMEM;
 	}
 
-	ev = tb[WMI_TAG_MGMT_TX_COMPL_EVENT];
+	ev = (const struct wmi_mgmt_tx_compl_event *)(tb[WMI_TAG_MGMT_TX_COMPL_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch mgmt tx compl ev\n",
 		    sc->sc_dev.dv_xname);
@@ -14001,7 +13978,7 @@ qwx_pull_roam_ev(struct qwx_softc *sc, struct mbuf *m,
 	const struct wmi_roam_event *ev;
 	int ret;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -14009,7 +13986,7 @@ qwx_pull_roam_ev(struct qwx_softc *sc, struct mbuf *m,
 		return ret;
 	}
 
-	ev = tb[WMI_TAG_ROAM_EVENT];
+	ev = (const struct wmi_roam_event *)(tb[WMI_TAG_ROAM_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch roam ev\n",
 		    sc->sc_dev.dv_xname);
@@ -14088,7 +14065,7 @@ qwx_pull_vdev_install_key_compl_ev(struct qwx_softc *sc, struct mbuf *m,
 	const struct wmi_vdev_install_key_compl_event *ev;
 	int ret;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -14096,7 +14073,7 @@ qwx_pull_vdev_install_key_compl_ev(struct qwx_softc *sc, struct mbuf *m,
 		return ret;
 	}
 
-	ev = tb[WMI_TAG_VDEV_INSTALL_KEY_COMPLETE_EVENT];
+	ev = (const struct wmi_vdev_install_key_compl_event *)(tb[WMI_TAG_VDEV_INSTALL_KEY_COMPLETE_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch vdev install key compl ev\n",
 		    sc->sc_dev.dv_xname);
@@ -14154,7 +14131,7 @@ qwx_reg_11d_new_cc_event(struct qwx_softc *sc, struct mbuf *m)
 	const void **tb;
 	int ret;
 
-	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), m->m_pkthdr.len);
+	tb = qwx_wmi_tlv_parse_alloc(sc, mtod(m, void *), M_PKTLEN(m));
 	if (tb == NULL) {
 		ret = ENOMEM;
 		printf("%s: failed to parse tlv: %d\n",
@@ -14162,7 +14139,7 @@ qwx_reg_11d_new_cc_event(struct qwx_softc *sc, struct mbuf *m)
 		return ret;
 	}
 
-	ev = tb[WMI_TAG_11D_NEW_COUNTRY_EVENT];
+	ev = (const struct wmi_11d_new_cc_ev *)(tb[WMI_TAG_11D_NEW_COUNTRY_EVENT]);
 	if (!ev) {
 		printf("%s: failed to fetch 11d new cc ev\n",
 		    sc->sc_dev.dv_xname);
@@ -14198,7 +14175,7 @@ qwx_wmi_tlv_op_rx(struct qwx_softc *sc, struct mbuf *m)
 	enum wmi_tlv_event_id id;
 
 	cmd_hdr = mtod(m, struct wmi_cmd_hdr *);
-	id = FIELD_GET(WMI_CMD_HDR_CMD_ID, (cmd_hdr->cmd_id));
+	id = (enum wmi_tlv_event_id)(FIELD_GET(WMI_CMD_HDR_CMD_ID, (cmd_hdr->cmd_id)));
 
 	m_adj(m, sizeof(struct wmi_cmd_hdr));
 
@@ -14426,7 +14403,7 @@ qwx_htc_reset_endpoint_states(struct qwx_htc *htc)
 		ep->service_id = ATH11K_HTC_SVC_ID_UNUSED;
 		ep->max_ep_message_len = 0;
 		ep->max_tx_queue_depth = 0;
-		ep->eid = i;
+		ep->eid = (enum ath11k_htc_ep_id)(i);
 		ep->htc = htc;
 		ep->tx_credit_flow_enabled = 1;
 	}
@@ -14516,12 +14493,12 @@ qwx_htc_alloc_mbuf(size_t payload_size)
 		MCLGET(m, M_DONTWAIT);
 	else
 		MCLGETL(m, M_DONTWAIT, size);
-	if ((m->m_flags & M_EXT) == 0) {
+	if ((M_FLAGS(m) & M_EXT) == 0) {
 		m_freem(m);
 		return NULL;
 	}
 
-	m->m_len = m->m_pkthdr.len = size;
+	M_SETLEN(m, size);
 	memset(mtod(m, void *), 0, size);
 
 	return m;
@@ -14546,7 +14523,7 @@ qwx_htc_prepare_tx_mbuf(struct qwx_htc_ep *ep, struct mbuf *m)
 
 	memset(hdr, 0, sizeof(*hdr));
 	hdr->htc_info = FIELD_PREP(HTC_HDR_ENDPOINTID, ep->eid) |
-	    FIELD_PREP(HTC_HDR_PAYLOADLEN, (m->m_pkthdr.len - sizeof(*hdr)));
+	    FIELD_PREP(HTC_HDR_PAYLOADLEN, (M_PKTLEN(m) - sizeof(*hdr)));
 
 	if (ep->tx_credit_flow_enabled)
 		hdr->htc_info |= FIELD_PREP(HTC_HDR_FLAGS,
@@ -14579,7 +14556,7 @@ qwx_htc_send(struct qwx_htc *htc, enum ath11k_htc_ep_id eid, struct mbuf *m)
 	}
 
 	if (credit_flow_enabled) {
-		credits = howmany(m->m_pkthdr.len, htc->target_credit_size);
+		credits = howmany(M_PKTLEN(m), htc->target_credit_size);
 #ifdef notyet
 		spin_lock_bh(&htc->tx_lock);
 #endif
@@ -14624,7 +14601,7 @@ qwx_htc_send(struct qwx_htc *htc, enum ath11k_htc_ep_id eid, struct mbuf *m)
 		int i;
 		uint8_t *p = mtod(m, uint8_t *);
 		DNPRINTF(QWX_D_HTC, "%s message buffer:", __func__);
-		for (i = 0; i < m->m_pkthdr.len; i++) {
+		for (i = 0; i < M_PKTLEN(m); i++) {
 			DNPRINTF(QWX_D_HTC, "%s %.2x",
 			    i % 16 == 0 ? "\n" : "", p[i]);
 		}
@@ -14701,7 +14678,7 @@ qwx_htc_connect_service(struct qwx_htc *htc,
 	}
 
 	length = sizeof(*req_msg);
-	m->m_len = m->m_pkthdr.len = sizeof(struct ath11k_htc_hdr) + length;
+	M_SETLEN(m, sizeof(struct ath11k_htc_hdr) + length);
 
 	req_msg = (struct ath11k_htc_conn_svc *)(mtod(m, uint8_t *) +
 	    sizeof(struct ath11k_htc_hdr));
@@ -14760,7 +14737,7 @@ qwx_htc_connect_service(struct qwx_htc *htc,
 	}
 
 	DNPRINTF(QWX_D_HTC, "%s: service %s connect response status 0x%lx "
-	    "assigned ep 0x%lx\n", __func__, qwx_htc_service_name(service_id),
+	    "assigned ep 0x%lx\n", __func__, qwx_htc_service_name((enum ath11k_htc_svc_id)service_id),
 	    FIELD_GET(HTC_SVC_RESP_MSG_STATUS, resp_msg->flags_len),
 	    FIELD_GET(HTC_SVC_RESP_MSG_ENDPOINTID, resp_msg->flags_len));
 
@@ -14771,7 +14748,7 @@ qwx_htc_connect_service(struct qwx_htc *htc,
 	if (conn_resp->connect_resp_code !=
 	    ATH11K_HTC_CONN_SVC_STATUS_SUCCESS) {
 		printf("%s: HTC Service %s connect request failed: 0x%x)\n",
-		    __func__, qwx_htc_service_name(service_id),
+		    __func__, qwx_htc_service_name((enum ath11k_htc_svc_id)service_id),
 		    conn_resp->connect_resp_code);
 		return EPROTO;
 	}
@@ -14800,7 +14777,7 @@ setup:
 	    resp_msg->flags_len);
 
 	/* setup the endpoint */
-	ep->service_id = conn_req->service_id;
+	ep->service_id = (enum ath11k_htc_svc_id)(conn_req->service_id);
 	ep->max_tx_queue_depth = conn_req->max_send_queue_depth;
 	ep->max_ep_message_len = FIELD_GET(HTC_SVC_RESP_MSG_MAXMSGSIZE,
 	    resp_msg->flags_len);
@@ -14842,8 +14819,8 @@ qwx_htc_start(struct qwx_htc *htc)
 	if (!m)
 		return ENOMEM;
 
-	m->m_len = m->m_pkthdr.len = sizeof(struct ath11k_htc_hdr) +
-	    sizeof(*msg);
+	M_SETLEN(m, sizeof(struct ath11k_htc_hdr) +
+	    sizeof(*msg));
 
 	msg = (struct ath11k_htc_setup_complete_extended *)(mtod(m, uint8_t *) +
 	    sizeof(struct ath11k_htc_hdr));
@@ -15131,8 +15108,8 @@ qwx_dp_htt_htc_t2h_msg_handler(struct qwx_softc *sc, struct mbuf *m)
 {
 	struct qwx_dp *dp = &sc->dp;
 	struct htt_resp_msg *resp = mtod(m, struct htt_resp_msg *);
-	enum htt_t2h_msg_type type = FIELD_GET(HTT_T2H_MSG_TYPE,
-	    *(uint32_t *)resp);
+	enum htt_t2h_msg_type type = (enum htt_t2h_msg_type)(FIELD_GET(HTT_T2H_MSG_TYPE,
+	    *(uint32_t *)resp));
 	uint16_t peer_id;
 	uint8_t vdev_id;
 	uint8_t mac_addr[IEEE80211_ADDR_LEN];
@@ -15513,10 +15490,10 @@ qwx_dp_rxbufs_replenish(struct qwx_softc *sc, int mac_id,
 			MCLGET(m, M_DONTWAIT);
 		else
 			MCLGETL(m, M_DONTWAIT, size);
-		if ((m->m_flags & M_EXT) == 0)
+		if ((M_FLAGS(m) & M_EXT) == 0)
 			goto fail_free_mbuf;
 
-		m->m_len = m->m_pkthdr.len = size;
+		M_SETLEN(m, size);
 		
 		ret = bus_dmamap_load_mbuf(sc->sc_dmat, rx_data->map, m,
 		    BUS_DMA_READ | BUS_DMA_NOWAIT);
@@ -16178,8 +16155,8 @@ void
 qwx_dp_tx_status_parse(struct qwx_softc *sc, struct hal_wbm_release_ring *desc,
     struct hal_tx_status *ts)
 {
-	ts->buf_rel_source = FIELD_GET(HAL_WBM_RELEASE_INFO0_REL_SRC_MODULE,
-	    desc->info0);
+	ts->buf_rel_source = (enum hal_wbm_rel_src_module)(FIELD_GET(HAL_WBM_RELEASE_INFO0_REL_SRC_MODULE,
+	    desc->info0));
 	if (ts->buf_rel_source != HAL_WBM_REL_SRC_MODULE_FW &&
 	    ts->buf_rel_source != HAL_WBM_REL_SRC_MODULE_TQM)
 		return;
@@ -16187,8 +16164,8 @@ qwx_dp_tx_status_parse(struct qwx_softc *sc, struct hal_wbm_release_ring *desc,
 	if (ts->buf_rel_source == HAL_WBM_REL_SRC_MODULE_FW)
 		return;
 
-	ts->status = FIELD_GET(HAL_WBM_RELEASE_INFO0_TQM_RELEASE_REASON,
-	    desc->info0);
+	ts->status = (enum hal_wbm_tqm_rel_reason)(FIELD_GET(HAL_WBM_RELEASE_INFO0_TQM_RELEASE_REASON,
+	    desc->info0));
 	ts->ppdu_id = FIELD_GET(HAL_WBM_RELEASE_INFO1_TQM_STATUS_NUMBER,
 	    desc->info1);
 	ts->try_cnt = FIELD_GET(HAL_WBM_RELEASE_INFO1_TRANSMIT_COUNT,
@@ -16251,10 +16228,10 @@ qwx_dp_tx_process_htt_tx_complete(struct qwx_softc *sc, void *desc,
 	struct qwx_dp_htt_wbm_tx_status ts = {0};
 	enum hal_wbm_htt_tx_comp_status wbm_status;
 
-	status_desc = desc + HTT_TX_WBM_COMP_STATUS_OFFSET;
+	status_desc = (struct htt_tx_wbm_completion *)(((uint8_t *)desc) + HTT_TX_WBM_COMP_STATUS_OFFSET);
 
-	wbm_status = FIELD_GET(HTT_TX_WBM_COMP_INFO0_STATUS,
-	    status_desc->info0);
+	wbm_status = (enum hal_wbm_htt_tx_comp_status)(FIELD_GET(HTT_TX_WBM_COMP_INFO0_STATUS,
+	    status_desc->info0));
 
 	switch (wbm_status) {
 	case HAL_WBM_REL_HTT_TX_COMP_STATUS_OK:
@@ -16427,7 +16404,7 @@ qwx_dp_tx_completion_handler(struct qwx_softc *sc, int ring_id)
 	struct qwx_dp *dp = &sc->dp;
 	int hal_ring_id = dp->tx_ring[ring_id].tcl_comp_ring.ring_id;
 	struct hal_srng *status_ring = &sc->hal.srng_list[hal_ring_id];
-	struct hal_tx_status ts = { 0 };
+	struct hal_tx_status ts = { (enum hal_wbm_rel_src_module)(0) };
 	struct dp_tx_ring *tx_ring = &dp->tx_ring[ring_id];
 	uint32_t *desc;
 	uint32_t msdu_id;
@@ -16515,7 +16492,7 @@ void
 qwx_hal_rx_reo_ent_paddr_get(struct qwx_softc *sc, void *desc, uint64_t *paddr,
     uint32_t *desc_bank)
 {
-	struct ath11k_buffer_addr *buff_addr = desc;
+	struct ath11k_buffer_addr *buff_addr = (struct ath11k_buffer_addr *)(desc);
 
 	*paddr = ((uint64_t)(FIELD_GET(BUFFER_ADDR_INFO1_ADDR,
 	    buff_addr->info1)) << 32) |
@@ -16532,10 +16509,10 @@ qwx_hal_desc_reo_parse_err(struct qwx_softc *sc, uint32_t *rx_desc,
 	enum hal_reo_dest_ring_push_reason push_reason;
 	enum hal_reo_dest_ring_error_code err_code;
 
-	push_reason = FIELD_GET(HAL_REO_DEST_RING_INFO0_PUSH_REASON,
-	    desc->info0);
-	err_code = FIELD_GET(HAL_REO_DEST_RING_INFO0_ERROR_CODE,
-	    desc->info0);
+	push_reason = (enum hal_reo_dest_ring_push_reason)(FIELD_GET(HAL_REO_DEST_RING_INFO0_PUSH_REASON,
+	    desc->info0));
+	err_code = (enum hal_reo_dest_ring_error_code)(FIELD_GET(HAL_REO_DEST_RING_INFO0_ERROR_CODE,
+	    desc->info0));
 #if 0
 	ab->soc_stats.reo_error[err_code]++;
 #endif
@@ -16569,8 +16546,8 @@ qwx_hal_rx_msdu_link_info_get(void *link_desc, uint32_t *num_msdus,
 	*num_msdus = HAL_NUM_RX_MSDUS_PER_LINK_DESC;
 
 	msdu = &link->msdu_link[0];
-	*rbm = FIELD_GET(BUFFER_ADDR_INFO1_RET_BUF_MGR,
-	    msdu->buf_addr_info.info1);
+	*rbm = (enum hal_rx_buf_return_buf_manager)(FIELD_GET(BUFFER_ADDR_INFO1_RET_BUF_MGR,
+	    msdu->buf_addr_info.info1));
 
 	for (i = 0; i < *num_msdus; i++) {
 		msdu = &link->msdu_link[i];
@@ -16590,8 +16567,8 @@ void
 qwx_hal_rx_msdu_link_desc_set(struct qwx_softc *sc, void *desc,
     void *link_desc, enum hal_wbm_rel_bm_act action)
 {
-	struct hal_wbm_release_ring *dst_desc = desc;
-	struct hal_wbm_release_ring *src_desc = link_desc;
+	struct hal_wbm_release_ring *dst_desc = (struct hal_wbm_release_ring *)(desc);
+	struct hal_wbm_release_ring *src_desc = (struct hal_wbm_release_ring *)(link_desc);
 
 	dst_desc->buf_addr_info = src_desc->buf_addr_info;
 	dst_desc->info0 |= FIELD_PREP(HAL_WBM_RELEASE_INFO0_REL_SRC_MODULE,
@@ -16762,7 +16739,7 @@ qwx_dp_process_rx_err(struct qwx_softc *sc, int purge)
 		}
 		link_desc_va = link_desc_banks[desc_bank].vaddr +
 		    (paddr - link_desc_banks[desc_bank].paddr);
-		qwx_hal_rx_msdu_link_info_get(link_desc_va, &num_msdus,
+		qwx_hal_rx_msdu_link_info_get(link_desc_va, (uint32_t *)&num_msdus,
 		    msdu_cookies, &rbm);
 		if (rbm != HAL_RX_BUF_RBM_WBM_IDLE_DESC_LIST &&
 		    rbm != HAL_RX_BUF_RBM_SW3_BM) {
@@ -16771,7 +16748,7 @@ qwx_dp_process_rx_err(struct qwx_softc *sc, int purge)
 #endif
 			printf("%s: invalid return buffer manager %d\n",
 			    sc->sc_dev.dv_xname, rbm);
-			qwx_dp_rx_link_desc_return(sc, desc,
+			qwx_dp_rx_link_desc_return(sc, (uint32_t *)desc,
 			    HAL_WBM_REL_BM_ACT_REL_MSDU);
 			continue;
 		}
@@ -16785,7 +16762,7 @@ qwx_dp_process_rx_err(struct qwx_softc *sc, int purge)
 		if (!is_frag || num_msdus > 1) {
 			drop = 1;
 			/* Return the link desc back to wbm idle list */
-			qwx_dp_rx_link_desc_return(sc, desc,
+			qwx_dp_rx_link_desc_return(sc, (uint32_t *)desc,
 			   HAL_WBM_REL_BM_ACT_PUT_IN_IDLE);
 		}
 
@@ -16827,25 +16804,25 @@ qwx_dp_process_rx_err(struct qwx_softc *sc, int purge)
 int
 qwx_hal_wbm_desc_parse_err(void *desc, struct hal_rx_wbm_rel_info *rel_info)
 {
-	struct hal_wbm_release_ring *wbm_desc = desc;
+	struct hal_wbm_release_ring *wbm_desc = (struct hal_wbm_release_ring *)(desc);
 	enum hal_wbm_rel_desc_type type;
 	enum hal_wbm_rel_src_module rel_src;
 	enum hal_rx_buf_return_buf_manager ret_buf_mgr;
 
-	type = FIELD_GET(HAL_WBM_RELEASE_INFO0_DESC_TYPE, wbm_desc->info0);
+	type = (enum hal_wbm_rel_desc_type)(FIELD_GET(HAL_WBM_RELEASE_INFO0_DESC_TYPE, wbm_desc->info0));
 
 	/* We expect only WBM_REL buffer type */
 	if (type != HAL_WBM_REL_DESC_TYPE_REL_MSDU)
 		return EINVAL;
 
-	rel_src = FIELD_GET(HAL_WBM_RELEASE_INFO0_REL_SRC_MODULE,
-	    wbm_desc->info0);
+	rel_src = (enum hal_wbm_rel_src_module)(FIELD_GET(HAL_WBM_RELEASE_INFO0_REL_SRC_MODULE,
+	    wbm_desc->info0));
 	if (rel_src != HAL_WBM_REL_SRC_MODULE_RXDMA &&
 	    rel_src != HAL_WBM_REL_SRC_MODULE_REO)
 		return EINVAL;
 
-	ret_buf_mgr = FIELD_GET(BUFFER_ADDR_INFO1_RET_BUF_MGR,
-	    wbm_desc->buf_addr_info.info1);
+	ret_buf_mgr = (enum hal_rx_buf_return_buf_manager)(FIELD_GET(BUFFER_ADDR_INFO1_RET_BUF_MGR,
+	    wbm_desc->buf_addr_info.info1));
 	if (ret_buf_mgr != HAL_RX_BUF_RBM_SW3_BM) {
 #if 0
 		ab->soc_stats.invalid_rbm++;
@@ -16857,13 +16834,13 @@ qwx_hal_wbm_desc_parse_err(void *desc, struct hal_rx_wbm_rel_info *rel_info)
 	    wbm_desc->buf_addr_info.info1);
 	rel_info->err_rel_src = rel_src;
 	if (rel_src == HAL_WBM_REL_SRC_MODULE_REO) {
-		rel_info->push_reason = FIELD_GET(
-		    HAL_WBM_RELEASE_INFO0_REO_PUSH_REASON, wbm_desc->info0);
+		rel_info->push_reason = (enum hal_reo_dest_ring_push_reason)(FIELD_GET(
+		    HAL_WBM_RELEASE_INFO0_REO_PUSH_REASON, wbm_desc->info0));
 		rel_info->err_code = FIELD_GET(
 		    HAL_WBM_RELEASE_INFO0_REO_ERROR_CODE, wbm_desc->info0);
 	} else {
-		rel_info->push_reason = FIELD_GET(
-		    HAL_WBM_RELEASE_INFO0_RXDMA_PUSH_REASON, wbm_desc->info0);
+		rel_info->push_reason = (enum hal_reo_dest_ring_push_reason)(FIELD_GET(
+		    HAL_WBM_RELEASE_INFO0_RXDMA_PUSH_REASON, wbm_desc->info0));
 		rel_info->err_code = FIELD_GET(
 		    HAL_WBM_RELEASE_INFO0_RXDMA_ERROR_CODE, wbm_desc->info0);
 	}
@@ -17113,7 +17090,7 @@ qwx_dp_rx_get_attention(struct qwx_softc *sc, struct hal_rx_desc *desc)
 int
 qwx_dp_rx_h_attn_is_mcbc(struct qwx_softc *sc, struct hal_rx_desc *desc)
 {
-	struct rx_attention *attn = qwx_dp_rx_get_attention(sc, desc);
+	struct rx_attention *attn = (struct rx_attention *)(qwx_dp_rx_get_attention(sc, desc));
 
 	return qwx_dp_rx_h_msdu_end_first_msdu(sc, desc) &&
 		(!!FIELD_GET(RX_ATTENTION_INFO1_MCAST_BCAST,
@@ -17198,7 +17175,7 @@ qwx_dp_rx_h_attn_msdu_len_err(struct qwx_softc *sc, struct hal_rx_desc *desc)
 	struct rx_attention *rx_attention;
 	uint32_t errmap;
 
-	rx_attention = qwx_dp_rx_get_attention(sc, desc);
+	rx_attention = (struct rx_attention *)(qwx_dp_rx_get_attention(sc, desc));
 	errmap = qwx_dp_rx_h_attn_mpdu_err(rx_attention);
 
 	return errmap & DP_RX_MPDU_ERR_MSDU_LEN;
@@ -17307,7 +17284,7 @@ qwx_dp_rx_h_undecap_nwifi(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 		if (m == NULL)
 			return ENOMEM;
 
-		memcpy(mtod(m, void *) + off, wh, hdr_len);
+		memcpy(mtod(m, uint8_t *) + off, wh, hdr_len);
 
 		/*
 		 * Original 802.11 header has a different DA and in
@@ -17361,7 +17338,7 @@ qwx_dp_rx_h_undecap_nwifi(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 		if (m == NULL)
 			return ENOMEM;
 
-		memcpy(mtod(m, void *) + off, decap_hdr, hdr_len);
+		memcpy(mtod(m, uint8_t *) + off, decap_hdr, hdr_len);
 		qwh = mtod(m, struct ieee80211_qosframe *);
 		*(u_int16_t *)qwh->i_qos = htole16(qos_ctl);
 	
@@ -17446,7 +17423,7 @@ qwx_dp_rx_h_mpdu_start_enctype(struct qwx_softc *sc, struct hal_rx_desc *desc)
 	if (!sc->hw_params.hw_ops->rx_desc_encrypt_valid(desc))
 		return HAL_ENCRYPT_TYPE_OPEN;
 
-	return sc->hw_params.hw_ops->rx_desc_get_encrypt_type(desc);
+	return (enum hal_encrypt_type)sc->hw_params.hw_ops->rx_desc_get_encrypt_type(desc);
 }
 
 static inline uint8_t
@@ -17532,16 +17509,16 @@ qwx_dp_rx_h_mpdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 	peer = qwx_peer_find_by_id(sc, msdu->peer_id);
 	if (peer) {
 		if (msdu->is_mcbc)
-			enctype = peer->sec_type_grp;
+			enctype = (enum hal_encrypt_type)(peer->sec_type_grp);
 		else
-			enctype = peer->sec_type;
+			enctype = (enum hal_encrypt_type)(peer->sec_type);
 	} else {
 		enctype = qwx_dp_rx_h_mpdu_start_enctype(sc, rx_desc);
 	}
 #if 0
 	spin_unlock_bh(&ar->ab->base_lock);
 #endif
-	rx_attention = qwx_dp_rx_get_attention(sc, rx_desc);
+	rx_attention = (struct rx_attention *)(qwx_dp_rx_get_attention(sc, rx_desc));
 	err_bitmap = qwx_dp_rx_h_attn_mpdu_err(rx_attention);
 	if (enctype != HAL_ENCRYPT_TYPE_OPEN && !err_bitmap)
 		is_decrypted = qwx_dp_rx_h_attn_is_decrypted(rx_attention);
@@ -17644,7 +17621,7 @@ qwx_dp_rx_h_null_q_desc(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 		return EINVAL;
 	}
 
-	rx_attention = qwx_dp_rx_get_attention(sc, msdu->rx_desc);
+	rx_attention = (struct rx_attention *)(qwx_dp_rx_get_attention(sc, msdu->rx_desc));
 	if (!qwx_dp_rx_h_attn_msdu_done(rx_attention)) {
 		while ((msdu = TAILQ_FIRST(msdu_list))) {
 			TAILQ_REMOVE(msdu_list, msdu, entry);
@@ -17669,7 +17646,7 @@ qwx_dp_rx_h_null_q_desc(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 
 	if (msdu->is_frag) {
 		m_adj(msdu->m, hal_rx_desc_sz);
-		msdu->m->m_len = msdu->m->m_pkthdr.len = msdu_len;
+		M_SETLEN(msdu->m, msdu_len);
 	} else {
 		l3pad_bytes = qwx_dp_rx_h_msdu_end_l3pad(sc, msdu->rx_desc);
 
@@ -17678,7 +17655,7 @@ qwx_dp_rx_h_null_q_desc(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 			return EINVAL;
 
 		m_adj(msdu->m, hal_rx_desc_sz + l3pad_bytes);
-		msdu->m->m_len = msdu->m->m_pkthdr.len = msdu_len;
+		M_SETLEN(msdu->m, msdu_len);
 	}
 
 	qwx_dp_rx_h_ppdu(sc, msdu->rx_desc, &msdu->rxi);
@@ -17716,7 +17693,7 @@ qwx_dp_rx_process_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 	}
 
 	lrx_desc = mtod(last_buf->m, struct hal_rx_desc *);
-	rx_attention = qwx_dp_rx_get_attention(sc, lrx_desc);
+	rx_attention = (struct rx_attention *)(qwx_dp_rx_get_attention(sc, lrx_desc));
 	if (!qwx_dp_rx_h_attn_msdu_done(rx_attention)) {
 		DPRINTF("%s: msdu_done bit in attention is not set\n",
 		    __func__);
@@ -17729,7 +17706,7 @@ qwx_dp_rx_process_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 
 	if (msdu->is_frag) {
 		m_adj(msdu->m, hal_rx_desc_sz);
-		msdu->m->m_len = msdu->m->m_pkthdr.len = msdu_len;
+		M_SETLEN(msdu->m, msdu_len);
 	} else if (!msdu->is_continuation) {
 		if ((msdu_len + hal_rx_desc_sz) > DP_RX_BUFFER_SIZE) {
 #if 0
@@ -17748,7 +17725,7 @@ qwx_dp_rx_process_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 			return EINVAL;
 		}
 		m_adj(msdu->m, hal_rx_desc_sz + l3_pad_bytes);
-		msdu->m->m_len = msdu->m->m_pkthdr.len = msdu_len;
+		M_SETLEN(msdu->m, msdu_len);
 	} else {
 		ret = qwx_dp_rx_msdu_coalesce(sc, msdu_list, msdu, last_buf,
 		    l3_pad_bytes, msdu_len);
@@ -17901,8 +17878,8 @@ try_again:
 
 		num_buffs_reaped[mac_id]++;
 
-		push_reason = FIELD_GET(HAL_REO_DEST_RING_INFO0_PUSH_REASON,
-		    desc->info0);
+		push_reason = (enum hal_reo_dest_ring_push_reason)(FIELD_GET(HAL_REO_DEST_RING_INFO0_PUSH_REASON,
+		    desc->info0));
 		if (push_reason !=
 		    HAL_REO_DEST_RING_PUSH_REASON_ROUTING_INSTRUCTION) {
 			m_freem(m);
@@ -17999,10 +17976,10 @@ qwx_dp_rx_alloc_mon_status_buf(struct qwx_softc *sc,
 		MCLGET(m, M_DONTWAIT);
 	else
 		MCLGETL(m, M_DONTWAIT, size);
-	if ((m->m_flags & M_EXT) == 0)
+	if ((M_FLAGS(m) & M_EXT) == 0)
 		goto fail_free_mbuf;
 
-	m->m_len = m->m_pkthdr.len = size;
+	M_SETLEN(m, size);
 	idx = qwx_next_free_rxbuf_idx(rx_ring);
 	if (idx == -1)
 		goto fail_free_mbuf;
@@ -18082,7 +18059,7 @@ qwx_dp_rx_reap_mon_status_ring(struct qwx_softc *sc, int mac_id,
 			rx_data = &rx_ring->rx_data[buf_idx];
 
 			bus_dmamap_sync(sc->sc_dmat, rx_data->map, 0,
-			    rx_data->m->m_pkthdr.len, BUS_DMASYNC_POSTREAD);
+			    M_PKTLEN(rx_data->m), BUS_DMASYNC_POSTREAD);
 
 			tlv = mtod(rx_data->m, struct hal_tlv_hdr *);
 			if (FIELD_GET(HAL_TLV_HDR_TAG, tlv->tl) !=
@@ -18269,7 +18246,7 @@ qwx_dp_rx_process_mon_rings(struct qwx_softc *sc, int mac_id)
 void
 qwx_dp_service_mon_ring(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	int i;
 
 	for (i = 0; i < sc->hw_params.num_rxmda_per_pdev; i++)
@@ -18315,15 +18292,15 @@ qwx_dp_process_rxdma_err(struct qwx_softc *sc, int mac_id, int purge)
 		qwx_hal_rx_reo_ent_paddr_get(sc, desc, &paddr, &desc_bank);
 
 		entr_ring = (struct hal_reo_entrance_ring *)desc;
-		rxdma_err_code = FIELD_GET(
+		rxdma_err_code = (enum hal_reo_entr_rxdma_ecode)(FIELD_GET(
 		    HAL_REO_ENTR_RING_INFO1_RXDMA_ERROR_CODE,
-		    entr_ring->info1);
+		    entr_ring->info1));
 #if 0
 		ab->soc_stats.rxdma_error[rxdma_err_code]++;
 #endif
 		link_desc_va = link_desc_banks[desc_bank].vaddr +
 		     (paddr - link_desc_banks[desc_bank].paddr);
-		qwx_hal_rx_msdu_link_info_get(link_desc_va, &num_msdus,
+		qwx_hal_rx_msdu_link_info_get(link_desc_va, (uint32_t *)&num_msdus,
 		    msdu_cookies, &rbm);
 
 		for (i = 0; i < num_msdus; i++) {
@@ -18343,7 +18320,7 @@ qwx_dp_process_rxdma_err(struct qwx_softc *sc, int mac_id, int purge)
 			num_buf_freed++;
 		}
 
-		qwx_dp_rx_link_desc_return(sc, desc,
+		qwx_dp_rx_link_desc_return(sc, (uint32_t *)desc,
 		    HAL_WBM_REL_BM_ACT_PUT_IN_IDLE);
 	}
 
@@ -18371,7 +18348,7 @@ qwx_hal_reo_status_queue_stats(struct qwx_softc *sc, uint32_t *reo_desc,
 	status->uniform_hdr.cmd_num =
 	    FIELD_GET(HAL_REO_STATUS_HDR_INFO0_STATUS_NUM, desc->hdr.info0);
 	status->uniform_hdr.cmd_status =
-	    FIELD_GET(HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0);
+	    (enum hal_reo_cmd_status)(FIELD_GET(HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0));
 #if 0
 	ath11k_dbg(ab, ATH11K_DBG_HAL, "Queue stats status:\n");
 	ath11k_dbg(ab, ATH11K_DBG_HAL, "header: cmd_num %d status %d\n",
@@ -18436,8 +18413,8 @@ qwx_hal_reo_flush_queue_status(struct qwx_softc *sc, uint32_t *reo_desc,
 
 	status->uniform_hdr.cmd_num = FIELD_GET(
 	   HAL_REO_STATUS_HDR_INFO0_STATUS_NUM, desc->hdr.info0);
-	status->uniform_hdr.cmd_status = FIELD_GET(
-	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0);
+	status->uniform_hdr.cmd_status = (enum hal_reo_cmd_status)(FIELD_GET(
+	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0));
 	status->u.flush_queue.err_detected = FIELD_GET(
 	    HAL_REO_FLUSH_QUEUE_INFO0_ERR_DETECTED, desc->info0);
 }
@@ -18453,13 +18430,13 @@ qwx_hal_reo_flush_cache_status(struct qwx_softc *sc, uint32_t *reo_desc,
 
 	status->uniform_hdr.cmd_num = FIELD_GET(
 	    HAL_REO_STATUS_HDR_INFO0_STATUS_NUM, desc->hdr.info0);
-	status->uniform_hdr.cmd_status = FIELD_GET(
-	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0);
+	status->uniform_hdr.cmd_status = (enum hal_reo_cmd_status)(FIELD_GET(
+	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0));
 
 	status->u.flush_cache.err_detected = FIELD_GET(
 	    HAL_REO_FLUSH_CACHE_STATUS_INFO0_IS_ERR, desc->info0);
-	status->u.flush_cache.err_code = FIELD_GET(
-	    HAL_REO_FLUSH_CACHE_STATUS_INFO0_BLOCK_ERR_CODE, desc->info0);
+	status->u.flush_cache.err_code = (enum hal_reo_status_flush_cache_err_code)(FIELD_GET(
+	    HAL_REO_FLUSH_CACHE_STATUS_INFO0_BLOCK_ERR_CODE, desc->info0));
 	if (!status->u.flush_cache.err_code)
 		hal->avail_blk_resource |= BIT(hal->current_blk_index);
 
@@ -18491,13 +18468,13 @@ qwx_hal_reo_unblk_cache_status(struct qwx_softc *sc, uint32_t *reo_desc,
 
 	status->uniform_hdr.cmd_num = FIELD_GET(
 	    HAL_REO_STATUS_HDR_INFO0_STATUS_NUM, desc->hdr.info0);
-	status->uniform_hdr.cmd_status = FIELD_GET(
-	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0);
+	status->uniform_hdr.cmd_status = (enum hal_reo_cmd_status)(FIELD_GET(
+	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0));
 
 	status->u.unblock_cache.err_detected = FIELD_GET(
 	    HAL_REO_UNBLOCK_CACHE_STATUS_INFO0_IS_ERR, desc->info0);
-	status->u.unblock_cache.unblock_type = FIELD_GET(
-	    HAL_REO_UNBLOCK_CACHE_STATUS_INFO0_TYPE, desc->info0);
+	status->u.unblock_cache.unblock_type = (enum hal_reo_status_unblock_cache_type)(FIELD_GET(
+	    HAL_REO_UNBLOCK_CACHE_STATUS_INFO0_TYPE, desc->info0));
 
 	if (!status->u.unblock_cache.err_detected &&
 	    status->u.unblock_cache.unblock_type ==
@@ -18515,8 +18492,8 @@ qwx_hal_reo_flush_timeout_list_status(struct qwx_softc *ab, uint32_t *reo_desc,
 
 	status->uniform_hdr.cmd_num = FIELD_GET(
 	    HAL_REO_STATUS_HDR_INFO0_STATUS_NUM, desc->hdr.info0);
-	status->uniform_hdr.cmd_status = FIELD_GET(
-	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0);
+	status->uniform_hdr.cmd_status = (enum hal_reo_cmd_status)(FIELD_GET(
+	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0));
 
 	status->u.timeout_list.err_detected = FIELD_GET(
 	    HAL_REO_FLUSH_TIMEOUT_STATUS_INFO0_IS_ERR, desc->info0);
@@ -18539,11 +18516,11 @@ qwx_hal_reo_desc_thresh_reached_status(struct qwx_softc *sc, uint32_t *reo_desc,
 
 	status->uniform_hdr.cmd_num = FIELD_GET(
 	    HAL_REO_STATUS_HDR_INFO0_STATUS_NUM, desc->hdr.info0);
-	status->uniform_hdr.cmd_status = FIELD_GET(
-	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0);
+	status->uniform_hdr.cmd_status = (enum hal_reo_cmd_status)(FIELD_GET(
+	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->hdr.info0));
 
-	status->u.desc_thresh_reached.threshold_idx = FIELD_GET(
-	    HAL_REO_DESC_THRESH_STATUS_INFO0_THRESH_INDEX, desc->info0);
+	status->u.desc_thresh_reached.threshold_idx = (enum hal_reo_threshold_idx)(FIELD_GET(
+	    HAL_REO_DESC_THRESH_STATUS_INFO0_THRESH_INDEX, desc->info0));
 
 	status->u.desc_thresh_reached.link_desc_counter0 = FIELD_GET(
 	    HAL_REO_DESC_THRESH_STATUS_INFO1_LINK_DESC_COUNTER0, desc->info1);
@@ -18569,8 +18546,8 @@ qwx_hal_reo_update_rx_reo_queue_status(struct qwx_softc *ab, uint32_t *reo_desc,
 
 	status->uniform_hdr.cmd_num = FIELD_GET(
 	    HAL_REO_STATUS_HDR_INFO0_STATUS_NUM, desc->info0);
-	status->uniform_hdr.cmd_status = FIELD_GET(
-	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->info0);
+	status->uniform_hdr.cmd_status = (enum hal_reo_cmd_status)(FIELD_GET(
+	    HAL_REO_STATUS_HDR_INFO0_EXEC_STATUS, desc->info0));
 }
 
 int
@@ -19106,13 +19083,13 @@ qwx_wmi_send_scan_chan_list_cmd(struct qwx_softc *sc, uint8_t pdev_id,
 		    sizeof(*cmd));
 
 		len = sizeof(*chan_info) * num_send_chans;
-		tlv = ptr;
+		tlv = (struct wmi_tlv *)(ptr);
 		tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_STRUCT) |
 		    FIELD_PREP(WMI_TLV_LEN, len - TLV_HDR_SIZE);
-		ptr += TLV_HDR_SIZE;
+		ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 
 		for (i = 0; i < num_send_chans; ++i) {
-			chan_info = ptr;
+			chan_info = (struct wmi_channel *)(ptr);
 			memset(chan_info, 0, sizeof(*chan_info));
 			len = sizeof(*chan_info);
 			chan_info->tlv_header = FIELD_PREP(WMI_TLV_TAG,
@@ -19161,7 +19138,7 @@ qwx_wmi_send_scan_chan_list_cmd(struct qwx_softc *sc, uint8_t pdev_id,
 			    "chan[%d] = %u, chan_info->info %8x\n",
 			    __func__, i, chan_info->mhz, chan_info->info);
 
-			ptr += sizeof(*chan_info);
+			ptr = (uint8_t *)ptr + sizeof(*chan_info);
 
 			tchan_info++;
 		}
@@ -19287,7 +19264,7 @@ err:
 void
 qwx_set_cc_task(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	struct ifnet *ifp = &sc->sc_ic.ic_if;
 	struct wmi_set_current_country_params set_current_param = {};
 	struct wmi_init_country_params init_country_param = {};
@@ -19491,7 +19468,7 @@ qwx_wmi_send_scan_start_cmd(struct qwx_softc *sc,
 	ptr = (void *)(mtod(m, uint8_t *) + sizeof(struct ath11k_htc_hdr) +
 	    sizeof(struct wmi_cmd_hdr));
 
-	cmd = ptr;
+	cmd = (struct wmi_start_scan_cmd *)(ptr);
 	cmd->tlv_header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_START_SCAN_CMD) |
 	    FIELD_PREP(WMI_TLV_LEN, sizeof(*cmd) - TLV_HDR_SIZE);
 
@@ -19524,30 +19501,30 @@ qwx_wmi_send_scan_start_cmd(struct qwx_softc *sc,
 	IEEE80211_ADDR_COPY(cmd->mac_addr.addr, params->mac_addr.addr);
 	IEEE80211_ADDR_COPY(cmd->mac_mask.addr, params->mac_mask.addr);
 
-	ptr += sizeof(*cmd);
+	ptr = (uint8_t *)ptr + sizeof(*cmd);
 
 	len = params->num_chan * sizeof(uint32_t);
 
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_UINT32) |
 	    FIELD_PREP(WMI_TLV_LEN, len);
-	ptr += TLV_HDR_SIZE;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 	tmp_ptr = (uint32_t *)ptr;
 
 	for (i = 0; i < params->num_chan; ++i)
 		tmp_ptr[i] = params->chan_list[i];
 
-	ptr += len;
+	ptr = (uint8_t *)ptr + len;
 
 	len = params->num_ssids * sizeof(*ssid);
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_FIXED_STRUCT) |
 	    FIELD_PREP(WMI_TLV_LEN, len);
 
-	ptr += TLV_HDR_SIZE;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 
 	if (params->num_ssids) {
-		ssid = ptr;
+		ssid = (struct wmi_ssid *)(ptr);
 		for (i = 0; i < params->num_ssids; ++i) {
 			ssid->ssid_len = params->ssid[i].length;
 			memcpy(ssid->ssid, params->ssid[i].ssid,
@@ -19556,14 +19533,14 @@ qwx_wmi_send_scan_start_cmd(struct qwx_softc *sc,
 		}
 	}
 
-	ptr += (params->num_ssids * sizeof(*ssid));
+	ptr = (uint8_t *)ptr + (params->num_ssids * sizeof(*ssid));
 	len = params->num_bssid * sizeof(*bssid);
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_FIXED_STRUCT) |
 	    FIELD_PREP(WMI_TLV_LEN, len);
 
-	ptr += TLV_HDR_SIZE;
-	bssid = ptr;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
+	bssid = (struct wmi_mac_addr *)(ptr);
 
 	if (params->num_bssid) {
 		for (i = 0; i < params->num_bssid; ++i) {
@@ -19573,43 +19550,43 @@ qwx_wmi_send_scan_start_cmd(struct qwx_softc *sc,
 		}
 	}
 
-	ptr += params->num_bssid * sizeof(*bssid);
+	ptr = (uint8_t *)ptr + params->num_bssid * sizeof(*bssid);
 
 	len = extraie_len_with_pad;
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_BYTE) |
 	    FIELD_PREP(WMI_TLV_LEN, len);
-	ptr += TLV_HDR_SIZE;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 
 	if (extraie_len_with_pad)
 		memcpy(ptr, params->extraie.ptr, params->extraie.len);
 
-	ptr += extraie_len_with_pad;
+	ptr = (uint8_t *)ptr + extraie_len_with_pad;
 
 	if (params->num_hint_s_ssid) {
 		len = params->num_hint_s_ssid * sizeof(struct hint_short_ssid);
-		tlv = ptr;
+		tlv = (struct wmi_tlv *)(ptr);
 		tlv->header = FIELD_PREP(WMI_TLV_TAG,
 		    WMI_TAG_ARRAY_FIXED_STRUCT) |
 		    FIELD_PREP(WMI_TLV_LEN, len);
-		ptr += TLV_HDR_SIZE;
-		s_ssid = ptr;
+		ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
+		s_ssid = (struct hint_short_ssid *)(ptr);
 		for (i = 0; i < params->num_hint_s_ssid; ++i) {
 			s_ssid->freq_flags = params->hint_s_ssid[i].freq_flags;
 			s_ssid->short_ssid = params->hint_s_ssid[i].short_ssid;
 			s_ssid++;
 		}
-		ptr += len;
+		ptr = (uint8_t *)ptr + len;
 	}
 
 	if (params->num_hint_bssid) {
 		len = params->num_hint_bssid * sizeof(struct hint_bssid);
-		tlv = ptr;
+		tlv = (struct wmi_tlv *)(ptr);
 		tlv->header = FIELD_PREP(WMI_TLV_TAG,
 		    WMI_TAG_ARRAY_FIXED_STRUCT) |
 		    FIELD_PREP(WMI_TLV_LEN, len);
-		ptr += TLV_HDR_SIZE;
-		hint_bssid = ptr;
+		ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
+		hint_bssid = (struct hint_bssid *)(ptr);
 		for (i = 0; i < params->num_hint_bssid; ++i) {
 			hint_bssid->freq_flags =
 				params->hint_bssid[i].freq_flags;
@@ -19939,7 +19916,7 @@ qwx_wmi_send_peer_assoc_cmd(struct qwx_softc *sc, uint8_t pdev_id,
 	ptr = (void *)(mtod(m, uint8_t *) + sizeof(struct ath11k_htc_hdr) +
 	    sizeof(struct wmi_cmd_hdr));
 
-	cmd = ptr;
+	cmd = (struct wmi_peer_assoc_complete_cmd *)(ptr);
 	cmd->tlv_header = FIELD_PREP(WMI_TLV_TAG,
 	    WMI_TAG_PEER_ASSOC_COMPLETE_CMD) |
 	    FIELD_PREP(WMI_TLV_LEN, sizeof(*cmd) - TLV_HDR_SIZE);
@@ -19975,33 +19952,33 @@ qwx_wmi_send_peer_assoc_cmd(struct qwx_softc *sc, uint8_t pdev_id,
 	       sizeof(param->peer_ppet));
 
 	/* Update peer legacy rate information */
-	ptr += sizeof(*cmd);
+	ptr = (uint8_t *)ptr + sizeof(*cmd);
 
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_BYTE) |
 	    FIELD_PREP(WMI_TLV_LEN, peer_legacy_rates_align);
 
-	ptr += TLV_HDR_SIZE;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 
 	cmd->num_peer_legacy_rates = param->peer_legacy_rates.num_rates;
 	memcpy(ptr, param->peer_legacy_rates.rates,
 	    param->peer_legacy_rates.num_rates);
 
 	/* Update peer HT rate information */
-	ptr += peer_legacy_rates_align;
+	ptr = (uint8_t *)ptr + peer_legacy_rates_align;
 
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_BYTE) |
 	    FIELD_PREP(WMI_TLV_LEN, peer_ht_rates_align);
-	ptr += TLV_HDR_SIZE;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 	cmd->num_peer_ht_rates = param->peer_ht_rates.num_rates;
 	memcpy(ptr, param->peer_ht_rates.rates,
 	    param->peer_ht_rates.num_rates);
 
 	/* VHT Rates */
-	ptr += peer_ht_rates_align;
+	ptr = (uint8_t *)ptr + peer_ht_rates_align;
 
-	mcs = ptr;
+	mcs = (struct wmi_vht_rate_set *)(ptr);
 
 	mcs->tlv_header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_VHT_RATE_SET) |
 	    FIELD_PREP(WMI_TLV_LEN, sizeof(*mcs) - TLV_HDR_SIZE);
@@ -20023,25 +20000,25 @@ qwx_wmi_send_peer_assoc_cmd(struct qwx_softc *sc, uint8_t pdev_id,
 	cmd->peer_he_mcs = param->peer_he_mcs_count;
 	cmd->min_data_rate = param->min_data_rate;
 
-	ptr += sizeof(*mcs);
+	ptr = (uint8_t *)ptr + sizeof(*mcs);
 
 	len = param->peer_he_mcs_count * sizeof(*he_mcs);
 
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_STRUCT) |
 	    FIELD_PREP(WMI_TLV_LEN, len);
-	ptr += TLV_HDR_SIZE;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 
 	/* Loop through the HE rate set */
 	for (i = 0; i < param->peer_he_mcs_count; i++) {
-		he_mcs = ptr;
+		he_mcs = (struct wmi_he_rate_set *)(ptr);
 		he_mcs->tlv_header = FIELD_PREP(WMI_TLV_TAG,
 		    WMI_TAG_HE_RATE_SET) |
 		    FIELD_PREP(WMI_TLV_LEN, sizeof(*he_mcs) - TLV_HDR_SIZE);
 
 		he_mcs->rx_mcs_set = param->peer_he_tx_mcs_set[i];
 		he_mcs->tx_mcs_set = param->peer_he_rx_mcs_set[i];
-		ptr += sizeof(*he_mcs);
+		ptr = (uint8_t *)ptr + sizeof(*he_mcs);
 	}
 
 	ret = qwx_wmi_cmd_send(wmi, m, WMI_PEER_ASSOC_CMDID);
@@ -20180,15 +20157,15 @@ qwx_init_cmd_send(struct qwx_pdev_wmi *wmi, struct wmi_init_cmd_param *param)
 
 	ptr = mtod(m, uint8_t *) + sizeof(struct ath11k_htc_hdr) +
 	   sizeof(struct wmi_cmd_hdr) + sizeof(*cmd);
-	cfg = ptr;
+	cfg = (struct wmi_resource_config *)(ptr);
 
 	qwx_wmi_copy_resource_config(cfg, param->res_cfg);
 
 	cfg->tlv_header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_RESOURCE_CONFIG) |
 	    FIELD_PREP(WMI_TLV_LEN, sizeof(*cfg) - TLV_HDR_SIZE);
 
-	ptr += sizeof(*cfg);
-	host_mem_chunks = ptr + TLV_HDR_SIZE;
+	ptr = (uint8_t *)ptr + sizeof(*cfg);
+	host_mem_chunks = (struct wlan_host_mem_chunk *)(((uint8_t *)ptr) + TLV_HDR_SIZE);
 	len = sizeof(struct wlan_host_mem_chunk);
 
 	for (idx = 0; idx < param->num_mem_chunks; ++idx) {
@@ -20210,10 +20187,10 @@ qwx_init_cmd_send(struct qwx_pdev_wmi *wmi, struct wmi_init_cmd_param *param)
 	len = sizeof(struct wlan_host_mem_chunk) * param->num_mem_chunks;
 
 	/* num_mem_chunks is zero */
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_STRUCT) |
 	    FIELD_PREP(WMI_TLV_LEN, len);
-	ptr += TLV_HDR_SIZE + len;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE + len;
 
 	if (param->hw_mode_id != WMI_HOST_HW_MODE_MAX) {
 		hw_mode = (struct wmi_pdev_set_hw_mode_cmd_param *)ptr;
@@ -20224,18 +20201,18 @@ qwx_init_cmd_send(struct qwx_pdev_wmi *wmi, struct wmi_init_cmd_param *param)
 		hw_mode->hw_mode_index = param->hw_mode_id;
 		hw_mode->num_band_to_mac = param->num_band_to_mac;
 
-		ptr += sizeof(*hw_mode);
+		ptr = (uint8_t *)ptr + sizeof(*hw_mode);
 
 		len = param->num_band_to_mac * sizeof(*band_to_mac);
-		tlv = ptr;
+		tlv = (struct wmi_tlv *)(ptr);
 		tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_STRUCT) |
 		    FIELD_PREP(WMI_TLV_LEN, len);
 
-		ptr += TLV_HDR_SIZE;
+		ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
 		len = sizeof(*band_to_mac);
 
 		for (idx = 0; idx < param->num_band_to_mac; idx++) {
-			band_to_mac = (void *)ptr;
+			band_to_mac = (struct wmi_pdev_band_to_mac *)((void *)ptr);
 
 			band_to_mac->tlv_header = FIELD_PREP(WMI_TLV_TAG,
 			    WMI_TAG_PDEV_BAND_TO_MAC) |
@@ -20245,7 +20222,7 @@ qwx_init_cmd_send(struct qwx_pdev_wmi *wmi, struct wmi_init_cmd_param *param)
 			    param->band_to_mac[idx].start_freq;
 			band_to_mac->end_freq =
 			    param->band_to_mac[idx].end_freq;
-			ptr += sizeof(*band_to_mac);
+			ptr = (uint8_t *)ptr + sizeof(*band_to_mac);
 		}
 	}
 
@@ -20403,8 +20380,8 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 
 	paddr = tx_data->map->dm_segs[0].ds_addr;
 
-	buf_len = frame->m_pkthdr.len < WMI_MGMT_SEND_DOWNLD_LEN ?
-	    frame->m_pkthdr.len : WMI_MGMT_SEND_DOWNLD_LEN;
+	buf_len = M_PKTLEN(frame) < WMI_MGMT_SEND_DOWNLD_LEN ?
+	    M_PKTLEN(frame) : WMI_MGMT_SEND_DOWNLD_LEN;
 
 	len = sizeof(*cmd) + sizeof(*frame_tlv) + roundup(buf_len, 4);
 
@@ -20421,7 +20398,7 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	cmd->chanfreq = 0;
 	cmd->paddr_lo = paddr & 0xffffffff;
 	cmd->paddr_hi = paddr >> 32;
-	cmd->frame_len = frame->m_pkthdr.len;
+	cmd->frame_len = M_PKTLEN(frame);
 	cmd->buf_len = buf_len;
 	cmd->tx_params_valid = 0;
 
@@ -20495,12 +20472,12 @@ qwx_wmi_vdev_create(struct qwx_softc *sc, uint8_t *macaddr,
 	    sizeof(*cmd));
 	len = WMI_NUM_SUPPORTED_BAND_MAX * sizeof(*txrx_streams);
 
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_STRUCT) |
 	    FIELD_PREP(WMI_TLV_LEN, len);
 
-	ptr += TLV_HDR_SIZE;
-	txrx_streams = ptr;
+	ptr = (uint8_t *)ptr + TLV_HDR_SIZE;
+	txrx_streams = (struct wmi_vdev_txrx_streams *)(ptr);
 	len = sizeof(*txrx_streams);
 	txrx_streams->tlv_header =
 	    FIELD_PREP(WMI_TLV_TAG, WMI_TAG_VDEV_TXRX_STREAMS) |
@@ -20803,17 +20780,17 @@ qwx_wmi_vdev_start(struct qwx_softc *sc, struct wmi_vdev_start_req_arg *arg,
 	if (test_bit(ATH11K_FLAG_HW_CRYPTO_DISABLED, sc->sc_flags))
 		cmd->flags |= WMI_VDEV_START_HW_ENCRYPTION_DISABLED;
 
-	ptr = mtod(m, void *) + sizeof(struct ath11k_htc_hdr) +
+	ptr = mtod(m, uint8_t *) + sizeof(struct ath11k_htc_hdr) +
 	    sizeof(struct wmi_cmd_hdr) + sizeof(*cmd);
-	chan = ptr;
+	chan = (struct wmi_channel *)(ptr);
 
 	qwx_wmi_put_wmi_channel(chan, arg);
 
 	chan->tlv_header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_CHANNEL) |
 	    FIELD_PREP(WMI_TLV_LEN, sizeof(*chan) - TLV_HDR_SIZE);
-	ptr += sizeof(*chan);
+	ptr = (uint8_t *)ptr + sizeof(*chan);
 
-	tlv = ptr;
+	tlv = (struct wmi_tlv *)(ptr);
 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_STRUCT) |
 	    FIELD_PREP(WMI_TLV_LEN, 0);
 
@@ -20821,7 +20798,7 @@ qwx_wmi_vdev_start(struct qwx_softc *sc, struct wmi_vdev_start_req_arg *arg,
 	 * [wmi_tlv][wmi_p2p_noa_descriptor][wmi_tlv]..
 	 */
 
-	ptr += sizeof(*tlv);
+	ptr = (uint8_t *)ptr + sizeof(*tlv);
 
 	ret = qwx_wmi_cmd_send(wmi, m, restart ?
 	    WMI_VDEV_RESTART_REQUEST_CMDID : WMI_VDEV_START_REQUEST_CMDID);
@@ -21718,7 +21695,7 @@ qwx_hal_srng_shadow_config(struct qwx_softc *sc)
 			continue;
 
 		for (ring_num = 0; ring_num < cfg->max_rings; ring_num++) {
-			qwx_hal_srng_update_shadow_config(sc, ring_type,
+			qwx_hal_srng_update_shadow_config(sc, (enum hal_ring_type)ring_type,
 			    ring_num);
 		}
 	}
@@ -21751,7 +21728,7 @@ qwx_hal_alloc_cont_rdp(struct qwx_softc *sc)
 	} else
 		memset(QWX_DMA_KVA(hal->rdpmem), 0, size);
 
-	hal->rdp.vaddr = QWX_DMA_KVA(hal->rdpmem);
+	hal->rdp.vaddr = (uint32_t *)(QWX_DMA_KVA(hal->rdpmem));
 	hal->rdp.paddr = QWX_DMA_DVA(hal->rdpmem);
 	return 0;
 }
@@ -21787,7 +21764,7 @@ qwx_hal_alloc_cont_wrp(struct qwx_softc *sc)
 	} else
 		memset(QWX_DMA_KVA(hal->wrpmem), 0, size);
 
-	hal->wrp.vaddr = QWX_DMA_KVA(hal->wrpmem);
+	hal->wrp.vaddr = (uint32_t *)(QWX_DMA_KVA(hal->wrpmem));
 	hal->wrp.paddr = QWX_DMA_DVA(hal->wrpmem);
 	return 0;
 }
@@ -22141,13 +22118,13 @@ qwx_hal_srng_setup(struct qwx_softc *sc, enum hal_ring_type type,
 		srng->u.src_ring.hp = 0;
 		srng->u.src_ring.cached_tp = 0;
 		srng->u.src_ring.reap_hp = srng->ring_size - srng->entry_size;
-		srng->u.src_ring.tp_addr = (void *)(hal->rdp.vaddr + ring_id);
+		srng->u.src_ring.tp_addr = (uint32_t *)((void *)(hal->rdp.vaddr + ring_id));
 		srng->u.src_ring.low_threshold = params->low_threshold *
 		    srng->entry_size;
 		if (srng_config->lmac_ring) {
 			lmac_idx = ring_id - HAL_SRNG_RING_ID_LMAC1_ID_START;
-			srng->u.src_ring.hp_addr = (void *)(hal->wrp.vaddr +
-			    lmac_idx);
+			srng->u.src_ring.hp_addr = (uint32_t *)((void *)(hal->wrp.vaddr +
+			    lmac_idx));
 			srng->flags |= HAL_SRNG_FLAGS_LMAC_RING;
 		} else {
 			if (!sc->hw_params.supports_shadow_regs)
@@ -22173,14 +22150,14 @@ qwx_hal_srng_setup(struct qwx_softc *sc, enum hal_ring_type type,
 		srng->u.dst_ring.loop_cnt = 1;
 		srng->u.dst_ring.tp = 0;
 		srng->u.dst_ring.cached_hp = 0;
-		srng->u.dst_ring.hp_addr = (void *)(hal->rdp.vaddr + ring_id);
+		srng->u.dst_ring.hp_addr = (volatile uint32_t *)((void *)(hal->rdp.vaddr + ring_id));
 		if (srng_config->lmac_ring) {
 			/* For LMAC rings, tail pointer updates will be done
 			 * through FW by writing to a shared memory location
 			 */
 			lmac_idx = ring_id - HAL_SRNG_RING_ID_LMAC1_ID_START;
-			srng->u.dst_ring.tp_addr = (void *)(hal->wrp.vaddr +
-			    lmac_idx);
+			srng->u.dst_ring.tp_addr = (uint32_t *)((void *)(hal->wrp.vaddr +
+			    lmac_idx));
 			srng->flags |= HAL_SRNG_FLAGS_LMAC_RING;
 		} else {
 			if (!sc->hw_params.supports_shadow_regs)
@@ -22299,7 +22276,7 @@ qwx_ce_tx_process_cb(struct qwx_ce_pipe *pipe)
 
 	while ((m = ml_dequeue(&ml))) {
 		DNPRINTF(QWX_D_CE, "%s: tx ce pipe %d len %d\n", __func__,
-		    pipe->pipe_num, m->m_len);
+		    pipe->pipe_num, M_LEN(m));
 		pipe->send_cb(sc, m);
 	}
 
@@ -22466,9 +22443,9 @@ qwx_htc_rx_completion_handler(struct qwx_softc *sc, struct mbuf *m)
 		goto out;
 	}
 
-	if (m->m_pkthdr.len < payload_len) {
+	if (M_PKTLEN(m) < payload_len) {
 		printf("%s: HTC Rx: insufficient length, got %d, "
-		    "expected %d\n", __func__, m->m_pkthdr.len, payload_len);
+		    "expected %d\n", __func__, M_PKTLEN(m), payload_len);
 		goto out;
 	}
 
@@ -22500,7 +22477,7 @@ qwx_htc_rx_completion_handler(struct qwx_softc *sc, struct mbuf *m)
 		trailer += payload_len;
 		trailer -= trailer_len;
 		status = qwx_htc_process_trailer(htc, trailer,
-		    trailer_len, eid);
+		    trailer_len, (enum ath11k_htc_ep_id)eid);
 		if (status)
 			goto out;
 
@@ -22537,7 +22514,7 @@ qwx_htc_rx_completion_handler(struct qwx_softc *sc, struct mbuf *m)
 			}
 
 			htc->control_resp_len =
-			    MIN(m->m_pkthdr.len, ATH11K_HTC_MAX_CTRL_MSG_LEN);
+			    MIN(M_PKTLEN(m), ATH11K_HTC_MAX_CTRL_MSG_LEN);
 
 			m_copydata(m, 0, htc->control_resp_len,
 			    htc->control_resp_buffer);
@@ -22935,7 +22912,7 @@ qwx_ce_srng_msi_ring_params_setup(struct qwx_softc *sc, uint32_t ce_id,
 	int ret;
 
 	ret = sc->ops.get_user_msi_vector(sc, "CE",
-	    &msi_data_count, &msi_data_start, &msi_irq_start);
+	    (int *)(&msi_data_count), &msi_data_start, &msi_irq_start);
 	if (ret)
 		return;
 
@@ -23173,7 +23150,7 @@ qwx_ce_rx_post_pipe(struct qwx_ce_pipe *pipe)
 			MCLGET(m, M_DONTWAIT);
 		else
 			MCLGETL(m, M_DONTWAIT, pipe->buf_sz);
-		if ((m->m_flags & M_EXT) == 0) {
+		if ((M_FLAGS(m) & M_EXT) == 0) {
 			ret = ENOBUFS;
 			goto done;
 		}
@@ -23182,7 +23159,7 @@ qwx_ce_rx_post_pipe(struct qwx_ce_pipe *pipe)
 		ctx = pipe->dest_ring->per_transfer_context[idx];
 		rx_data = (struct qwx_rx_data *)ctx;
 
-		m->m_len = m->m_pkthdr.len = pipe->buf_sz;
+		M_SETLEN(m, pipe->buf_sz);
 		ret = bus_dmamap_load_mbuf(sc->sc_dmat, rx_data->map,
 		    m, BUS_DMA_READ | BUS_DMA_NOWAIT);
 		if (ret) {
@@ -23297,27 +23274,27 @@ qwx_ce_recv_process_cb(struct qwx_ce_pipe *pipe)
 	int ret = 0, err;
 
 	while (qwx_ce_completed_recv_next(pipe, &transfer_context,
-	    &nbytes) == 0) {
-		struct qwx_rx_data *rx_data = transfer_context;
+	    (int *)&nbytes) == 0) {
+		struct qwx_rx_data *rx_data = (struct qwx_rx_data *)(transfer_context);
 
 		bus_dmamap_unload(sc->sc_dmat, rx_data->map);
 		m = rx_data->m;
 		rx_data->m = NULL;
 
-		max_nbytes = m->m_pkthdr.len;
+		max_nbytes = M_PKTLEN(m);
 		if (nbytes == 0 || max_nbytes < nbytes) {
 			ifp->if_ierrors++;
 			m_freem(m);
 			continue;
 		}
-		m->m_len = m->m_pkthdr.len = nbytes;
+		M_SETLEN(m, nbytes);
 		ml_enqueue(&ml, m);
 		ret = 1;
 	}
 
 	while ((m = ml_dequeue(&ml))) {
 		DNPRINTF(QWX_D_CE, "%s: rx ce pipe %d len %d\n", __func__,
-		    pipe->pipe_num, m->m_len);
+		    pipe->pipe_num, M_LEN(m));
 		pipe->recv_cb(sc, m);
 	}
 
@@ -23428,7 +23405,7 @@ qwx_ce_send(struct qwx_softc *sc, struct mbuf *m, uint8_t pipe_id,
 	tx_data = (struct qwx_tx_data *)ctx;
 
 	paddr = tx_data->map->dm_segs[0].ds_addr;
-	qwx_hal_ce_src_set_desc(desc, paddr, m->m_pkthdr.len,
+	qwx_hal_ce_src_set_desc(desc, paddr, M_PKTLEN(m),
 	    transfer_id, byte_swap_data);
 
 	pipe->src_ring->write_index = CE_RING_IDX_INCR(nentries_mask,
@@ -24491,7 +24468,7 @@ qwx_mac_start(struct qwx_softc *sc)
 void
 qwx_init_task(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	struct ifnet *ifp = &sc->sc_ic.ic_if;
 	int s = splnet();
 
@@ -25018,7 +24995,7 @@ qwx_dp_reo_cmd_free(struct qwx_dp *dp, void *ctx,
     enum hal_reo_cmd_status status)
 {
 	struct qwx_softc *sc = dp->sc;
-	struct dp_rx_tid *rx_tid = ctx;
+	struct dp_rx_tid *rx_tid = (struct dp_rx_tid *)(ctx);
 
 	if (status != HAL_REO_CMD_SUCCESS)
 		printf("%s: failed to flush rx tid hw desc, tid %d status %d\n",
@@ -25068,7 +25045,7 @@ qwx_dp_rx_tid_del_func(struct qwx_dp *dp, void *ctx,
     enum hal_reo_cmd_status status)
 {
 	struct qwx_softc *sc = dp->sc;
-	struct dp_rx_tid *rx_tid = ctx;
+	struct dp_rx_tid *rx_tid = (struct dp_rx_tid *)(ctx);
 	struct dp_reo_cache_flush_elem *elem, *tmp;
 	uint64_t now;
 
@@ -25358,7 +25335,7 @@ qwx_peer_rx_tid_setup(struct qwx_softc *sc, struct ieee80211_node *ni,
 
 	paddr = QWX_DMA_DVA(rx_tid->mem);
 
-	rx_tid->vaddr = vaddr;
+	rx_tid->vaddr = (uint32_t *)(vaddr);
 	rx_tid->paddr = paddr;
 	rx_tid->size = hw_desc_sz;
 	rx_tid->active = 1;
@@ -25619,8 +25596,8 @@ qwx_dp_tx_encap_nwifi(struct mbuf *m)
 	/* Trim QoS info. */
 	qwh = (struct ieee80211_qosframe *)wh;
 	qos_ctl = &qwh->i_qos[0];
-	memmove(mtod(m, void *) + 2, mtod(m, void *),
-	    (void *)qos_ctl - mtod(m, void *));
+	memmove(mtod(m, uint8_t *) + 2, mtod(m, void *),
+	    (uint8_t *)qos_ctl - mtod(m, uint8_t *));
 	m_adj(m, 2);
 
 	wh = mtod(m, struct ieee80211_frame *);
@@ -25693,7 +25670,7 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 			switch (k->k_cipher) {
 			case IEEE80211_CIPHER_CCMP:
 				ti.encrypt_type = HAL_ENCRYPT_TYPE_CCMP_128;
-				if (m_makespace(m, m->m_pkthdr.len,
+				if (m_makespace(m, M_PKTLEN(m),
 				    IEEE80211_CCMP_MICLEN, &off) == NULL) {
 					m_freem(m);
 					return ENOSPC;
@@ -25701,7 +25678,7 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 				break;
 			case IEEE80211_CIPHER_TKIP:
 				ti.encrypt_type = HAL_ENCRYPT_TYPE_TKIP_MIC;
-				if (m_makespace(m, m->m_pkthdr.len,
+				if (m_makespace(m, M_PKTLEN(m),
 				    IEEE80211_TKIP_MICLEN, &off) == NULL) {
 					m_freem(m);
 					return ENOSPC;
@@ -25791,7 +25768,7 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	}
 	ti.paddr = tx_data->map->dm_segs[0].ds_addr;
 
-	ti.data_len = m->m_pkthdr.len;
+	ti.data_len = M_PKTLEN(m);
 
 	hal_ring_id = tx_ring->tcl_data_ring.ring_id;
 	tcl_ring = &sc->hal.srng_list[hal_ring_id];
@@ -25821,7 +25798,7 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	tx_data->ni = ni;
 
 	qwx_hal_tx_cmd_desc_setup(sc,
-	    hal_tcl_desc + sizeof(struct hal_tlv_hdr), &ti);
+	    ((uint8_t *)hal_tcl_desc) + sizeof(struct hal_tlv_hdr), &ti);
 
 	qwx_hal_srng_access_end(sc, tcl_ring);
 
@@ -25946,7 +25923,7 @@ qwx_mac_mgmt_tx_wmi(struct qwx_softc *sc, struct qwx_vif *arvif,
 			}
 
 			/* Add trailing space for CCMP MIC. */
-			if (m_makespace(m, m->m_pkthdr.len,
+			if (m_makespace(m, M_PKTLEN(m),
 			    IEEE80211_CCMP_MICLEN, &off) == NULL) {
 				m_freem(m);
 				return ENOMEM;
@@ -26192,7 +26169,7 @@ out:
 void
 qwx_scan_timeout(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	int s = splnet();
 
 #ifdef notyet
@@ -26479,7 +26456,7 @@ qwx_scan_abort(struct qwx_softc *sc)
 void
 qwx_bgscan_task(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	struct ieee80211com *ic = &sc->sc_ic;
 
 	if (ic->ic_state == IEEE80211_S_RUN &&
@@ -26494,7 +26471,7 @@ int
 qwx_bgscan(struct ieee80211com *ic)
 {
 	struct ifnet *ifp = &ic->ic_if;
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 
 	qwx_add_task(sc, systq, &sc->bgscan_task);
 
@@ -26505,7 +26482,7 @@ qwx_bgscan(struct ieee80211com *ic)
 void
 qwx_bgscan_done_task(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	struct qwx_dp *dp = &sc->dp;
 	struct qwx_vif *arvif = &sc->sc_vif;
 	struct ieee80211com *ic = &sc->sc_ic;
@@ -26657,7 +26634,7 @@ void
 qwx_bgscan_done(struct ieee80211com *ic,
     struct ieee80211_node_switch_bss_arg *arg, size_t arg_size)
 {
-	struct qwx_softc *sc = ic->ic_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 
 	free(sc->bgscan_unref_arg, M_DEVBUF, sc->bgscan_unref_arg_size);
 	sc->bgscan_unref_arg = arg;
@@ -27090,7 +27067,7 @@ void
 qwx_updatechan(struct ieee80211com *ic)
 {
 	struct ifnet *ifp = &ic->ic_if;
-	struct qwx_softc *sc = ifp->if_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
 	struct qwx_vif *arvif = &sc->sc_vif;
 	struct ieee80211_node *ni = ic->ic_bss;
 	struct qwx_node *nq = (struct qwx_node *)ic->ic_bss;
@@ -27233,7 +27210,7 @@ qwx_rx_agg_stop(struct qwx_softc *sc, struct ieee80211_node *ni, uint8_t tid,
 void
 qwx_ba_task(void *arg)
 {
-	struct qwx_softc *sc = arg;
+	struct qwx_softc *sc = (struct qwx_softc *)(arg);
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct ieee80211_node *ni = ic->ic_bss;
 	int s = splnet();
@@ -27261,7 +27238,7 @@ int
 qwx_ampdu_rx_start(struct ieee80211com *ic, struct ieee80211_node *ni,
     uint8_t tid)
 {
-	struct qwx_softc *sc = ic->ic_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 
 	sc->ba_rx.start_tidmask |= (1 << tid);
 	qwx_add_task(sc, systq, &sc->ba_task);
@@ -27272,7 +27249,7 @@ void
 qwx_ampdu_rx_stop(struct ieee80211com *ic, struct ieee80211_node *ni,
     uint8_t tid)
 {
-	struct qwx_softc *sc = ic->ic_softc;
+	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 
 	sc->ba_rx.stop_tidmask |= (1 << tid);
 	qwx_add_task(sc, systq, &sc->ba_task);
@@ -27457,7 +27434,7 @@ qwx_run_stop(struct qwx_softc *sc)
 	struct qwx_vif *arvif = &sc->sc_vif;
 	uint8_t pdev_id = 0; /* TODO: derive pdev ID somehow? */
 	struct ieee80211_node *ni = ic->ic_bss;
-	struct qwx_node *nq = (void *)ni;
+	struct qwx_node *nq = (struct qwx_node *)((void *)ni);
 	int ret;
 
 	ret = qwx_wmi_set_peer_param(sc, ni->ni_macaddr, arvif->vdev_id,
