@@ -159,6 +159,10 @@ int qwx_dp_rx_h_null_q_desc(struct qwx_softc *, struct qwx_rx_msdu *,
 
 int qwx_scan(struct qwx_softc *, int);
 void qwx_scan_abort(struct qwx_softc *);
+#ifdef __APPLE__
+const char *qwx_scan_state_str(enum ath11k_scan_state);
+void qwx_macos_scan_settle(struct qwx_softc *, const char *);
+#endif
 int qwx_auth(struct qwx_softc *);
 int qwx_deauth(struct qwx_softc *);
 int qwx_assoc(struct qwx_softc *);
@@ -478,6 +482,12 @@ macos_fw_running:
 		    !IEEE80211_ADDR_EQ(sc->macos_vif_addr, ic->ic_myaddr)) {
 			printf("%s: address changed: recreating the vdev\n",
 			    sc->sc_dev.dv_xname);
+			/*
+			 * Never delete a vdev the firmware is still
+			 * scanning on: it stops answering WMI and the
+			 * re-create fails with a tx credits timeout.
+			 */
+			qwx_macos_scan_settle(sc, "address change");
 			qwx_mac_vdev_delete(sc, &sc->sc_vif);
 			error = qwx_mac_op_add_interface(&sc->pdevs[0]);
 			if (error) {
@@ -611,6 +621,49 @@ qwx_vif_purge(struct qwx_softc *sc)
 
 #ifdef __APPLE__
 /*
+ * Bring the firmware's scan state machine to rest before the vdev it runs on
+ * is stopped or deleted.
+ *
+ * macOS applies its private Wi-Fi address right after the interface first
+ * comes up and delivers it as an interface down/up, so a scan started by
+ * qwx_init() is always in flight here. Clearing sc->scan.state by hand left
+ * the firmware scanning a vdev that the interface-up path then deleted, and
+ * left qwx_mac_scan_start() asleep on the variable with nobody to wake it.
+ *
+ * A STARTING scan cannot be aborted (qwx_scan_abort() refuses it), so wait
+ * for the start to resolve, then abort a RUNNING one and let qwx_scan_stop()
+ * wait for the completion event. Every wait is bounded, so the worst case is
+ * a delay rather than a hang. The caller must not hold off the WMI event
+ * path: these waits are woken from qwx_wmi_event_scan_started() and
+ * qwx_mac_scan_finish().
+ */
+void
+qwx_macos_scan_settle(struct qwx_softc *sc, const char *why)
+{
+	int i;
+
+	if (sc->scan.state == ATH11K_SCAN_IDLE)
+		return;
+
+	printf("%s: %s: settling a %s scan first\n", sc->sc_dev.dv_xname,
+	    why, qwx_scan_state_str(sc->scan.state));
+
+	/* Give the start a little longer than qwx_mac_scan_start() allows. */
+	for (i = 0; i < 6 && sc->scan.state == ATH11K_SCAN_STARTING; i++)
+		tsleep_nsec(&sc->scan.state, 0, "qwxscset", SEC_TO_NSEC(1));
+
+	if (sc->scan.state == ATH11K_SCAN_RUNNING)
+		qwx_scan_abort(sc);
+
+	if (sc->scan.state != ATH11K_SCAN_IDLE) {
+		printf("%s: %s: scan stuck in %s; forcing it idle\n",
+		    sc->sc_dev.dv_xname, why,
+		    qwx_scan_state_str(sc->scan.state));
+		qwx_mac_scan_finish(sc);
+	}
+}
+
+/*
  * Interface down with the firmware kept up (Linux model, macOS): what
  * qwx_stop() does up to the INIT state change (leave the network: vdev
  * down/stop, peer delete), without stopping the monitor and shadow timers,
@@ -629,6 +682,14 @@ qwx_macos_soft_stop(struct qwx_softc *sc)
 	    (ic->ic_bss->ni_flags & IEEE80211_NODE_MFP) &&
 	    ic->ic_bss->ni_port_valid)
 		qwx_mfp_leave(sc);
+
+	/*
+	 * Stop a scan the firmware is running before the newstate task below
+	 * takes the vdev down, and before the next interface up can delete
+	 * the vdev. Do this while tasks may still run: the drain just below
+	 * collects whatever ieee80211_end_scan() queues.
+	 */
+	qwx_macos_scan_settle(sc, "interface down");
 
 	/* Disallow new tasks while the stale ones finish. */
 	set_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
@@ -663,7 +724,15 @@ qwx_macos_soft_stop(struct qwx_softc *sc)
 	}
 
 	sc->sc_flags &= ~QWX_FLAG_ROAMING;
-	sc->scan.state = ATH11K_SCAN_IDLE;
+	/*
+	 * The settle above and the INIT state change have already stopped any
+	 * scan. Should one still have slipped through, force it as before,
+	 * but never leave qwx_mac_scan_start() asleep on the variable.
+	 */
+	if (sc->scan.state != ATH11K_SCAN_IDLE) {
+		sc->scan.state = ATH11K_SCAN_IDLE;
+		wakeup(&sc->scan.state);
+	}
 	sc->vdev_id_11d_scan = QWX_11D_INVALID_VDEV_ID;
 	refcnt_init(&sc->task_refs);	/* as qwx_init: the next interface up starts from here */
 	clear_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
