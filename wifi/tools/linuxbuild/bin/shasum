@@ -1,0 +1,4 @@
+#!/bin/bash
+# shasum -a 256 [-c] files... -> sha256sum
+[ "$1" = -a ] && shift 2
+exec sha256sum "$@"

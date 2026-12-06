@@ -1,0 +1,2 @@
+#!/bin/bash
+exec "$KEXTTOOLS/bin/x86_64-apple-darwin-strip" "$@"

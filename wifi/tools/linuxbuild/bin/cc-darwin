@@ -1,0 +1,18 @@
+#!/bin/bash
+# clang / clang++ for x86_64 macOS kexts on Linux: the host clang with an Apple
+# target and cctools-port's ld64. Called as clang or clang++ (through xcrun).
+# -ld_classic (Xcode 15+: pick the classic linker) is dropped: ld64 here IS it.
+: "${KEXTTOOLS:?set by build-linux.sh}"
+case "$(basename "$0")" in clang++) DRV=/usr/bin/clang++ ;; *) DRV=/usr/bin/clang ;; esac
+args=()
+skip=0
+for a in "$@"; do
+  if [ $skip = 1 ]; then skip=0; [ "$a" = -ld_classic ] && continue; args+=(-Xlinker "$a"); continue; fi
+  if [ "$a" = -Xlinker ]; then skip=1; continue; fi
+  args+=("$a")
+done
+# Xcode supplies libkmodc++ and libcc_kext. On x86_64 both have nothing a kext needs
+# (C++ init is the kernel's; builtins are checked after the link), so empty archives
+# from setup-toolchain.sh stand in, searched after the build's own -L paths.
+exec "$DRV" -target x86_64-apple-macos13.0 --ld-path="$KEXTTOOLS/bin/x86_64-apple-darwin-ld" \
+  -Wno-unused-command-line-argument "${args[@]}" -L"$KEXTTOOLS/lib/kext"

@@ -1,0 +1,6 @@
+#!/bin/bash
+# xcrun <tool> args...: run the shimmed tool from this directory, else from PATH.
+t=$1; shift
+here=$(dirname "$(readlink -f "$0")")
+[ -x "$here/$t" ] && exec "$here/$t" "$@"
+exec "$t" "$@"

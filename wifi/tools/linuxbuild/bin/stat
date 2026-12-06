@@ -1,0 +1,4 @@
+#!/bin/bash
+# BSD stat -f %z FILE (size) -> GNU stat -c %s; anything else passes through.
+if [ "$1" = -f ] && [ "$2" = %z ]; then shift 2; exec /usr/bin/stat -c %s "$@"; fi
+exec /usr/bin/stat "$@"
