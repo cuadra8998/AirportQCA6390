@@ -2000,6 +2000,13 @@ struct qwx_softc {
 	struct qwx_dmamem		*m3_mem;
 
 	qwz_timeout_t			 mon_reap_timer;
+#ifdef __APPLE__
+	qwz_timeout_t			 macos_rx_refill_timer;	/* retries a short rx buffer refill */
+	int				 macos_rx_refill_armed;
+	/* rx buffer refill shortfalls since attach, by cause (mbuf, cluster, DMA map, ring) */
+	uint32_t			 macos_rx_refill_fail[4];
+	uint32_t			 macos_rx_refill_retries;
+#endif
 #define ATH11K_MON_TIMER_INTERVAL	10
 
 	/* Provided by attachment driver: */
@@ -2077,6 +2084,7 @@ void	qwx_node_free(struct ieee80211com *, struct ieee80211_node *);
 void	qwx_macos_crash_step(struct qwx_softc *, const char *);
 void	qwx_free_peers(struct qwx_softc *);
 void	qwx_macos_ring_report(struct qwx_softc *, const char *);
+void	qwx_macos_rx_refill_retry(void *);
 #endif
 #endif
 int	qwx_set_key(struct ieee80211com *, struct ieee80211_node *,

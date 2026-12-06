@@ -260,6 +260,19 @@ qwx_macos_ring_report(struct qwx_softc *sc, const char *why)
 		}
 	}
 	printf("%s: rings (%s):%s\n", sc->sc_dev.dv_xname, why, n ? line : " all empty");
+	{
+		struct dp_rxdma_ring *rx_ring = &sc->pdev_dp.rx_refill_buf_ring;
+		int free_slots = 0;
+
+		for (i = 0; i < rx_ring->bufs_max; i++)
+			if (isset(rx_ring->freemap, i))
+				free_slots++;
+		printf("%s: rx buffers: %d of %d slots unposted; refill shortfalls: mbuf %u cluster %u dma-map %u ring %u; retries %u\n",
+		    sc->sc_dev.dv_xname, free_slots, rx_ring->bufs_max,
+		    sc->macos_rx_refill_fail[0], sc->macos_rx_refill_fail[1],
+		    sc->macos_rx_refill_fail[2], sc->macos_rx_refill_fail[3],
+		    sc->macos_rx_refill_retries);
+	}
 
 	n = 0;
 	for (i = 0; i < (int)nitems(sc->macos_wmi_ev_id) && sc->macos_wmi_ev_cnt[i]; i++)
@@ -15697,6 +15710,10 @@ qwx_dp_rx_pdev_srng_alloc(struct qwx_softc *sc)
 	 * and rxdma_mon_desc_ring.
 	 * init reap timer for QCA6390.
 	 */
+#ifdef __APPLE__
+	timeout_set(&sc->macos_rx_refill_timer, qwx_macos_rx_refill_retry, sc);
+	sc->macos_rx_refill_armed = 0;
+#endif
 	if (!sc->hw_params.rxdma1_enable) {
 		timeout_set(&sc->mon_reap_timer, qwx_dp_service_mon_ring, sc);
 		return 0;
@@ -15821,6 +15838,26 @@ qwx_next_free_rxbuf_idx(struct dp_rxdma_ring *rx_ring)
 	return -1;
 }
 
+#ifdef __APPLE__
+int	qwx_dp_rxbufs_replenish(struct qwx_softc *, int, struct dp_rxdma_ring *,
+	    int, enum hal_rx_buf_return_buf_manager);
+
+void
+qwx_macos_rx_refill_retry(void *arg)
+{
+	struct qwx_softc *sc = (struct qwx_softc *)arg;
+	struct dp_rxdma_ring *rx_ring = &sc->pdev_dp.rx_refill_buf_ring;
+
+	sc->macos_rx_refill_armed = 0;
+	if (rx_ring->rx_data == NULL || sc->macos_fw_crashed ||
+	    test_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags))
+		return;
+	sc->macos_rx_refill_retries++;
+	qwx_dp_rxbufs_replenish(sc, sc->pdev_dp.mac_id, rx_ring, 0,
+	    sc->hw_params.hal_params->rx_buf_rbm);
+}
+#endif
+
 int
 qwx_dp_rxbufs_replenish(struct qwx_softc *sc, int mac_id,
     struct dp_rxdma_ring *rx_ring, int req_entries,
@@ -15845,8 +15882,19 @@ qwx_dp_rxbufs_replenish(struct qwx_softc *sc, int mac_id,
 	qwx_hal_srng_access_begin(sc, srng);
 
 	num_free = qwx_hal_srng_src_num_free(sc, srng, 1);
+#ifdef __APPLE__
+	/*
+	 * Always top the ring up. Upstream refills only what was just reaped,
+	 * so every buffer a failed allocation (or a reap that skips the refill)
+	 * does not put back is lost for good: under sustained traffic the ring
+	 * drained to 2 of 4096 and the firmware asserted (cmnos_thread.c:494).
+	 */
+	(void)req_entries;
+	req_entries = num_free;
+#else
 	if (!req_entries && (num_free > (rx_ring->bufs_max * 3) / 4))
 		req_entries = num_free;
+#endif
 
 	req_entries = MIN(num_free, req_entries);
 	num_remain = req_entries;
@@ -15862,29 +15910,44 @@ qwx_dp_rxbufs_replenish(struct qwx_softc *sc, int mac_id,
 		KASSERT(rx_data->map);
 
 		m = m_gethdr(M_DONTWAIT, MT_DATA);
-		if (m == NULL)
+		if (m == NULL) {
+#ifdef __APPLE__
+			sc->macos_rx_refill_fail[0]++;
+#endif
 			goto fail_free_mbuf;
+		}
 
 		if (size <= MCLBYTES)
 			MCLGET(m, M_DONTWAIT);
 		else
 			MCLGETL(m, M_DONTWAIT, size);
-		if ((M_FLAGS(m) & M_EXT) == 0)
+		if ((M_FLAGS(m) & M_EXT) == 0) {
+#ifdef __APPLE__
+			sc->macos_rx_refill_fail[1]++;
+#endif
 			goto fail_free_mbuf;
+		}
 
 		M_SETLEN(m, size);
 		
 		ret = bus_dmamap_load_mbuf(sc->sc_dmat, rx_data->map, m,
 		    BUS_DMA_READ | BUS_DMA_NOWAIT);
 		if (ret) {
+#ifdef __APPLE__
+			if (sc->macos_rx_refill_fail[2]++ < 4)
+#endif
 			printf("%s: can't map mbuf (error %d)\n",
 			    sc->sc_dev.dv_xname, ret);
 			goto fail_free_mbuf;
 		}
 
 		desc = qwx_hal_srng_src_get_next_entry(sc, srng);
-		if (!desc)
+		if (!desc) {
+#ifdef __APPLE__
+			sc->macos_rx_refill_fail[3]++;
+#endif
 			goto fail_dma_unmap;
+		}
 
 		rx_data->m = m;
 		m = NULL;
@@ -15909,6 +15972,13 @@ fail_dma_unmap:
 	bus_dmamap_unload(sc->sc_dmat, rx_data->map);
 fail_free_mbuf:
 	m_free(m);
+#ifdef __APPLE__
+	/* Short: try again shortly, even if no frame arrives to trigger a refill. */
+	if (rx_ring == &sc->pdev_dp.rx_refill_buf_ring && !sc->macos_rx_refill_armed) {
+		sc->macos_rx_refill_armed = 1;
+		timeout_add_msec(&sc->macos_rx_refill_timer, 10);
+	}
+#endif
 
 	qwx_hal_srng_access_end(sc, srng);
 #ifdef notyet
@@ -16414,6 +16484,10 @@ qwx_dp_pdev_free(struct qwx_softc *sc)
 	int i;
 
 	timeout_del(&sc->mon_reap_timer);
+#ifdef __APPLE__
+	timeout_del(&sc->macos_rx_refill_timer);
+	sc->macos_rx_refill_armed = 0;
+#endif
 
 	for (i = 0; i < sc->num_radios; i++)
 		qwx_dp_rx_pdev_free(sc, i);
@@ -18386,8 +18460,19 @@ try_again:
 #ifdef notyet
 	spin_unlock_bh(&srng->lock);
 #endif
+#ifdef __APPLE__
+	/* Buffers reaped without a complete MSDU (error push reasons) still need refilling. */
+	if (!total_msdu_reaped) {
+		for (i = 0; i < sc->num_radios; i++)
+			if (num_buffs_reaped[i] && !purge)
+				qwx_dp_rxbufs_replenish(sc, i, &sc->pdev_dp.rx_refill_buf_ring,
+				    num_buffs_reaped[i], sc->hw_params.hal_params->rx_buf_rbm);
+		goto exit;
+	}
+#else
 	if (!total_msdu_reaped)
 		goto exit;
+#endif
 
 	for (i = 0; i < sc->num_radios; i++) {
 		if (!num_buffs_reaped[i])
