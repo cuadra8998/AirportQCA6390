@@ -1,8 +1,12 @@
 # QCA6390 port: where we left off (2026-12-06)
 
-Hand-over notes for picking the work up again, written right before the
-first macOS install on the XPS 13 9310. Read this first, then
+Hand-over notes for picking the work up again. Read this first, then
 [qca6390.md](qca6390.md) (build, install, stage table, crash handling).
+
+This revision is the first one written **on the installed macOS system**, from
+live diagnostics rather than from Recovery. Three bugs were found and fixed
+here; several earlier hypotheses in this file turned out to be wrong and are
+corrected below, with what disproved them.
 
 ## Machine
 
@@ -10,13 +14,13 @@ first macOS install on the XPS 13 9310. Read this first, then
   AX500), PCI `17cb:1101`, subsystem `1a56:a501`, soldered, at
   `PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)`.
 - OpenCore EFI (built with OC Simplify), SMBIOS MacBookPro16,2,
-  SecureBootModel Disabled (needed for WhateverXe's kexts).
-- Tested so far only in macOS Recovery 26.6.2 (25G83), booted from the USB
-  stick. Development host: Linux (Fedora atomic), kexts cross-built there.
-- Next: macOS **26.7.1 (25G241)** installed from an offline installer, with
-  AirportQCA6390 enabled. 25G241's IO80211 vtables match 25G83 slot for slot
-  (checked with `tools/abi/kc_vtables.py`); the import check
-  (`check-kc-imports.py`) has only been run against 25G83.
+  SecureBootModel Disabled (needed for WhateverXe's kexts). The EFI is on a
+  **USB stick**, so the internal EFI (shared with Bazzite Linux) is untouched.
+- macOS **26.7.1 (25G241)** installed, dual-booting Bazzite. `check-kc-imports.py`
+  now runs against 25G241's own `BootKernelExtensions.kc` and passes.
+- Builds run **natively on this Mac** with the Xcode command-line tools
+  (`PRODUCT=AirportQCA6390 ./build.sh`); the Linux cross-toolchain is no
+  longer needed. See [Building](#building) for one gotcha.
 - EFI settings that matter for Wi-Fi: [efi/README.md](efi/README.md); full
   config with serials removed: [efi/config.plist.redacted](efi/config.plist.redacted).
 
@@ -24,98 +28,213 @@ first macOS install on the XPS 13 9310. Read this first, then
 
 - AirportQCA6390.kext loads from OpenCore, firmware boots (QMI, MHI, WMI,
   HTT), networks show in the Wi-Fi menu, WPA2-Personal joins (4-way
-  handshake), DHCP, web pages load (Safari, fast.com).
+  handshake), DHCP, web pages load.
+- The link now **stays up**. Before the fixes below it died within a minute
+  of login and never came back without a reboot.
+- Sustained traffic works: 742 MB downloaded over 150 s with no firmware
+  crash, no recovery episode, no transmit errors.
 - Firmware crash capture: on RDDM the driver saves the 3.8 MB dump as the
   I/O Registry property `QwxRDDM`, logs the assert text, and **holds**
   (no automatic chip reset; `qwx_recover=1` restores the old automatic
   restart).
 
+## Fixed on this branch (`fix/vdev-scan-race`)
+
+All three were found from the `QwzMacLog` ring and the `debug.qwz.*` sysctls on
+the installed system, and all three were verified by rebooting with the new
+kext and re-measuring.
+
+### 1. vdev re-create racing the first scan — `e89c592`
+
+**This was the real cause of "Wi-Fi dies after a little bit".**
+
+macOS applies a Private Wi-Fi Address (MAC randomization) about 15 s after the
+driver registers, and delivers it as an interface **down/up**. The down path,
+`qwx_macos_soft_stop()`, cleared `sc->scan.state` by hand with no `wakeup()`.
+Two things went wrong at once:
+
+- the firmware was left scanning on vdev 0 while the interface-up path deleted
+  and re-created that vdev, and
+- `qwx_mac_scan_start()` stayed asleep on `&sc->scan.state` forever.
+
+The visible sequence in the log: `tx credits timeout` 13.2 s later (nested
+5 s + 5 s + 3 s waits), then `vdev re-create failed: 35` (EAGAIN), misread by
+the HAL as `firmware alive 0`, then five recovery attempts — none of which can
+succeed, because `ItlQwx::enableGated` refuses on `fwLost` ("QCA6390 teardown
+not ported") — ending in `GIVEN UP`.
+
+The fix adds `qwx_macos_scan_settle()`, called before the vdev delete on an
+address change and at the top of `qwx_macos_soft_stop`: it waits out a
+`STARTING` scan, aborts a `RUNNING` one, and only forces the state idle as a
+last resort — with a `wakeup()` in every path.
+
+### 2. NULL dereference in the monitor status ring — `09249a1`
+
+**This corrects an earlier claim in this file.** The monitor status ring was
+listed as "ruled out (never configured)". It is configured enough to panic:
+`qwx_dp_rxdma_buf_ring_free()` sets `rx_data = NULL`, `bufs_max = 0` and marks
+every slot free, and while `qwx_dp_rxbufs_replenish()` guards against that,
+`qwx_dp_rx_alloc_mon_status_buf()` did not. `qwx_next_free_rxbuf_idx()`
+returned 0 and the code read `rx_data->m` off address 0 — matching the kernel
+panic exactly (`CR2: 0x0`, `RAX: 0x0`, faulting RIP in that function +0xff).
+
+This panic was **downstream** of the crash/recovery teardown that bug 1 caused,
+not a cause of the dying link. With bug 1 fixed, the path is not entered.
+
+The fix guards the allocator on `rx_data == NULL`, `bufs_max == 0`,
+`macos_fw_crashed` and `ATH11K_FLAG_CRASH_FLUSH`, turns a release-mode-only
+`KASSERT` on the DMA map into a real error path, and returns early from
+`qwx_dp_rx_reap_mon_status_ring()` on a freed ring.
+
+### 3. The tx ring was treated as a FIFO — `ce31584`
+
+**This was the cause of "Wi-Fi is slow".**
+
+Transmit completions arrive by `msdu_id` out of the WBM ring, so slots free
+**out of order**. `qwx_tx()` only probed `tx_ring->data[tx_ring->cur]`; that one
+slot was routinely still in flight while the other 511 entries of the ring were
+empty. Worse, no ring-full path set `sc->qfullmsk`, so there was no
+back-pressure: `qwx_start()` dropped the frame, dequeued the next one and
+dropped that too.
+
+The fix scans forward for any free slot, sets `qfullmsk` on all three ring-full
+paths, and makes `qwx_start()` call `ifq_set_oactive()` and stop dequeuing
+instead of draining the send queue into the floor.
+
+Measured on the same AP, before (`0c9c8f4`) and after (`ce31584`):
+
+| Metric | Before | After |
+|---|---|---|
+| `tx full` events | 1284 | **0** (over 291,160 frames sent) |
+| `tx not-acked` | 4.35% (42581/978106) | **1.70%** (4940/291160) |
+| `if_oerrors` per 5 s window | bursts of 238–499 | **0** (0 of 9 windows) |
+| 100 MB download | 27.6 Mbit/s | **55.8 Mbit/s** |
+| 150 s sustained download | 10.8 Mbit/s (203 MB) | **39.6 Mbit/s** (742 MB) |
+| RTT to the AP, p50 / p90 / max | 62 / 1322 / 4909 ms | 19 / 208 / 1428 ms |
+| `debug.qwz.state` | `GIVEN_UP episodes=5 fails=5` | `UP episodes=0 fails=0` |
+
+Only `full` and `oerrors` are fixed directly by this patch. `not-acked` is an
+air-side TQM status; it roughly halved as a second-order effect of no longer
+flooding the ring.
+
 ## Open problems (in priority order)
 
-### 1. Firmware crash under sustained traffic
+### 1. No chip teardown: recovery, sleep/wake and Wi-Fi off/on cannot work
 
-- Always the same assert: `Asserted in:0x104b8a8:0x16d5ef0, line#494`, file
-  `cmnos_thread.c` (the firmware's scheduler), in every crash since dumps were captured (logs 15-19); no public
-  report found.
-- Trigger: sustained traffic (repeated fast.com runs). Idle never crashed.
-- About 20 s before the assert the AP drops from HT MCS3 2-stream 40 MHz to
-  MCS0-1 1-stream 20 MHz, and loaded latency rises (144 ms): the chip
-  stops receiving well before the firmware gives up (the user notices a
-  slowdown).
-- **Ruled out:** STA power save (driver disables it; net80211 never sets
-  the PM bit), monitor status ring (never configured), rx block-ack
-  (`qwx_noba=1` refused every ADDBA and it still crashed), host rx buffer
-  refill (log shows `0 of 4096 slots unposted`, no allocation failures;
-  the host ring near empty under load is the firmware pulling buffers into
-  its two 2048-entry rx_mac_buf rings), CE/WMI ring leaks (ring report
-  every 20 s stays flat), interrupt storms.
-- Not yet looked at: tx side under upload (one crash came 4 s after ~2000
-  tx frames/s, fast.com upload), HTT/PPDU stats the firmware may expect the
-  host to drain, REO queue/timeout configuration vs Linux, comparing every
-  WMI/HTT setup command against Linux ath11k for QCA6390.
-- Wi-Fi off/on after a crash **freezes the machine** (teardown path). The
-  `crash step:` lines say which step, but no log of that has been saved yet.
+`ItlQwx::enableGated` refuses to restart with
+`"the firmware lost power in sleep and cannot be restarted yet (QCA6390
+teardown not ported)"`. That one gap is why bug 1 above was fatal rather than
+merely ugly, why a firmware crash still means a reboot, and why Wi-Fi off/on
+after a crash froze the machine. **Recommended next piece of work.** Starting
+point: compare that refusal against what the WCN7850 `qwz` path does on the
+same transition.
 
-### 2. Download ~5 Mbit/s (Linux on the same machine: ~110)
+### 2. Firmware crash under sustained traffic: status unknown
 
-- fast.com: download 5 Mbit/s, upload **21** Mbit/s, latency unloaded
-  16 ms / loaded 20 ms. `netstat -s -p tcp`: 0 retransmits, 0
-  out-of-order, 0 duplicates. Ping to the router 2-5 ms.
-- PHY rate is fine (HT MCS3, 2 streams, 40 MHz, ~120 Mbit/s), driver
-  drops nothing, about one received frame per frame sent.
-- So: download-only, no loss, no queueing delay. Current hypothesis: a small
-  TCP **receive window** advertised by macOS. Commit 88ef28c logs it
-  (`tcp out in 5 s: ... window ...`), together with the net80211 drop
-  counters (`net80211 in 5 s:`, commit 0ebc8bb). **Not run yet**: the
-  next test is one fast.com run and saving the log.
+- The assert was always the same: `Asserted in:0x104b8a8:0x16d5ef0, line#494`,
+  file `cmnos_thread.c` (the firmware's scheduler), in every crash with a dump
+  (logs 15-19); no public report found.
+- It **did not reproduce** on the fixed build across about 4 minutes and 742 MB
+  of saturated traffic. That is not proof it is fixed — the old build's crashes
+  came after minutes of traffic too, and the ring floods and `oerrors` the tx
+  bug produced are a plausible trigger the fix removed. Treat it as open until
+  a much longer soak run passes.
+- Before the assert the AP used to drop from HT MCS3 2-stream 40 MHz to
+  MCS0-1 1-stream 20 MHz with loaded latency rising: the chip stopped
+  receiving well before the firmware gave up.
+- **Ruled out, with what disproved it:** STA power save (the driver disables
+  it; net80211 never sets the PM bit); rx block-ack (`qwx_noba=1` refused every
+  ADDBA and it still crashed); host rx buffer refill (`0 of 4096 slots
+  unposted`, and on the fixed build `refill shortfalls: mbuf 0 cluster 0
+  dma-map 0 ring 0` over 3.48 M frames with 0 drops, which also disposes of the
+  mbuf/2 KB-cluster exhaustion theory); CE/WMI ring leaks (the 20 s ring report
+  stays flat); interrupt storms (16–74 handler runs/s against the
+  `QWX_IA_STORM` threshold of 20,000).
+- **No longer ruled out:** the monitor status ring. See fix 2 above — it was
+  panicking, not idle.
+- Not yet looked at: HTT/PPDU stats the firmware may expect the host to drain,
+  REO queue/timeout configuration against Linux, and a command-by-command
+  comparison of WMI/HTT setup against Linux ath11k for QCA6390.
 
-### 3. Later
+### 3. Download ~40-56 Mbit/s (Linux on the same machine: ~110)
 
-- 802.11ac/ax (link is 11n now: the OpenBSD qwx base only does HT).
-- Sleep/wake (unsupported: keep `pmset -a sleep 0`).
+Roughly 2x better than before fix 3 and roughly 2x short of Linux.
+
+- **The old hypothesis in this file was wrong.** It blamed a small TCP receive
+  window advertised by macOS. The `tcp out` lines show macOS autotuning the
+  window up to 4095 KB (`net.inet.tcp.doautorcvbuf=1`,
+  `autorcvbufmax` well above the BDP here), so the window is not the limit.
+- `netstat -s -p tcp` shows 0 retransmits, 0 out-of-order, 0 duplicates. The
+  driver drops nothing on rx.
+- What is left: **rate control.** Under load the link sits at HT MCS3-4 where
+  Linux reaches the top of the HT range, and p90 RTT is still 208 ms, so there
+  is queueing somewhere. Read `nss-field` under load, not idle — idle it reads
+  1 stream, loaded it is 2 (`nss-field 0 97 19617 0`).
+- `IOLinkSpeed` is a hardcoded placeholder (`54000000`) and `Opkts` is never
+  incremented; both are cosmetic but misleading when reading `ioreg`.
+
+### 4. Multi-MSI is blocked by IOKit, not unimplemented
+
+**This corrects an earlier reading of this file and of
+[qca6390.md](qca6390.md).** `pci_intr_enable_msivec()` in
+`qwz/qwz_compat.cpp` returns `EOPNOTSUPP`, which reads like work not yet done.
+It cannot be done as things stand:
+
+- macOS exposes exactly **one** messaged interrupt index for this device
+  (`IOInterruptSpecifiers = (<1300000007000000>,<0a00000000000100>)`, controllers
+  `io-apic-0` and `IOPCIMessagedInterruptController`), so there is no second
+  vector to hand out.
+- MacKernelSDK exposes no block-MSI allocation API, so a kext cannot ask for
+  the 32 vectors `qwx_msi_config` wants for QCA6390_HW20 (MHI 3, CE 10, WAKE 1,
+  DP 18).
+
+So `sc->num_msivec` falls back to 1 and qwx runs its one-MSI path (the same one
+OpenBSD machines without multi-MSI use). This is also **not** the throughput
+limit: handler runs peak at 74/s. Do not spend time here expecting speed.
+
+### 5. Later
+
+- 802.11ac/ax (the link is 11n: the OpenBSD qwx base only does HT).
+- Sleep/wake (unsupported: keep `pmset -a sleep 0`). Blocked on item 1.
+- WPA3 / SAE (off: not verified for qwx).
 - Linux warm reboot after macOS sometimes finds the chip still running
-  (cold boot fixes it).
+  (a cold boot fixes it).
 - Check the driver against the installed macOS build's IO80211 ABI
   (`tools/abi/kc_vtables.py`, `tools/linuxbuild/check-kc-imports.py`)
   before trusting it on a new build.
 
-## Next steps after macOS is installed
+## Building
 
-1. Confirm the build (About This Mac → click the version; expect 25G241).
-   Copy `/System/Library/KernelCollections/BootKernelExtensions.kc` and run
-   `tools/linuxbuild/check-kc-imports.py <kc> <kext>` against it.
-2. `sudo pmset -a sleep 0`, and turn off automatic macOS updates.
-3. Download test: `networkQuality -v` in Terminal (no Safari needed), then
-   save the log (below) and read the `tcp out` and `net80211` lines
-   (commits 88ef28c, 0ebc8bb: never run yet).
-4. Crash: run `networkQuality` repeatedly until it crashes; save the log
-   **before** touching Wi-Fi. Wi-Fi off/on after a crash froze the machine
-   in Recovery; to find the step, try it once with Console or
-   `log stream --predicate 'sender == "AirportQCA6390"'` running (driver
-   lines reach the unified log only with `qwz_console=1`), and after the
-   reboot `log show --start "<time of the test>" --predicate 'sender ==
-   "AirportQCA6390"'`. Lines written just before a hard freeze may be lost.
+Natively on the Mac with the Xcode command-line tools:
 
-On an installed system the kexts can also be built natively with the Xcode
-command-line tools (`PRODUCT=AirportQCA6390 ./build.sh`); the Linux
-toolchain is not needed there. A new kext still goes in through OpenCore
-(replace it in the EFI and reboot).
+```sh
+cd wifi
+PRODUCT=AirportQCA6390 ./build.sh    # -> build/AirportQCA6390.kext
+```
 
-## Changes since the last hardware test
+Two things that cost time:
 
-- 5361036: the shared layer opened `/private/var/log/qwzmac.log` at boot and
-  never closed it, which on an installed system would make every driver
-  line a synchronous write + `F_FULLFSYNC` (the WCN7850 project disabled
-  that sink after it froze a machine). Now closed right after registration.
-  Built and on the USB stick, not yet booted.
-- 88ef28c / 0ebc8bb: `tcp out` and `net80211` diagnostic lines (booted once,
-  but that log was not saved).
+- **`rm -rf build` before a rebuild you intend to compare.** `touch`ing a
+  source and rebuilding does not recompile the object that embeds
+  `GIT_COMMIT`, so the version string stays stale and the binary can come out
+  byte-identical.
+- The hex in the build output (and in `IO80211DriverVersion`) is a **SHA-256
+  prefix of the binary** (`build.sh:91`), not a commit id.
+- `check-kc-imports.py` exits **72** if `$KEXTTOOLS/bin/x86_64-apple-darwin-nm`
+  is a symlink to `/usr/bin/nm`: Apple's `nm` dispatches on `argv[0]`. Use a
+  wrapper that `exec`s `/usr/bin/xcrun llvm-nm "$@"`. The script should grow an
+  `xcrun llvm-nm` fallback on macOS.
+
+Install: replace `EFI/OC/Kexts/AirportQCA6390.kext` on the USB stick and
+reboot. Firmware: `firmware-qca6390/fetch-firmware.sh` (linux-firmware,
+checked against SHA256SUMS).
 
 ## Saving the driver log
 
 ```sh
 sysctl debug.qwz.publish=1; ioreg -l -w0 -r -k QwzMacLog > qwx-log.txt
 ioreg -l -w0 -r -k QwxRDDM > qwx-rddm.txt   # only after a firmware crash
+sysctl debug.qwz.state                      # UP / GIVEN_UP, episodes, fails
 ```
 
 The ring is the `"QwzMacLog"` property (one string, `\n` separated). The
@@ -150,21 +269,13 @@ hold key material.
 
 ## Where things are
 
-- Repository on the Linux host: `/var/home/chris/AirportQCA6390`, branch
-  `qca6390`; remotes `mine` (this GitHub repo) and `origin` (upstream
-  Marc051297/WCN7850-macOS).
-- Linux kext toolchain: distrobox `kextbuild`, tools in `~/.local/kexttools`
-  (recreate with `tools/linuxbuild/setup-toolchain.sh`).
-- Recovery kernel collection for the checks: `wifi/deps/kc/` (git-ignored;
-  extract again from BaseSystem.dmg as described in qca6390.md).
+- Repository branch `fix/vdev-scan-race` on this fork; remotes `mine` (this
+  GitHub repo) and `origin` (upstream Marc051297/WCN7850-macOS). Development
+  now happens on the Mac itself.
+- Linux kext toolchain (no longer needed, kept working): distrobox
+  `kextbuild`, tools in `~/.local/kexttools` (recreate with
+  `tools/linuxbuild/setup-toolchain.sh`).
+- Kernel collections for the ABI checks: `wifi/deps/kc/` (git-ignored).
 - The USB stick: `EFI/` (OpenCore, the real config with serials) and the raw
-  logs `qwx-log-*.txt`, `qwx-rddm*.txt` at its root.
-
-## Building
-
-On Linux: `tools/linuxbuild/setup-toolchain.sh` once, then
-`PRODUCT=AirportQCA6390 tools/linuxbuild/build-linux.sh <outdir>`.
-On macOS with Xcode: `PRODUCT=AirportQCA6390 ./build.sh` (see qca6390.md).
-Firmware: `firmware-qca6390/fetch-firmware.sh` (linux-firmware, checked
-against SHA256SUMS). Install: replace `EFI/OC/Kexts/AirportQCA6390.kext`
-and reboot.
+  logs `qwx-log-*.txt`, `qwx-rddm*.txt` at its root. The internal EFI belongs
+  to Bazzite and is never written.
