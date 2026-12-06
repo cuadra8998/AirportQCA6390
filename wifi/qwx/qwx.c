@@ -27502,8 +27502,20 @@ qwx_attach(struct qwx_softc *sc)
 	TAILQ_INIT(&sc->peers);
 
 	error = qwx_init(ifp);
-	if (error)
+	if (error) {
+#ifdef __APPLE__
+		/*
+		 * A failure after the firmware started (e.g. at the HTC/HTT
+		 * connect) left it running with its DMA rings in host memory,
+		 * which detach then frees; the next OS also found the chip in
+		 * that state on a warm reboot. Stop it: interrupts off, MHI stop
+		 * and SoC reset (qwx_pci_power_down).
+		 */
+		sc->ops.irq_disable(sc);
+		sc->ops.power_down(sc);
+#endif
 		return;
+	}
 
 	/* Turn device off until interface comes up. */
 	qwx_core_deinit(sc);

@@ -272,8 +272,14 @@ ItlQwx::enableGated(OSObject *, void *arg0, void *, void *, void *)
 		return kIOReturnBusy;
 	}
 	ifp->if_flags |= IFF_UP;
-	if (!(ifp->if_flags & IFF_RUNNING))
+	if (!(ifp->if_flags & IFF_RUNNING)) {
 		err = qwx_init(ifp);
+		if (err) {
+			/* As qwx_attach on macOS: never leave a half-started firmware running. */
+			that->sc->ops.irq_disable(that->sc);
+			that->sc->ops.power_down(that->sc);
+		}
+	}
 	rw_exit(&that->sc->ioctl_rwl);
 	if (err)
 		QWXLOG("init failed: %d", err);

@@ -1575,6 +1575,15 @@ qwx_pcic_ext_irq_enable(struct qwx_softc *sc)
 void
 qwx_pcic_ce_irq_enable(struct qwx_softc *sc, uint16_t ce_id)
 {
+	/*
+	 * The software mask is what qwx_ce_intr() checks, so it must be kept
+	 * with one MSI vector too: returning before it, as upstream does, made
+	 * qwx_ce_intr() drop every copy engine interrupt as "unexpected" and
+	 * HTC/WMI/HTT never got their completions (seen on macOS, which gives
+	 * the driver one vector: "failed to connect to HTT").
+	 */
+	sc->msi_ce_irqmask |= (1U << ce_id);
+
 	/* In case of one MSI vector, we handle irq enable/disable in a
 	 * uniform way since we only have one irq
 	 */
@@ -1582,12 +1591,14 @@ qwx_pcic_ce_irq_enable(struct qwx_softc *sc, uint16_t ce_id)
 		return;
 
 	/* OpenBSD PCI stack does not yet implement MSI interrupt masking. */
-	sc->msi_ce_irqmask |= (1U << ce_id);
 }
 
 void
 qwx_pcic_ce_irq_disable(struct qwx_softc *sc, uint16_t ce_id)
 {
+	/* The software mask, with one MSI vector too (see qwx_pcic_ce_irq_enable). */
+	sc->msi_ce_irqmask &= ~(1U << ce_id);
+
 	/* In case of one MSI vector, we handle irq enable/disable in a
 	 * uniform way since we only have one irq
 	 */
@@ -1595,7 +1606,6 @@ qwx_pcic_ce_irq_disable(struct qwx_softc *sc, uint16_t ce_id)
 		return;
 
 	/* OpenBSD PCI stack does not yet implement MSI interrupt masking. */
-	sc->msi_ce_irqmask &= ~(1U << ce_id);
 }
 
 void
