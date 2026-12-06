@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>QwxMac</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.airportqca6390.QwxMac</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>QwxMac</string>
+	<key>CFBundlePackageType</key>
+	<string>KEXT</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>@VERSION@</string>
+	<key>IOKitPersonalities</key>
+	<dict>
+		<key>QwxMac</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>local.airportqca6390.QwxMac</string>
+			<!-- HeliPort finds the driver by this class name, so it stays "itlwm". -->
+			<key>IOClass</key>
+			<string>itlwm</string>
+			<key>IOMatchCategory</key>
+			<string>IODefaultMatchCategory</string>
+			<!-- Qualcomm WCN7850 (FastConnect 7800): vendor 0x17cb, device 0x1107 -->
+			<key>IOPCIPrimaryMatch</key>
+			<string>0x110117cb</string>
+			<key>IOProbeScore</key>
+			<integer>2000</integer>
+			<key>IOProviderClass</key>
+			<string>IOPCIDevice</string>
+			<key>IOUserClientClass</key>
+			<string>ItlNetworkUserClient</string>
+			<!-- Networks to join at boot (QCA6390, macOS Recovery has no HeliPort):
+			     fill in ssid and password; more entries as WiFi_2, WiFi_3, ... -->
+			<key>WiFiConfig</key>
+			<dict>
+				<key>WiFi_1</key>
+				<dict>
+					<key>ssid</key>
+					<string></string>
+					<key>password</key>
+					<string></string>
+				</dict>
+			</dict>
+		</dict>
+	</dict>
+	<key>OSBundleLibraries</key>
+	<dict>
+		<key>com.apple.iokit.IONetworkingFamily</key>
+		<string>1.5.0</string>
+		<key>com.apple.iokit.IOPCIFamily</key>
+		<string>1.7</string>
+		<key>com.apple.kpi.bsd</key>
+		<string>8.10.0</string>
+		<key>com.apple.kpi.iokit</key>
+		<string>8.10.0</string>
+		<key>com.apple.kpi.libkern</key>
+		<string>8.10.0</string>
+		<key>com.apple.kpi.mach</key>
+		<string>8.10.0</string>
+	</dict>
+	<key>OSBundleRequired</key>
+	<string>Network-Root</string>
+</dict>
+</plist>

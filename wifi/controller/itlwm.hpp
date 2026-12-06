@@ -25,7 +25,12 @@
 #include <libkern/c++/OSMetaClass.h>
 #include <IOKit/IOFilterInterruptEventSource.h>
 
+#ifdef AIRPORT_HAL_QWX
+#include "ItlQwx.hpp"
+typedef ItlQwx ItlQwz;	/* QwxMac: the QCA6390 HAL (qwx) under the name this controller uses */
+#else
 #include "ItlQwz.hpp"	/* QwzMac: the only HAL */
+#endif
 
 enum
 {

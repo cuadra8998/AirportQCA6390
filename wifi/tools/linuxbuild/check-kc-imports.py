@@ -51,6 +51,13 @@ for name in deps & set(entries):
 nm = os.path.join(os.environ.get("KEXTTOOLS", os.path.expanduser("~/.local/kexttools")), "bin/x86_64-apple-darwin-nm")
 imports = set(subprocess.run([nm, "-u", binary], capture_output=True, text=True, check=True).stdout.split())
 unresolved = sorted(imports - exports)
+# A reserved-slot placeholder Apple has since filled (e.g. IONetworkController 6 and 7
+# on Tahoe) is only reachable from our vtables, inherited from the parent; OpenCore's
+# linker, like kxld, patches such vtable entries from the parent's table by slot.
+patched = [s for s in unresolved if "_RESERVED" in s]
+unresolved = [s for s in unresolved if "_RESERVED" not in s]
+for s in patched:
+    print(f"vtable-patched {s} (reserved slot the parent now fills; resolved by the linker by slot)")
 print(f"{len(imports)} imports, {len(exports)} exports from {len(deps & set(entries))} images")
 for d in missing_deps:
     print(f"MISSING DEPENDENCY {d} (not in this kernel collection)")

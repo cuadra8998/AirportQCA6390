@@ -10,7 +10,7 @@ MKSDK=$ROOT/deps/MacKernelSDK
 VERSION=$(cat VERSION)
 [ -d "$MKSDK/Headers" ] || git clone -q --depth 1 https://github.com/acidanthera/MacKernelSDK "$MKSDK"
 # PRODUCT=AirportQCA6390 needs firmware-qca6390/FwBinary.cpp instead (checked below).
-if [ "${PRODUCT:-all}" != AirportQCA6390 ]; then
+if [ "${PRODUCT:-all}" != AirportQCA6390 ] && [ "${PRODUCT:-all}" != QwxMac ]; then
   [ -f firmware/FwBinary.cpp ] || { echo "STOP: run scripts/fetch-firmware.sh first"; exit 1; }
 fi
 
@@ -116,6 +116,16 @@ if [ "$PRODUCT" = AirportQCA6390 ]; then
     "$QWX_CORE controller/ItlQwx.cpp $(find airport -name '*.cpp' ! -name AirportWCN7850AWDLInterface.cpp | sort)" \
     -I qwx -I airport -I airport/WCL -I include/Airport $(find include/Airport -type d | sed 's/^/-I /' | tr '\n' ' ') \
     -DAIRPORT -DAIRPORT_WCL -D__IO80211_TARGET=__MAC_26_0 -DIO80211FAMILY_V2 -DAIRPORT_HAL_QWX
+fi
+# QwxMac: the QCA6390 (qwx) behind itlwm's Ethernet-style controller, no IO80211 (works in Recovery:
+# networks to join come from WiFiConfig in controller/Info-qwxmac.plist). Not in all.
+if [ "$PRODUCT" = QwxMac ]; then
+  [ -f firmware-qca6390/FwBinary.cpp ] || { echo "STOP: run firmware-qca6390/fetch-firmware.sh first"; exit 1; }
+  QWX_CORE="$(find itl80211 include/HAL sae -name '*.c' -o -name '*.cpp' | sort) qwx/qwx.c qwx/if_qwx_pci.c qwx/qwx_macos.cpp
+    qwz/qwz_compat.cpp qwz/qwz_log.cpp qwz/qwz_sysctl.cpp qwz/qwz_awdlx.cpp qwz/qwz_awdl0.c qwz/qwz_awdl_cell.c
+    firmware-qca6390/FwBinary.cpp"
+  KMOD_PREFIX=local.airportqca6390 build_kext QwxMac controller/Info-qwxmac.plist qwxmac \
+    "$QWX_CORE $(find controller -name '*.cpp' ! -name ItlQwz.cpp | sort)" -I qwx -DAIRPORT_HAL_QWX
 fi
 # The AWDL interface class alone, in a kext loaded after boot (not in all: built on request only).
 # No personality: OpenCore links it into the boot, and only `kmutil load -b` loads it.
