@@ -12231,8 +12231,17 @@ qwx_service_ready_ext_event(struct qwx_softc *sc, struct mbuf *m)
 
 	DNPRINTF(QWX_D_WMI, "%s: event service ready ext\n", __func__);
 
-	if (!isset(sc->wmi.svc_map, WMI_TLV_SERVICE_EXT2_MSG))
+	if (!isset(sc->wmi.svc_map, WMI_TLV_SERVICE_EXT2_MSG)) {
+		/*
+		 * Firmware without the ext2 message (QCA6390's WLAN.HST.1.0.1)
+		 * ends the wait here. Linux completes service_ready; the flag the
+		 * qwx wait loop tests was never set on this path, so the loop
+		 * slept again and timed out ("failed to receive wmi service
+		 * ready event").
+		 */
+		sc->wmi.service_ready = 1;
 		wakeup(&sc->wmi.service_ready);
+	}
 
 	free(svc_rdy_ext.mac_phy_caps, M_DEVBUF,
 	    svc_rdy_ext.mac_phy_caps_size);
