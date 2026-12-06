@@ -247,7 +247,14 @@ qwx_init(struct ifnet *ifp)
 
 	if (ic->ic_event_handler)
 		ic->ic_event_handler(ic, IEEE80211_EVT_DRIVER_RESET_BEGIN, NULL);
+	if (sc->macos_crash_steps)
+		qwx_macos_crash_step(sc, "interface up: booting the firmware");
 	rv = qwx_init_impl(ifp);
+	if (sc->macos_crash_steps) {
+		qwx_macos_crash_step(sc, rv ? "interface up after a crash: FAILED" :
+		    "interface up after a crash: firmware running again");
+		sc->macos_crash_steps = 0;
+	}
 	if (ic->ic_event_handler)
 		ic->ic_event_handler(ic, rv ? IEEE80211_EVT_DRIVER_STOPPED :
 		    IEEE80211_EVT_DRIVER_READY, NULL);
@@ -286,6 +293,7 @@ qwx_init(struct ifnet *ifp)
 		/* A crash the init task could not handle (lock busy): tear down here, then boot the firmware. */
 		printf("%s: crash: restarting the firmware from interface up\n",
 		    sc->sc_dev.dv_xname);
+		sc->macos_crash_steps = 1;
 		sc->macos_fw_up = 0;
 		sc->macos_vif_up = 0;
 		qwx_core_deinit(sc);
@@ -613,6 +621,13 @@ qwx_stop(struct ifnet *ifp)
 	rw_assert_wrlock(&sc->ioctl_rwl);
 
 #ifdef __APPLE__
+	if (sc->macos_fw_crashed) {
+		/* Held crash (Wi-Fi turned off): the full teardown, no soft stop talking to dead firmware. */
+		sc->macos_crash_steps = 1;
+		qwx_macos_crash_step(sc, "interface stop after a crash: tearing down");
+		sc->macos_fw_up = 0;
+		sc->macos_vif_up = 0;
+	}
 	if (sc->macos_fw_up) {
 		qwx_macos_soft_stop(sc);
 		splx(s);
@@ -706,6 +721,10 @@ qwx_stop(struct ifnet *ifp)
 	qwx_core_deinit(sc);
 
 	qwx_vif_purge(sc);
+#ifdef __APPLE__
+	/* Torn down: the next interface up boots the firmware from scratch. */
+	sc->macos_fw_crashed = 0;
+#endif
 
 	splx(s);
 }
@@ -21551,9 +21570,18 @@ qwx_core_deinit(struct qwx_softc *sc)
 #ifdef notyet
 	mutex_lock(&ab->core_lock);
 #endif
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "deinit: interrupts off");
+#endif
 	sc->ops.irq_disable(sc);
 
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "deinit: core stop");
+#endif
 	qwx_core_stop(sc);
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "deinit: pdev destroy");
+#endif
 	qwx_core_pdev_destroy(sc);
 #ifdef notyet
 	mutex_unlock(&ab->core_lock);
@@ -21563,11 +21591,20 @@ qwx_core_deinit(struct qwx_softc *sc)
 	ath11k_mac_destroy(ab);
 	ath11k_debugfs_soc_destroy(ab);
 #endif
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "deinit: free data path");
+#endif
 	qwx_dp_free(sc);
 #if 0
 	ath11k_reg_free(ab);
 #endif
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "deinit: QMI service");
+#endif
 	qwx_qmi_deinit_service(sc);
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "deinit: done");
+#endif
 
 	hal->num_shadow_reg_configured = 0;
 
@@ -25080,6 +25117,8 @@ qwx_init_task(void *arg)
 #ifdef __APPLE__
 	if (sc->macos_fw_crashed) {
 		/* The firmware is gone: the upstream teardown (qwx_core_deinit), not the soft stop. */
+		sc->macos_crash_steps = 1;
+		qwx_macos_crash_step(sc, "recovery: tearing down");
 		sc->macos_fw_up = 0;
 		sc->macos_vif_up = 0;
 		if (ifp->if_flags & IFF_RUNNING)
@@ -25088,8 +25127,11 @@ qwx_init_task(void *arg)
 			qwx_core_deinit(sc);
 		sc->macos_fw_crashed = 0;
 		printf("%s: firmware crashed: restarting it\n", sc->sc_dev.dv_xname);
+		qwx_macos_crash_step(sc, "recovery: booting the firmware");
 		if (ifp->if_flags & IFF_UP)
 			qwx_init(ifp);
+		qwx_macos_crash_step(sc, "recovery: done");
+		sc->macos_crash_steps = 0;
 		rw_exit(&sc->ioctl_rwl);
 		splx(s);
 		return;

@@ -1905,6 +1905,7 @@ struct qwx_softc {
 	uint32_t		macos_tx_done, macos_tx_notacked;
 	uint32_t		macos_rx_delivered, macos_rx_dropped;
 	uint32_t		macos_crashes;
+	int			macos_crash_steps;	/* a crash is being handled: log + publish each teardown step */
 #endif
 	struct {
 		u_char *data;
@@ -2069,6 +2070,10 @@ struct qwx_node {
 struct ieee80211_node *qwx_node_alloc(struct ieee80211com *);
 #ifdef __APPLE__
 void	qwx_node_free(struct ieee80211com *, struct ieee80211_node *);
+#ifdef __APPLE__
+void	qwx_macos_crash_step(struct qwx_softc *, const char *);
+void	qwx_free_peers(struct qwx_softc *);
+#endif
 #endif
 int	qwx_set_key(struct ieee80211com *, struct ieee80211_node *,
     struct ieee80211_key *);

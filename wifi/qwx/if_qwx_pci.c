@@ -2549,6 +2549,9 @@ qwx_pci_power_down(struct qwx_softc *sc)
 		return;
 #endif
 
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "power down: force wake");
+#endif
 	qwx_pci_force_wake(sc);
 
 #ifdef __APPLE__
@@ -2586,15 +2589,23 @@ qwx_pci_power_down(struct qwx_softc *sc)
 	}
 #ifdef __APPLE__
 macos_reset:
+	qwx_macos_crash_step(sc, "power down: MSI off");
 #endif
 
 	qwx_pci_msi_disable(sc);
 
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "power down: MHI reset");
+#endif
 	qwx_mhi_stop(sc);
 	clear_bit(ATH11K_FLAG_DEVICE_INIT_DONE, sc->sc_flags);
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "power down: chip reset");
+#endif
 	qwx_pci_sw_reset(sc, false);
 #ifdef __APPLE__
 	psc->sc_powered_down = 1;
+	qwx_macos_crash_step(sc, "power down: done");
 #endif
 }
 
@@ -3726,6 +3737,30 @@ qwx_macos_crash_snapshot(struct qwx_softc *sc)
 	    sc->sc_dev.dv_xname, psc->sc_ia_total, psc->sc_ia_calls, psc->sc_ia_mhi,
 	    psc->sc_ia_dp, psc->sc_polling ? "poll mode" : "MSI");
 }
+
+/*
+ * One line per crash-handling step, published at once: the machine froze
+ * somewhere after a crash with no line saying where, so the last saved log
+ * names the last step that started.
+ */
+void
+qwx_macos_crash_step(struct qwx_softc *sc, const char *what)
+{
+	if (!sc->macos_crash_steps)
+		return;
+	printf("%s: crash step: %s\n", sc->sc_dev.dv_xname, what);
+	qwz_log_publish();
+}
+
+/* qwx_recover=1 in boot-args: restart crashed firmware at once (the old behaviour). */
+static int
+qwx_macos_auto_recover(void)
+{
+	int v = 0;
+
+	PE_parse_boot_argn("qwx_recover", &v, sizeof(v));
+	return v != 0;
+}
 #endif
 
 #if defined(__APPLE__) && !defined(QWX_DEBUG)
@@ -3769,7 +3804,9 @@ qwx_macos_rddm_task(void *arg)
 
 	printf("%s: crash: firmware entered RDDM; ee 0x%x mhi state 0x%x\n",
 	    sc->sc_dev.dv_xname, psc->bhi_ee, psc->mhi_state);
+	sc->macos_crash_steps = 1;
 	qwx_macos_crash_snapshot(sc);
+	qwx_macos_crash_step(sc, "waiting up to 3 s for the chip to copy its memory");
 
 	if (psc->rddm_data == NULL) {
 		printf("%s: crash: no dump buffer was armed (allocation failed at firmware load)\n",
@@ -3785,6 +3822,8 @@ qwx_macos_rddm_task(void *arg)
 		    state == MHI_BHIE_RXVECSTATUS_STATUS_ERROR)
 			break;
 		tsleep_nsec(&ident, 0, "qwxrddm", MSEC_TO_NSEC(100));
+		if (tries == 9 || tries == 19)
+			qwx_macos_crash_step(sc, tries == 9 ? "dump wait 1 s" : "dump wait 2 s");
 	}
 	printf("%s: crash: dump transfer %s after %d ms (status reg 0x%08x)\n",
 	    sc->sc_dev.dv_xname,
@@ -3805,6 +3844,7 @@ qwx_macos_rddm_task(void *arg)
 		if (i < used)
 			break;
 	}
+	qwx_macos_crash_step(sc, "dump wait over: publishing the dump");
 	if (used > 0) {
 		if (qwz_compat_publish_blob("QwxRDDM", rddm, used) == 0)
 			printf("%s: crash: dump of %zu bytes published as I/O Registry property QwxRDDM\n",
@@ -3838,7 +3878,26 @@ qwx_macos_rddm_task(void *arg)
 
 recover:
 	splx(s);
-	task_add(systq, &sc->init_task);
+	if (qwx_macos_auto_recover()) {
+		qwx_macos_crash_step(sc, "queueing the automatic restart (qwx_recover=1)");
+		task_add(systq, &sc->init_task);
+		return;
+	}
+	/*
+	 * Hold: the machine froze after earlier crashes, during or after the
+	 * automatic restart. Leave the network (host state only, no firmware
+	 * command) and keep the chip as it is; the dump and log can be saved,
+	 * and turning Wi-Fi off and on restarts the firmware.
+	 */
+	printf("%s: crash: firmware stays down; save the dump and log now, then turn Wi-Fi off and on to restart it (qwx_recover=1 restarts it automatically)\n",
+	    sc->sc_dev.dv_xname);
+	qwx_macos_crash_step(sc, "hold: net80211 to INIT (no firmware command)");
+	if (sc->sc_ic.ic_state != IEEE80211_S_INIT) {
+		sc->sc_newstate(&sc->sc_ic, IEEE80211_S_INIT, -1);
+		qwx_free_peers(sc);
+		sc->bss_peer_id = HAL_INVALID_PEERID;
+	}
+	qwx_macos_crash_step(sc, "hold: idle, waiting for Wi-Fi off/on");
 }
 #endif
 
