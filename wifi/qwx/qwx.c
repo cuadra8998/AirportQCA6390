@@ -20653,7 +20653,7 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	    real_len : WMI_MGMT_SEND_DOWNLD_LEN;
 	{
 		/*
-		 * Experiment (qwx_authref=1, default on in this build): send the
+		 * Experiment (qwx_authref=1 to enable; off by default): send the
 		 * authentication frame by reference too, 24 bytes inline. If it is
 		 * then discarded like the association request (ppdu_id 0), the
 		 * firmware's fetch from host memory is what fails here.
@@ -20662,7 +20662,7 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 		const struct ieee80211_frame *fwh = mtod(frame, const struct ieee80211_frame *);
 
 		if (authref < 0) {
-			authref = 1;
+			authref = 0;	/* answered: by-reference fetch works (authentication was sent and answered) */
 			PE_parse_boot_argn("qwx_authref", &authref, sizeof(authref));
 		}
 		if (authref && (fwh->i_fc[0] & IEEE80211_FC0_SUBTYPE_MASK) ==
@@ -27779,6 +27779,24 @@ qwx_assoc(struct qwx_softc *sc)
 	DNPRINTF(QWX_D_MAC, "%s: vdev %i assoc bssid %pM aid %d\n",
 	    __func__, arvif->vdev_id, arvif->bssid, arvif->aid);
 
+#ifdef __APPLE__
+	/*
+	 * net80211 sends the association request when it enters ASSOC, i.e.
+	 * after this. Telling the firmware first that the AP is an associated
+	 * peer (WMI_PEER_ASSOC, with an aid the AP has not assigned yet) made
+	 * the QCA6390 firmware discard the association request (completion
+	 * status 1, ppdu_id 0). Linux sends the peer assoc only after the
+	 * association response (ath11k_bss_assoc); qwx_run() sends it there,
+	 * with the real aid.
+	 */
+	if (sc->hw_params.vdev_start_delay) {
+		IEEE80211_ADDR_COPY(arvif->bssid, ni->ni_bssid);
+		sc->bss_peer_id = nq->peer_id;
+		printf("%s: join: peer assoc deferred to RUN (QCA6390 order)\n",
+		    sc->sc_dev.dv_xname);
+		return 0;
+	}
+#endif
 	qwx_peer_assoc_prepare(sc, arvif, ni, &peer_arg, 0);
 
 	peer_arg.is_assoc = 1;
@@ -27831,6 +27849,14 @@ qwx_run(struct qwx_softc *sc)
 	struct peer_assoc_params peer_arg;
 	int ret;
 
+#ifdef __APPLE__
+	/* The association response has been received: aid and BSSID are final now. */
+	arvif->aid = ni->ni_associd;
+	IEEE80211_ADDR_COPY(arvif->bssid, ni->ni_bssid);
+	sc->bss_peer_id = nq->peer_id;
+	printf("%s: join: associated, aid %d: peer assoc + vdev up\n",
+	    sc->sc_dev.dv_xname, ni->ni_associd & 0x3fff);
+#endif
 	/* Update peer again to apply HT and VHT settings. */
 	qwx_peer_assoc_prepare(sc, arvif, ni, &peer_arg, 1);
 
