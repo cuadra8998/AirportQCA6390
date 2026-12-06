@@ -1,0 +1,32 @@
+[    1.911 13a] qwz: stage: probe (AirportWCN7850)
+[    2.659 13f] qwz: trace: AirportItlwm::start: initCCLogs
+[    2.661 13f] qwz: trace: AirportItlwm::start: IO80211Controller::start
+[    2.664 13f] qwz: trace: AirportItlwm::start: super started; PCI enables
+[    2.664 13f] qwz: trace: AirportItlwm::start: initPCIPowerManagment
+[    2.675 13f] qwz: trace: AirportItlwm::start: command gate
+[    2.675 13f] qwz: trace: AirportItlwm::start: initWithController
+[    2.675 13f] qwz: pm: sleep/wake build 5 + awdltest + awdl0 via the AWDL kext: hal ring + firmware memory reset on restart, setPOWER waits for the system wake, quiesce, single-owner recovery, Wi-Fi off/on reset, data-stall restart
+[    2.675 13f] qwz: fwsegs: mode 0 (default 0)
+[    2.675 13f] qwz: trace: AirportItlwm::start: HAL attach
+[    2.675 13f] qwx: AirportQCA6390 0.0.2 attaching to 17cb:1101 subsystem 1a56:a501
+[    2.675 13f] qwz: bring-up stage limit: 14
+[    2.675 13f] qwz: stage: 1 driver setup: task queue thread (taskq_init)
+[    2.675 13f] qwz: stage: 2 take the command gate (runAction)
+[    2.675 13f] qwz: stage: 3 inside the qwx attach, holding the gate
+[    2.675 13f] qwz: stage: 1 PCI command register, BAR map
+[    2.675 13f] qwz: BAR 0x10: phys 0xa2500000, 1048576 bytes
+[    2.675 13f] qwz: qwx0:bhi: interrupt index 0 established
+[    2.675 13f] : msi
+[    2.678 13f] qwz: stage: 9 chip reset (SoC global reset)
+[    2.838 13f] qwz: stage: 10 MHI start (BHI firmware download)
+[    3.285 13f] qwz: stage: 11 DP REO destination ring setup
+[    3.285 13f] qwz: stage: 12 WMI init command (firmware configuration)
+[    3.412 13f] qwz: stage: 13 HTT version request (after WMI unified ready)
+[    3.412 13f] qwx0: qca6390 hw2.0 fw 0x10121492 address <mac>
+[    3.412 13f] qwz: stage: 14 pdev create (radio, rx rings, regulatory)
+[    3.424 13f] qwz: stage: 15 power down after the first start (core deinit): not run (qwz_stage limit)
+[    3.424 13f] qwx0: parked: firmware left running, interrupts off; reboot before the next attempt
+[    3.424 13f] qwx: parked: the driver stays idle with the firmware running
+[    3.424 13f] qwz: trace: AirportItlwm::start: HAL attach failed; stopping
+[    3.425 13f] qwz: trace: AirportItlwm::start: super stopped; releaseAll
+[    3.425 13f] qwz: trace: AirportItlwm::start: released

@@ -1,0 +1,28 @@
+[    1.905 13e] qwz: stage: probe (AirportWCN7850)
+[    2.648 144] qwz: trace: AirportItlwm::start: initCCLogs
+[    2.651 144] qwz: trace: AirportItlwm::start: IO80211Controller::start
+[    2.654 144] qwz: trace: AirportItlwm::start: super started; PCI enables
+[    2.654 144] qwz: trace: AirportItlwm::start: initPCIPowerManagment
+[    2.664 144] qwz: trace: AirportItlwm::start: command gate
+[    2.664 144] qwz: trace: AirportItlwm::start: initWithController
+[    2.664 144] qwz: pm: sleep/wake build 5 + awdltest + awdl0 via the AWDL kext: hal ring + firmware memory reset on restart, setPOWER waits for the system wake, quiesce, single-owner recovery, Wi-Fi off/on reset, data-stall restart
+[    2.664 144] qwz: fwsegs: mode 0 (default 0)
+[    2.664 144] qwz: trace: AirportItlwm::start: HAL attach
+[    2.664 144] qwx: AirportQCA6390 0.0.2 attaching to 17cb:1101 subsystem 1a56:a501
+[    2.664 144] qwz: bring-up stage limit: 10
+[    2.664 144] qwz: stage: 1 driver setup: task queue thread (taskq_init)
+[    2.664 144] qwz: stage: 2 take the command gate (runAction)
+[    2.664 144] qwz: stage: 3 inside the qwx attach, holding the gate
+[    2.664 144] qwz: stage: 1 PCI command register, BAR map
+[    2.664 144] qwz: BAR 0x10: phys 0xa2500000, 1048576 bytes
+[    2.664 144] qwz: qwx0:bhi: interrupt index 0 established
+[    2.664 144] : msi
+[    2.667 144] qwz: stage: 9 chip reset (SoC global reset)
+[    2.828 144] qwz: stage: 10 MHI start (BHI firmware download)
+[    8.277 144] qwx0: failed to receive wmi service ready event: -1
+[    8.278 144] qwx0: failed to start core: -1
+[    8.464 144] qwx0: firmware did not report a MAC address
+[    8.464 144] qwx: attach failed: 5
+[    8.465 144] qwz: trace: AirportItlwm::start: HAL attach failed; stopping
+[    8.466 144] qwz: trace: AirportItlwm::start: super stopped; releaseAll
+[    8.466 144] qwz: trace: AirportItlwm::start: released

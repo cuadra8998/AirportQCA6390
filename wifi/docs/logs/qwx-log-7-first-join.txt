@@ -1,0 +1,1253 @@
+[   28.911 82f] airport: WCL deferred scan restarted after 233 ms
+[   29.814 853] qwx0: intr: 205 runs/s (mhi 0, dp 205, ce 0 0 16 0 0 0 0 0 0), 4895 since attach
+[   34.779 5f4] airport: getCARD_CAPABILITIES #18 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   34.829 928] qwx0: intr: 204 runs/s (mhi 0, dp 204, ce 0 0 17 0 0 0 0 0 0), 5937 since attach
+[   35.015 92f] airport: WCL scan done #1: id 1 status 0x0 (Success) age 6337 ms | completed 1 skip 0 state SCAN idle 1
+[   35.031 23b] airport: WCL scan req #1: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[   38.915 9f2] airport: WCL scan done #2: id 1 status 0x0 (Success) age 3884 ms | completed 1 skip 0 state SCAN idle 1
+[   39.839 a43] qwx0: intr: 190 runs/s (mhi 0, dp 190, ce 0 0 3 0 0 0 0 0 0), 6992 since attach
+[   40.174 594] airport: getCARD_CAPABILITIES #19 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.175 a51] airport: getCARD_CAPABILITIES #20 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.243 64a] airport: getCARD_CAPABILITIES #21 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.265 64f] airport: ioctl 16 (APPLE80211_IOC_RSSI) first asked of the driver
+[   40.267 594] airport: ioctl 8 (APPLE80211_IOC_RATE) first asked of the driver
+[   40.268 64f] airport: ioctl 353 (APPLE80211_IOC_NSS) first asked of the driver
+[   40.268 64f] airport: getNSS nss 2
+[   40.268 64f] airport: ioctl 57 (APPLE80211_IOC_MCS) first asked of the driver
+[   40.299 66d] airport: getNSS nss 2
+[   40.316 64f] airport: getNSS nss 2
+[   40.333 66d] airport: getNSS nss 2
+[   44.856 b17] qwx0: intr: 186 runs/s (mhi 0, dp 186, ce 0 0 0 0 0 0 0 0 0), 7926 since attach
+[   45.135 23b] airport: WCL scan req #2: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[   45.352 66d] airport: getNSS nss 2
+[   45.367 66d] airport: getNSS nss 2
+[   48.726 595] airport: getNSS nss 2
+[   48.741 66d] airport: getNSS nss 2
+[   49.018 bab] airport: WCL scan done #3: id 1 status 0x0 (Success) age 3883 ms | completed 1 skip 0 state SCAN idle 1
+[   49.037 23b] airport: WCL scan req #3: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[   49.867 bd0] qwx0: intr: 236 runs/s (mhi 0, dp 236, ce 0 0 47 0 0 0 0 0 0), 9025 since attach
+[   52.919 c32] airport: WCL scan done #4: id 1 status 0x0 (Success) age 3882 ms | completed 1 skip 0 state SCAN idle 1
+[   53.401 23b] airport: ioctl 427 (APPLE80211_IOC_WCL_LOW_LATENCY_INFO) first asked of the driver
+[   53.401 23b] airport: ioctl 368 (APPLE80211_IOC_SET_MAC_ADDRESS) first asked of the driver
+[   53.401 23b] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[   53.401 23b] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 1)
+[   53.401 23b] qwz: stage: 16 interface up: boot the firmware again
+[   53.402 23b] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[   53.402 23b] qwx0: address changed: recreating the vdev
+[   53.430 23b] airport: wcl: event DRIVER_READY (mac_reconfig 1)
+[   53.430 23b] airport: ioctl 442 (APPLE80211_IOC_WCL_ASSOCIATE) first asked of the driver
+[   53.430 23b] airport: WCL join raw #1: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[   53.430 23b] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[   53.430 23b] airport: WCL join start #1: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 0 scanPending 0 joinPending 0
+[   54.882 13e] qwx0: intr: 224 runs/s (mhi 0, dp 224, ce 0 0 35 0 0 0 0 0 0), 10136 since attach
+[   56.425 13e] airport: join pick #1: nodes 1 rejected 0 (fail bits or'd 0x0) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -63
+[   56.425 13e] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[   56.438 13e] qwx0: vdev start resp error status -1 (unknown)
+[   59.896 d23] qwx0: intr: 186 runs/s (mhi 0, dp 186, ce 0 0 0 0 0 0 0 0 0), 11140 since attach
+[   60.843 d40] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[   60.843 21c] airport: wcl: event DRIVER_STOPPED (mac_reconfig 0)
+[   60.843 21c] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 0)
+[   60.843 21c] qwz: stage: 16 interface up: boot the firmware again
+[   60.843 21c] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[   60.843 21c] airport: wcl: event DRIVER_READY (mac_reconfig 0)
+[   60.845 d40] airport: getCARD_CAPABILITIES #22 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   60.870 d40] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[   60.870 d40] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 1)
+[   60.870 d40] qwz: stage: 16 interface up: boot the firmware again
+[   60.870 d40] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[   60.870 d40] qwx0: address changed: recreating the vdev
+[   61.056 d47] qwx0: fatal firmware error
+[   61.061 d46] qwx0: fatal firmware error
+[   61.066 d46] qwx0: fatal firmware error
+[   61.072 d46] qwx0: fatal firmware error
+[   61.077 d4a] qwx0: fatal firmware error
+[   61.082 d4a] qwx0: fatal firmware error
+[   61.087 d4a] qwx0: fatal firmware error
+[   61.091 a66] airport: getCARD_CAPABILITIES #23 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   61.092 d47] qwx0: fatal firmware error
+[   61.097 d47] qwx0: fatal firmware error
+[   61.102 d4a] qwx0: fatal firmware error
+[   61.108 d4a] qwx0: fatal firmware error
+[   61.113 d4a] qwx0: fatal firmware error
+[   61.118 d47] qwx0: fatal firmware error
+[   61.123 d4a] qwx0: fatal firmware error
+[   61.128 d4b] qwx0: fatal firmware error
+[   61.134 d4b] qwx0: fatal firmware error
+[   61.140 d4b] qwx0: fatal firmware error
+[   61.146 d4b] qwx0: fatal firmware error
+[   61.151 d4c] qwx0: fatal firmware error
+[   61.156 d4c] qwx0: fatal firmware error
+[   61.162 d4b] qwx0: fatal firmware error
+[   61.168 d4b] qwx0: fatal firmware error
+[   61.173 d4e] qwx0: fatal firmware error
+[   61.178 d4e] qwx0: fatal firmware error
+[   61.183 d4e] qwx0: fatal firmware error
+[   61.189 d4e] qwx0: fatal firmware error
+[   61.195 d4f] qwx0: fatal firmware error
+[   61.200 d4f] qwx0: fatal firmware error
+[   61.205 d4e] qwx0: fatal firmware error
+[   61.211 d4f] qwx0: fatal firmware error
+[   61.216 d4e] qwx0: fatal firmware error
+[   61.222 d4f] qwx0: fatal firmware error
+[   61.227 d4e] qwx0: fatal firmware error
+[   61.232 d50] qwx0: fatal firmware error
+[   61.238 d4e] qwx0: fatal firmware error
+[   61.244 d4e] qwx0: fatal firmware error
+[   61.249 d4e] qwx0: fatal firmware error
+[   61.255 d52] qwx0: fatal firmware error
+[   61.260 d52] qwx0: fatal firmware error
+[   61.265 d52] qwx0: fatal firmware error
+[   61.270 d50] qwx0: fatal firmware error
+[   61.275 d52] qwx0: fatal firmware error
+[   61.281 d50] qwx0: fatal firmware error
+[   61.286 d52] qwx0: fatal firmware error
+[   61.291 d53] qwx0: fatal firmware error
+[   61.297 d50] qwx0: fatal firmware error
+[   61.302 d53] qwx0: fatal firmware error
+[   61.307 d50] qwx0: fatal firmware error
+[   61.313 d54] qwx0: fatal firmware error
+[   61.319 d54] qwx0: fatal firmware error
+[   61.324 d54] qwx0: fatal firmware error
+[   61.329 d50] qwx0: fatal firmware error
+[   61.334 d54] qwx0: fatal firmware error
+[   61.340 d54] qwx0: fatal firmware error
+[   61.345 d54] qwx0: fatal firmware error
+[   61.350 d55] qwx0: fatal firmware error
+[   61.356 d54] qwx0: fatal firmware error
+[   61.362 d54] qwx0: fatal firmware error
+[   61.368 d54] qwx0: fatal firmware error
+[   61.373 d56] qwx0: fatal firmware error
+[   61.379 d56] qwx0: fatal firmware error
+[   61.385 d56] qwx0: fatal firmware error
+[   61.390 d56] qwx0: fatal firmware error
+[   61.395 d57] qwx0: fatal firmware error
+[   61.400 d57] qwx0: fatal firmware error
+[   61.406 d56] qwx0: fatal firmware error
+[   61.411 d57] qwx0: fatal firmware error
+[   61.417 d56] qwx0: fatal firmware error
+[   61.422 d57] qwx0: fatal firmware error
+[   61.427 d56] qwx0: fatal firmware error
+[   61.433 d57] qwx0: fatal firmware error
+[   61.438 d56] qwx0: fatal firmware error
+[   61.444 d56] qwx0: fatal firmware error
+[   61.449 d56] qwx0: fatal firmware error
+[   61.454 d58] qwx0: fatal firmware error
+[   61.460 d56] qwx0: fatal firmware error
+[   61.465 d56] qwx0: fatal firmware error
+[   61.471 d56] qwx0: fatal firmware error
+[   61.476 d59] qwx0: fatal firmware error
+[   61.482 d59] qwx0: fatal firmware error
+[   61.487 d59] qwx0: fatal firmware error
+[   61.493 d59] qwx0: fatal firmware error
+[   61.498 d56] qwx0: fatal firmware error
+[   61.503 d59] qwx0: fatal firmware error
+[   61.508 d56] qwx0: fatal firmware error
+[   61.514 d5a] qwx0: fatal firmware error
+[   61.519 d56] qwx0: fatal firmware error
+[   61.525 d56] qwx0: fatal firmware error
+[   61.530 d56] qwx0: fatal firmware error
+[   61.535 d5b] qwx0: fatal firmware error
+[   61.541 d5b] qwx0: fatal firmware error
+[   61.547 d5b] qwx0: fatal firmware error
+[   61.552 d56] qwx0: fatal firmware error
+[   61.557 d5b] qwx0: fatal firmware error
+[   61.563 d56] qwx0: fatal firmware error
+[   61.568 d5b] qwx0: fatal firmware error
+[   61.573 d56] qwx0: fatal firmware error
+[   61.579 d5c] qwx0: fatal firmware error
+[   61.584 d5b] qwx0: fatal firmware error
+[   61.590 d5c] qwx0: fatal firmware error
+[   61.595 d5d] qwx0: fatal firmware error
+[   61.600 d5d] qwx0: fatal firmware error
+[   61.606 d5d] qwx0: fatal firmware error
+[   61.611 d5d] qwx0: fatal firmware error
+[   61.617 d5c] qwx0: fatal firmware error
+[   61.622 d5d] qwx0: fatal firmware error
+[   61.627 d5c] qwx0: fatal firmware error
+[   61.632 d5e] qwx0: fatal firmware error
+[   61.637 d5e] qwx0: fatal firmware error
+[   61.642 d5e] qwx0: fatal firmware error
+[   61.648 d5d] qwx0: fatal firmware error
+[   61.653 d5e] qwx0: fatal firmware error
+[   61.658 d5d] qwx0: fatal firmware error
+[   61.663 d5e] qwx0: fatal firmware error
+[   61.668 d5f] qwx0: fatal firmware error
+[   61.674 d5e] qwx0: fatal firmware error
+[   61.679 d5f] qwx0: fatal firmware error
+[   61.685 d5f] qwx0: fatal firmware error
+[   61.690 d60] qwx0: fatal firmware error
+[   61.695 d60] qwx0: fatal firmware error
+[   61.701 d5e] qwx0: fatal firmware error
+[   61.707 d5e] qwx0: fatal firmware error
+[   61.712 d60] qwx0: fatal firmware error
+[   61.717 d5e] qwx0: fatal firmware error
+[   61.722 d60] qwx0: fatal firmware error
+[   61.727 d61] qwx0: fatal firmware error
+[   61.732 d60] qwx0: fatal firmware error
+[   61.738 d61] qwx0: fatal firmware error
+[   61.743 d61] qwx0: fatal firmware error
+[   61.749 d62] qwx0: fatal firmware error
+[   61.754 d62] qwx0: fatal firmware error
+[   61.760 d62] qwx0: fatal firmware error
+[   61.766 d62] qwx0: fatal firmware error
+[   61.771 d63] qwx0: fatal firmware error
+[   61.777 d63] qwx0: fatal firmware error
+[   61.782 d63] qwx0: fatal firmware error
+[   61.788 d63] qwx0: fatal firmware error
+[   61.793 d64] qwx0: fatal firmware error
+[   61.799 d64] qwx0: fatal firmware error
+[   61.804 d64] qwx0: fatal firmware error
+[   61.809 d65] qwx0: fatal firmware error
+[   61.814 d63] qwx0: fatal firmware error
+[   61.820 d63] qwx0: fatal firmware error
+[   61.826 d65] qwx0: fatal firmware error
+[   61.831 d64] qwx0: fatal firmware error
+[   61.836 d66] qwx0: fatal firmware error
+[   61.842 d66] qwx0: fatal firmware error
+[   61.848 d66] qwx0: fatal firmware error
+[   61.853 d64] qwx0: fatal firmware error
+[   61.859 d64] qwx0: fatal firmware error
+[   61.864 d66] qwx0: fatal firmware error
+[   61.870 d64] qwx0: fatal firmware error
+[   61.875 d64] qwx0: fatal firmware error
+[   61.881 d67] qwx0: fatal firmware error
+[   61.887 d67] qwx0: fatal firmware error
+[   61.893 d67] qwx0: fatal firmware error
+[   61.898 d67] qwx0: fatal firmware error
+[   61.903 d64] qwx0: fatal firmware error
+[   61.909 d67] qwx0: fatal firmware error
+[   61.915 d64] qwx0: fatal firmware error
+[   61.920 d64] qwx0: fatal firmware error
+[   61.925 d68] qwx0: fatal firmware error
+[   61.931 d64] qwx0: fatal firmware error
+[   61.937 d64] qwx0: fatal firmware error
+[   61.942 d64] qwx0: fatal firmware error
+[   61.947 d69] qwx0: fatal firmware error
+[   61.953 d69] qwx0: fatal firmware error
+[   61.958 d64] qwx0: fatal firmware error
+[   61.964 d69] qwx0: fatal firmware error
+[   61.969 d6b] qwx0: fatal firmware error
+[   61.974 d6b] qwx0: fatal firmware error
+[   61.979 d69] qwx0: fatal firmware error
+[   61.985 d6c] qwx0: fatal firmware error
+[   61.990 d69] qwx0: fatal firmware error
+[   61.996 d6c] qwx0: fatal firmware error
+[   62.001 d6c] qwx0: fatal firmware error
+[   62.006 d6d] qwx0: fatal firmware error
+[   62.011 d6d] qwx0: fatal firmware error
+[   62.017 d69] qwx0: fatal firmware error
+[   62.022 d69] qwx0: fatal firmware error
+[   62.027 d6d] qwx0: fatal firmware error
+[   62.033 d69] qwx0: fatal firmware error
+[   62.038 d6d] qwx0: fatal firmware error
+[   62.043 d6e] qwx0: fatal firmware error
+[   62.049 d69] qwx0: fatal firmware error
+[   62.054 d69] qwx0: fatal firmware error
+[   62.059 d6e] qwx0: fatal firmware error
+[   62.064 d6f] qwx0: fatal firmware error
+[   62.069 d6f] qwx0: fatal firmware error
+[   62.075 d6e] qwx0: fatal firmware error
+[   62.080 d6f] qwx0: fatal firmware error
+[   62.085 d6e] qwx0: fatal firmware error
+[   62.091 d6e] qwx0: fatal firmware error
+[   62.096 d6e] qwx0: fatal firmware error
+[   62.101 d70] qwx0: fatal firmware error
+[   62.107 d70] qwx0: fatal firmware error
+[   62.113 d70] qwx0: fatal firmware error
+[   62.119 d70] qwx0: fatal firmware error
+[   62.124 d71] qwx0: fatal firmware error
+[   62.129 d71] qwx0: fatal firmware error
+[   62.135 d71] qwx0: fatal firmware error
+[   62.140 d71] qwx0: fatal firmware error
+[   62.145 d70] qwx0: fatal firmware error
+[   62.151 d70] qwx0: fatal firmware error
+[   62.156 d70] qwx0: fatal firmware error
+[   62.161 d72] qwx0: fatal firmware error
+[   62.167 d71] qwx0: fatal firmware error
+[   62.172 d71] qwx0: fatal firmware error
+[   62.178 d71] qwx0: fatal firmware error
+[   62.183 d73] qwx0: fatal firmware error
+[   62.189 d73] qwx0: fatal firmware error
+[   62.195 d73] qwx0: fatal firmware error
+[   62.200 d73] qwx0: fatal firmware error
+[   62.205 d74] qwx0: fatal firmware error
+[   62.211 d74] qwx0: fatal firmware error
+[   62.217 d74] qwx0: fatal firmware error
+[   62.223 d74] qwx0: fatal firmware error
+[   62.228 d75] qwx0: fatal firmware error
+[   62.233 d75] qwx0: fatal firmware error
+[   62.239 d75] qwx0: fatal firmware error
+[   62.244 d74] qwx0: fatal firmware error
+[   62.249 d75] qwx0: fatal firmware error
+[   62.255 d74] qwx0: fatal firmware error
+[   62.260 d75] qwx0: fatal firmware error
+[   62.265 d74] qwx0: fatal firmware error
+[   62.270 d75] qwx0: fatal firmware error
+[   62.276 d74] qwx0: fatal firmware error
+[   62.281 d74] qwx0: fatal firmware error
+[   62.286 d74] qwx0: fatal firmware error
+[   62.292 d76] qwx0: fatal firmware error
+[   62.297 d75] qwx0: fatal firmware error
+[   62.302 d76] qwx0: fatal firmware error
+[   62.307 d75] qwx0: fatal firmware error
+[   62.312 d75] qwx0: fatal firmware error
+[   62.317 d75] qwx0: fatal firmware error
+[   62.323 d76] qwx0: fatal firmware error
+[   62.328 d76] qwx0: fatal firmware error
+[   62.334 d75] qwx0: fatal firmware error
+[   62.339 d76] qwx0: fatal firmware error
+[   62.345 d75] qwx0: fatal firmware error
+[   62.350 d77] qwx0: fatal firmware error
+[   62.355 d76] qwx0: fatal firmware error
+[   62.361 d77] qwx0: fatal firmware error
+[   62.367 d76] qwx0: fatal firmware error
+[   62.372 d78] qwx0: fatal firmware error
+[   62.378 d78] qwx0: fatal firmware error
+[   62.383 d78] qwx0: fatal firmware error
+[   62.388 d78] qwx0: fatal firmware error
+[   62.394 d76] qwx0: fatal firmware error
+[   62.400 d78] qwx0: fatal firmware error
+[   62.405 d76] qwx0: fatal firmware error
+[   62.410 d78] qwx0: fatal firmware error
+[   62.416 d76] qwx0: fatal firmware error
+[   62.421 d78] qwx0: fatal firmware error
+[   62.427 d76] qwx0: fatal firmware error
+[   62.433 d78] qwx0: fatal firmware error
+[   62.439 d76] qwx0: fatal firmware error
+[   62.444 d76] qwx0: fatal firmware error
+[   62.450 d79] qwx0: fatal firmware error
+[   62.455 d79] qwx0: fatal firmware error
+[   62.461 d79] qwx0: fatal firmware error
+[   62.466 d76] qwx0: fatal firmware error
+[   62.471 d79] qwx0: fatal firmware error
+[   62.476 d79] qwx0: fatal firmware error
+[   62.482 d79] qwx0: fatal firmware error
+[   62.488 d79] qwx0: fatal firmware error
+[   62.493 d79] qwx0: fatal firmware error
+[   62.498 d76] qwx0: fatal firmware error
+[   62.503 d79] qwx0: fatal firmware error
+[   62.509 d76] qwx0: fatal firmware error
+[   62.514 d7a] qwx0: fatal firmware error
+[   62.519 d79] qwx0: fatal firmware error
+[   62.525 d7a] qwx0: fatal firmware error
+[   62.530 d79] qwx0: fatal firmware error
+[   62.535 d7a] qwx0: fatal firmware error
+[   62.540 d79] qwx0: fatal firmware error
+[   62.545 d7b] qwx0: fatal firmware error
+[   62.551 d7b] qwx0: fatal firmware error
+[   62.556 d7b] qwx0: fatal firmware error
+[   62.562 d7b] qwx0: fatal firmware error
+[   62.567 d7c] qwx0: fatal firmware error
+[   62.573 d7c] qwx0: fatal firmware error
+[   62.579 d7c] qwx0: fatal firmware error
+[   62.584 d7c] qwx0: fatal firmware error
+[   62.589 d7c] qwx0: fatal firmware error
+[   62.595 d7e] qwx0: fatal firmware error
+[   62.600 d7c] qwx0: fatal firmware error
+[   62.606 d7c] qwx0: fatal firmware error
+[   62.611 d7f] qwx0: fatal firmware error
+[   62.616 d7f] qwx0: fatal firmware error
+[   62.622 d7c] qwx0: fatal firmware error
+[   62.627 d7c] qwx0: fatal firmware error
+[   62.632 d7f] qwx0: fatal firmware error
+[   62.638 d7c] qwx0: fatal firmware error
+[   62.643 d7f] qwx0: fatal firmware error
+[   62.648 d80] qwx0: fatal firmware error
+[   62.654 d7f] qwx0: fatal firmware error
+[   62.659 d80] qwx0: fatal firmware error
+[   62.665 d80] qwx0: fatal firmware error
+[   62.670 d81] qwx0: fatal firmware error
+[   62.675 d81] qwx0: fatal firmware error
+[   62.681 d7f] qwx0: fatal firmware error
+[   62.686 d7f] qwx0: fatal firmware error
+[   62.691 d81] qwx0: fatal firmware error
+[   62.697 d7f] qwx0: fatal firmware error
+[   62.702 d81] qwx0: fatal firmware error
+[   62.707 d82] qwx0: fatal firmware error
+[   62.712 d81] qwx0: fatal firmware error
+[   62.718 d82] qwx0: fatal firmware error
+[   62.723 d82] qwx0: fatal firmware error
+[   62.729 d83] qwx0: fatal firmware error
+[   62.734 d83] qwx0: fatal firmware error
+[   62.740 d82] qwx0: fatal firmware error
+[   62.745 d83] qwx0: fatal firmware error
+[   62.750 d82] qwx0: fatal firmware error
+[   62.755 d83] qwx0: fatal firmware error
+[   62.760 d83] qwx0: fatal firmware error
+[   62.766 d85] qwx0: fatal firmware error
+[   62.771 d82] qwx0: fatal firmware error
+[   62.776 d85] qwx0: fatal firmware error
+[   62.782 d85] qwx0: fatal firmware error
+[   62.787 d86] qwx0: fatal firmware error
+[   62.792 d86] qwx0: fatal firmware error
+[   62.798 d86] qwx0: fatal firmware error
+[   62.803 d86] qwx0: fatal firmware error
+[   62.809 d85] qwx0: fatal firmware error
+[   62.814 d86] qwx0: fatal firmware error
+[   62.819 d86] qwx0: fatal firmware error
+[   62.825 d88] qwx0: fatal firmware error
+[   62.831 d88] qwx0: fatal firmware error
+[   62.837 d86] qwx0: fatal firmware error
+[   62.842 d86] qwx0: fatal firmware error
+[   62.848 d88] qwx0: fatal firmware error
+[   62.853 d86] qwx0: fatal firmware error
+[   62.858 d88] qwx0: fatal firmware error
+[   62.863 d88] qwx0: fatal firmware error
+[   62.869 d8a] qwx0: fatal firmware error
+[   62.875 d8a] qwx0: fatal firmware error
+[   62.880 d88] qwx0: fatal firmware error
+[   62.886 d8a] qwx0: fatal firmware error
+[   62.892 d8b] qwx0: fatal firmware error
+[   62.897 d8b] qwx0: fatal firmware error
+[   62.903 d88] qwx0: fatal firmware error
+[   62.908 d88] qwx0: fatal firmware error
+[   62.913 d8b] qwx0: fatal firmware error
+[   62.919 d8b] qwx0: fatal firmware error
+[   62.924 d8b] qwx0: fatal firmware error
+[   62.929 d8c] qwx0: fatal firmware error
+[   62.935 d8c] qwx0: fatal firmware error
+[   62.940 d8c] qwx0: fatal firmware error
+[   62.946 d88] qwx0: fatal firmware error
+[   62.952 d90] qwx0: fatal firmware error
+[   62.957 d90] qwx0: fatal firmware error
+[   62.962 d88] qwx0: fatal firmware error
+[   62.967 d90] qwx0: fatal firmware error
+[   62.972 d92] qwx0: fatal firmware error
+[   62.978 d92] qwx0: fatal firmware error
+[   62.983 d90] qwx0: fatal firmware error
+[   62.988 d92] qwx0: fatal firmware error
+[   62.994 d93] qwx0: fatal firmware error
+[   62.999 d93] qwx0: fatal firmware error
+[   63.004 d93] qwx0: fatal firmware error
+[   63.009 d93] qwx0: fatal firmware error
+[   63.014 d92] qwx0: fatal firmware error
+[   63.019 d92] qwx0: fatal firmware error
+[   63.024 d94] qwx0: fatal firmware error
+[   63.030 d93] qwx0: fatal firmware error
+[   63.036 d93] qwx0: fatal firmware error
+[   63.041 d93] qwx0: fatal firmware error
+[   63.046 d95] qwx0: fatal firmware error
+[   63.052 d95] qwx0: fatal firmware error
+[   63.057 d95] qwx0: fatal firmware error
+[   63.063 d95] qwx0: fatal firmware error
+[   63.068 d95] qwx0: fatal firmware error
+[   63.074 d96] qwx0: fatal firmware error
+[   63.080 d94] qwx0: fatal firmware error
+[   63.085 d94] qwx0: fatal firmware error
+[   63.090 d97] qwx0: fatal firmware error
+[   63.096 d97] qwx0: fatal firmware error
+[   63.102 d97] qwx0: fatal firmware error
+[   63.108 d97] qwx0: fatal firmware error
+[   63.113 d98] qwx0: fatal firmware error
+[   63.118 d98] qwx0: fatal firmware error
+[   63.123 d98] qwx0: fatal firmware error
+[   63.129 d98] qwx0: fatal firmware error
+[   63.134 d97] qwx0: fatal firmware error
+[   63.139 d97] qwx0: fatal firmware error
+[   63.144 d97] qwx0: fatal firmware error
+[   63.150 d99] qwx0: fatal firmware error
+[   63.155 d98] qwx0: fatal firmware error
+[   63.160 d99] qwx0: fatal firmware error
+[   63.165 d98] qwx0: fatal firmware error
+[   63.170 d9a] qwx0: fatal firmware error
+[   63.176 d9a] qwx0: fatal firmware error
+[   63.181 d9a] qwx0: fatal firmware error
+[   63.186 d98] qwx0: fatal firmware error
+[   63.191 d9a] qwx0: fatal firmware error
+[   63.196 d98] qwx0: fatal firmware error
+[   63.201 d98] qwx0: fatal firmware error
+[   63.207 d9a] qwx0: fatal firmware error
+[   63.212 d98] qwx0: fatal firmware error
+[   63.218 d98] qwx0: fatal firmware error
+[   63.223 d9a] qwx0: fatal firmware error
+[   63.229 d98] qwx0: fatal firmware error
+[   63.234 d9a] qwx0: fatal firmware error
+[   63.240 d9a] qwx0: fatal firmware error
+[   63.245 d9a] qwx0: fatal firmware error
+[   63.250 d9b] qwx0: fatal firmware error
+[   63.256 d98] qwx0: fatal firmware error
+[   63.262 d9b] qwx0: fatal firmware error
+[   63.267 d9b] qwx0: fatal firmware error
+[   63.272 d9c] qwx0: fatal firmware error
+[   63.278 d9b] qwx0: fatal firmware error
+[   63.284 d9b] qwx0: fatal firmware error
+[   63.289 d9b] qwx0: fatal firmware error
+[   63.295 d9d] qwx0: fatal firmware error
+[   63.300 d9d] qwx0: fatal firmware error
+[   63.306 d9d] qwx0: fatal firmware error
+[   63.312 d9d] qwx0: fatal firmware error
+[   63.317 d9e] qwx0: fatal firmware error
+[   63.323 d9e] qwx0: fatal firmware error
+[   63.329 d9d] qwx0: fatal firmware error
+[   63.334 d9d] qwx0: fatal firmware error
+[   63.339 d9e] qwx0: fatal firmware error
+[   63.345 d9d] qwx0: fatal firmware error
+[   63.350 d9e] qwx0: fatal firmware error
+[   63.355 d9d] qwx0: fatal firmware error
+[   63.360 d9f] qwx0: fatal firmware error
+[   63.366 d9e] qwx0: fatal firmware error
+[   63.371 d9e] qwx0: fatal firmware error
+[   63.376 d9f] qwx0: fatal firmware error
+[   63.381 d9f] qwx0: fatal firmware error
+[   63.386 d9f] qwx0: fatal firmware error
+[   63.392 da0] qwx0: fatal firmware error
+[   63.398 d9f] qwx0: fatal firmware error
+[   63.403 d9f] qwx0: fatal firmware error
+[   63.409 d9f] qwx0: fatal firmware error
+[   63.414 da1] qwx0: fatal firmware error
+[   63.420 da1] qwx0: fatal firmware error
+[   63.425 da1] qwx0: fatal firmware error
+[   63.430 da1] qwx0: fatal firmware error
+[   63.435 d9f] qwx0: fatal firmware error
+[   63.440 d9f] qwx0: fatal firmware error
+[   63.446 d9f] qwx0: fatal firmware error
+[   63.451 da2] qwx0: fatal firmware error
+[   63.457 d9f] qwx0: fatal firmware error
+[   63.462 d9f] qwx0: fatal firmware error
+[   63.468 d9f] qwx0: fatal firmware error
+[   63.473 d9f] qwx0: fatal firmware error
+[   63.479 da4] qwx0: fatal firmware error
+[   63.485 d9f] qwx0: fatal firmware error
+[   63.490 d9f] qwx0: fatal firmware error
+[   63.496 da5] qwx0: fatal firmware error
+[   63.501 da5] qwx0: fatal firmware error
+[   63.507 da5] qwx0: fatal firmware error
+[   63.513 da5] qwx0: fatal firmware error
+[   63.518 da6] qwx0: fatal firmware error
+[   63.523 da6] qwx0: fatal firmware error
+[   63.528 da5] qwx0: fatal firmware error
+[   63.534 da5] qwx0: fatal firmware error
+[   63.539 da6] qwx0: fatal firmware error
+[   63.545 da5] qwx0: fatal firmware error
+[   63.550 da6] qwx0: fatal firmware error
+[   63.555 da6] qwx0: fatal firmware error
+[   63.561 da8] qwx0: fatal firmware error
+[   63.566 da5] qwx0: fatal firmware error
+[   63.572 da8] qwx0: fatal firmware error
+[   63.577 da5] qwx0: fatal firmware error
+[   63.583 da9] qwx0: fatal firmware error
+[   63.588 da9] qwx0: fatal firmware error
+[   63.594 da9] qwx0: fatal firmware error
+[   63.600 da5] qwx0: fatal firmware error
+[   63.605 daa] qwx0: fatal firmware error
+[   63.611 daa] qwx0: fatal firmware error
+[   63.616 da9] qwx0: fatal firmware error
+[   63.621 da9] qwx0: fatal firmware error
+[   63.626 daa] qwx0: fatal firmware error
+[   63.632 da9] qwx0: fatal firmware error
+[   63.637 daa] qwx0: fatal firmware error
+[   63.642 dab] qwx0: fatal firmware error
+[   63.648 da9] qwx0: fatal firmware error
+[   63.653 dab] qwx0: fatal firmware error
+[   63.659 dab] qwx0: fatal firmware error
+[   63.664 dac] qwx0: fatal firmware error
+[   63.670 dac] qwx0: fatal firmware error
+[   63.675 dac] qwx0: fatal firmware error
+[   63.681 dac] qwx0: fatal firmware error
+[   63.686 dad] qwx0: fatal firmware error
+[   63.692 dad] qwx0: fatal firmware error
+[   63.697 dad] qwx0: fatal firmware error
+[   63.702 dad] qwx0: fatal firmware error
+[   63.707 dac] qwx0: fatal firmware error
+[   63.713 dad] qwx0: fatal firmware error
+[   63.718 dac] qwx0: fatal firmware error
+[   63.724 dae] qwx0: fatal firmware error
+[   63.729 dac] qwx0: fatal firmware error
+[   63.735 dae] qwx0: fatal firmware error
+[   63.740 dae] qwx0: fatal firmware error
+[   63.745 daf] qwx0: fatal firmware error
+[   63.751 dac] qwx0: fatal firmware error
+[   63.757 dac] qwx0: fatal firmware error
+[   63.763 dac] qwx0: fatal firmware error
+[   63.768 db0] qwx0: fatal firmware error
+[   63.773 db0] qwx0: fatal firmware error
+[   63.778 db0] qwx0: fatal firmware error
+[   63.784 db0] qwx0: fatal firmware error
+[   63.789 dac] qwx0: fatal firmware error
+[   63.794 db0] qwx0: fatal firmware error
+[   63.799 dac] qwx0: fatal firmware error
+[   63.805 db1] qwx0: fatal firmware error
+[   63.810 db0] qwx0: fatal firmware error
+[   63.816 db0] qwx0: fatal firmware error
+[   63.822 db0] qwx0: fatal firmware error
+[   63.827 db2] qwx0: fatal firmware error
+[   63.833 db2] qwx0: fatal firmware error
+[   63.838 db2] qwx0: fatal firmware error
+[   63.843 db2] qwx0: fatal firmware error
+[   63.849 db3] qwx0: fatal firmware error
+[   63.854 db4] qwx0: fatal firmware error
+[   63.859 db4] qwx0: fatal firmware error
+[   63.865 db4] qwx0: fatal firmware error
+[   63.870 d40] qwx0: vdev 0 delete response timeout
+[   63.870 db5] qwx0: fatal firmware error
+[   63.876 db5] qwx0: fatal firmware error
+[   63.882 db5] qwx0: fatal firmware error
+[   63.887 db5] qwx0: fatal firmware error
+[   63.892 db4] qwx0: fatal firmware error
+[   63.898 db5] qwx0: fatal firmware error
+[   63.904 db4] qwx0: fatal firmware error
+[   63.909 db4] qwx0: fatal firmware error
+[   63.915 db4] qwx0: fatal firmware error
+[   63.920 db4] qwx0: fatal firmware error
+[   63.926 db5] qwx0: fatal firmware error
+[   63.932 db5] qwx0: fatal firmware error
+[   63.937 db7] qwx0: fatal firmware error
+[   63.942 db7] qwx0: fatal firmware error
+[   63.947 db7] qwx0: fatal firmware error
+[   63.952 db7] qwx0: fatal firmware error
+[   63.958 db5] qwx0: fatal firmware error
+[   63.963 db7] qwx0: fatal firmware error
+[   63.968 db5] qwx0: fatal firmware error
+[   63.973 db8] qwx0: fatal firmware error
+[   63.978 db5] qwx0: fatal firmware error
+[   63.984 db8] qwx0: fatal firmware error
+[   63.989 db8] qwx0: fatal firmware error
+[   63.994 db9] qwx0: fatal firmware error
+[   63.999 db5] qwx0: fatal firmware error
+[   64.004 db9] qwx0: fatal firmware error
+[   64.009 db5] qwx0: fatal firmware error
+[   64.014 dba] qwx0: fatal firmware error
+[   64.020 dba] qwx0: fatal firmware error
+[   64.025 dba] qwx0: fatal firmware error
+[   64.030 db9] qwx0: fatal firmware error
+[   64.035 db9] qwx0: fatal firmware error
+[   64.040 dba] qwx0: fatal firmware error
+[   64.046 dba] qwx0: fatal firmware error
+[   64.051 db9] qwx0: fatal firmware error
+[   64.056 db9] qwx0: fatal firmware error
+[   64.061 db9] qwx0: fatal firmware error
+[   64.067 dbb] qwx0: fatal firmware error
+[   64.072 dbb] qwx0: fatal firmware error
+[   64.078 db9] qwx0: fatal firmware error
+[   64.083 db9] qwx0: fatal firmware error
+[   64.088 dbc] qwx0: fatal firmware error
+[   64.093 dbc] qwx0: fatal firmware error
+[   64.098 dbc] qwx0: fatal firmware error
+[   64.104 db9] qwx0: fatal firmware error
+[   64.109 db9] qwx0: fatal firmware error
+[   64.114 dbc] qwx0: fatal firmware error
+[   64.120 db9] qwx0: fatal firmware error
+[   64.125 dbc] qwx0: fatal firmware error
+[   64.130 db9] qwx0: fatal firmware error
+[   64.135 dbc] qwx0: fatal firmware error
+[   64.140 dbd] qwx0: fatal firmware error
+[   64.145 dbd] qwx0: fatal firmware error
+[   64.150 dbc] qwx0: fatal firmware error
+[   64.155 dbd] qwx0: fatal firmware error
+[   64.160 dbe] qwx0: fatal firmware error
+[   64.166 dbe] qwx0: fatal firmware error
+[   64.172 dbd] qwx0: fatal firmware error
+[   64.177 dbe] qwx0: fatal firmware error
+[   64.182 dbf] qwx0: fatal firmware error
+[   64.188 dbf] qwx0: fatal firmware error
+[   64.194 dbf] qwx0: fatal firmware error
+[   64.200 dbe] qwx0: fatal firmware error
+[   64.205 dbf] qwx0: fatal firmware error
+[   64.211 dc1] qwx0: fatal firmware error
+[   64.216 dbf] qwx0: fatal firmware error
+[   64.222 dbf] qwx0: fatal firmware error
+[   64.227 dc2] qwx0: fatal firmware error
+[   64.233 dc2] qwx0: fatal firmware error
+[   64.238 dc2] qwx0: fatal firmware error
+[   64.243 dc2] qwx0: fatal firmware error
+[   64.248 dbf] qwx0: fatal firmware error
+[   64.254 dbf] qwx0: fatal firmware error
+[   64.259 dbf] qwx0: fatal firmware error
+[   64.264 dc3] qwx0: fatal firmware error
+[   64.270 dc2] qwx0: fatal firmware error
+[   64.275 dc3] qwx0: fatal firmware error
+[   64.281 dc3] qwx0: fatal firmware error
+[   64.286 dc4] qwx0: fatal firmware error
+[   64.291 dc4] qwx0: fatal firmware error
+[   64.297 dc2] qwx0: fatal firmware error
+[   64.302 dc2] qwx0: fatal firmware error
+[   64.307 dc4] qwx0: fatal firmware error
+[   64.313 dc2] qwx0: fatal firmware error
+[   64.318 dc4] qwx0: fatal firmware error
+[   64.323 dc5] qwx0: fatal firmware error
+[   64.329 dc2] qwx0: fatal firmware error
+[   64.334 dc2] qwx0: fatal firmware error
+[   64.340 dc2] qwx0: fatal firmware error
+[   64.345 dc2] qwx0: fatal firmware error
+[   64.350 dc7] qwx0: fatal firmware error
+[   64.356 dc2] qwx0: fatal firmware error
+[   64.361 dc2] qwx0: fatal firmware error
+[   64.366 dc7] qwx0: fatal firmware error
+[   64.372 dc2] qwx0: fatal firmware error
+[   64.377 dc7] qwx0: fatal firmware error
+[   64.382 dc8] qwx0: fatal firmware error
+[   64.388 dc7] qwx0: fatal firmware error
+[   64.393 dc8] qwx0: fatal firmware error
+[   64.399 dc8] qwx0: fatal firmware error
+[   64.404 dc9] qwx0: fatal firmware error
+[   64.409 dc9] qwx0: fatal firmware error
+[   64.415 dc8] qwx0: fatal firmware error
+[   64.420 dc8] qwx0: fatal firmware error
+[   64.425 dc9] qwx0: fatal firmware error
+[   64.430 dc8] qwx0: fatal firmware error
+[   64.435 dc9] qwx0: fatal firmware error
+[   64.441 dca] qwx0: fatal firmware error
+[   64.446 dc9] qwx0: fatal firmware error
+[   64.452 dca] qwx0: fatal firmware error
+[   64.457 dca] qwx0: fatal firmware error
+[   64.463 dcb] qwx0: fatal firmware error
+[   64.468 dcb] qwx0: fatal firmware error
+[   64.474 dcb] qwx0: fatal firmware error
+[   64.480 dcb] qwx0: fatal firmware error
+[   64.485 dcc] qwx0: fatal firmware error
+[   64.491 dcc] qwx0: fatal firmware error
+[   64.496 dcc] qwx0: fatal firmware error
+[   64.501 dcc] qwx0: fatal firmware error
+[   64.507 dcb] qwx0: fatal firmware error
+[   64.512 dcc] qwx0: fatal firmware error
+[   64.517 dcb] qwx0: fatal firmware error
+[   64.523 dcd] qwx0: fatal firmware error
+[   64.529 dcd] qwx0: fatal firmware error
+[   64.534 dcd] qwx0: fatal firmware error
+[   64.540 dcb] qwx0: fatal firmware error
+[   64.545 dcd] qwx0: fatal firmware error
+[   64.551 dcb] qwx0: fatal firmware error
+[   64.556 dcd] qwx0: fatal firmware error
+[   64.561 dcb] qwx0: fatal firmware error
+[   64.567 dce] qwx0: fatal firmware error
+[   64.572 dcd] qwx0: fatal firmware error
+[   64.577 dce] qwx0: fatal firmware error
+[   64.582 dcd] qwx0: fatal firmware error
+[   64.588 dce] qwx0: fatal firmware error
+[   64.593 dcd] qwx0: fatal firmware error
+[   64.598 dce] qwx0: fatal firmware error
+[   64.603 dcf] qwx0: fatal firmware error
+[   64.609 dcd] qwx0: fatal firmware error
+[   64.614 dcd] qwx0: fatal firmware error
+[   64.619 dcf] qwx0: fatal firmware error
+[   64.624 dcd] qwx0: fatal firmware error
+[   64.630 dcf] qwx0: fatal firmware error
+[   64.635 dcf] qwx0: fatal firmware error
+[   64.641 dcd] qwx0: fatal firmware error
+[   64.646 dcf] qwx0: fatal firmware error
+[   64.651 dcf] qwx0: fatal firmware error
+[   64.656 dcd] qwx0: fatal firmware error
+[   64.661 dcd] qwx0: fatal firmware error
+[   64.667 dcf] qwx0: fatal firmware error
+[   64.672 dd0] qwx0: fatal firmware error
+[   64.677 dd1] qwx0: fatal firmware error
+[   64.683 dcf] qwx0: fatal firmware error
+[   64.688 dcf] qwx0: fatal firmware error
+[   64.694 dcf] qwx0: fatal firmware error
+[   64.699 dd2] qwx0: fatal firmware error
+[   64.704 dd2] qwx0: fatal firmware error
+[   64.710 dd2] qwx0: fatal firmware error
+[   64.716 dd2] qwx0: fatal firmware error
+[   64.721 dd3] qwx0: fatal firmware error
+[   64.726 dd3] qwx0: fatal firmware error
+[   64.731 dd3] qwx0: fatal firmware error
+[   64.736 dd3] qwx0: fatal firmware error
+[   64.741 dd2] qwx0: fatal firmware error
+[   64.747 dd2] qwx0: fatal firmware error
+[   64.752 dd2] qwx0: fatal firmware error
+[   64.757 dd4] qwx0: fatal firmware error
+[   64.763 dd3] qwx0: fatal firmware error
+[   64.769 dd3] qwx0: fatal firmware error
+[   64.775 dd3] qwx0: fatal firmware error
+[   64.780 dd3] qwx0: fatal firmware error
+[   64.785 dd3] qwx0: fatal firmware error
+[   64.791 dd5] qwx0: fatal firmware error
+[   64.797 dd5] qwx0: fatal firmware error
+[   64.802 dd5] qwx0: fatal firmware error
+[   64.808 dd6] qwx0: fatal firmware error
+[   64.814 dd3] qwx0: fatal firmware error
+[   64.819 dd3] qwx0: fatal firmware error
+[   64.825 dd7] qwx0: fatal firmware error
+[   64.830 dd7] qwx0: fatal firmware error
+[   64.835 dd7] qwx0: fatal firmware error
+[   64.840 dd3] qwx0: fatal firmware error
+[   64.845 dd8] qwx0: fatal firmware error
+[   64.851 dd3] qwx0: fatal firmware error
+[   64.856 dd8] qwx0: fatal firmware error
+[   64.861 dd9] qwx0: fatal firmware error
+[   64.866 dd8] qwx0: fatal firmware error
+[   64.871 dda] qwx0: fatal firmware error
+[   64.876 dd9] qwx0: fatal firmware error
+[   64.881 dda] qwx0: fatal firmware error
+[   64.886 dd9] qwx0: fatal firmware error
+[   64.891 dd9] qwx0: fatal firmware error
+[   64.897 dda] qwx0: fatal firmware error
+[   64.903 dda] qwx0: fatal firmware error
+[   64.908 dd9] qwx0: fatal firmware error
+[   64.913 dda] qwx0: fatal firmware error
+[   64.918 dda] qwx0: fatal firmware error
+[   64.924 dd9] qwx0: fatal firmware error
+[   64.929 dd9] qwx0: fatal firmware error
+[   64.934 dda] qwx0: fatal firmware error
+[   64.940 ddb] qwx0: fatal firmware error
+[   64.945 ddb] qwx0: fatal firmware error
+[   64.950 ddb] qwx0: fatal firmware error
+[   64.955 dd9] qwx0: fatal firmware error
+[   64.961 ddb] qwx0: fatal firmware error
+[   64.966 dd9] qwx0: fatal firmware error
+[   64.971 ddb] qwx0: fatal firmware error
+[   64.977 ddc] qwx0: fatal firmware error
+[   64.982 dd9] qwx0: fatal firmware error
+[   64.987 dd9] qwx0: fatal firmware error
+[   64.992 ddc] qwx0: fatal firmware error
+[   64.998 ddc] qwx0: fatal firmware error
+[   65.003 ddc] qwx0: fatal firmware error
+[   65.008 ddd] qwx0: fatal firmware error
+[   65.014 ddc] qwx0: fatal firmware error
+[   65.020 ddc] qwx0: fatal firmware error
+[   65.025 ddd] qwx0: fatal firmware error
+[   65.030 dde] qwx0: fatal firmware error
+[   65.036 dde] qwx0: fatal firmware error
+[   65.042 dde] qwx0: fatal firmware error
+[   65.047 dde] qwx0: fatal firmware error
+[   65.053 ddf] qwx0: fatal firmware error
+[   65.058 ddf] qwx0: fatal firmware error
+[   65.064 ddf] qwx0: fatal firmware error
+[   65.069 ddf] qwx0: fatal firmware error
+[   65.074 dde] qwx0: fatal firmware error
+[   65.080 ddf] qwx0: fatal firmware error
+[   65.085 dde] qwx0: fatal firmware error
+[   65.090 de0] qwx0: fatal firmware error
+[   65.095 dde] qwx0: fatal firmware error
+[   65.101 de0] qwx0: fatal firmware error
+[   65.107 de0] qwx0: fatal firmware error
+[   65.112 dde] qwx0: fatal firmware error
+[   65.118 dde] qwx0: fatal firmware error
+[   65.123 de0] qwx0: fatal firmware error
+[   65.128 de0] qwx0: fatal firmware error
+[   65.134 dde] qwx0: fatal firmware error
+[   65.140 dde] qwx0: fatal firmware error
+[   65.146 dde] qwx0: fatal firmware error
+[   65.151 dde] qwx0: fatal firmware error
+[   65.157 dde] qwx0: fatal firmware error
+[   65.162 de0] qwx0: fatal firmware error
+[   65.168 de0] qwx0: fatal firmware error
+[   65.173 de0] qwx0: fatal firmware error
+[   65.178 de1] qwx0: fatal firmware error
+[   65.183 de1] qwx0: fatal firmware error
+[   65.189 de1] qwx0: fatal firmware error
+[   65.195 de1] qwx0: fatal firmware error
+[   65.200 de2] qwx0: fatal firmware error
+[   65.206 de1] qwx0: fatal firmware error
+[   65.212 de2] qwx0: fatal firmware error
+[   65.217 de2] qwx0: fatal firmware error
+[   65.222 de3] qwx0: fatal firmware error
+[   65.227 de1] qwx0: fatal firmware error
+[   65.233 de3] qwx0: fatal firmware error
+[   65.238 de3] qwx0: fatal firmware error
+[   65.243 de4] qwx0: fatal firmware error
+[   65.248 de4] qwx0: fatal firmware error
+[   65.254 de4] qwx0: fatal firmware error
+[   65.259 de4] qwx0: fatal firmware error
+[   65.264 de3] qwx0: fatal firmware error
+[   65.269 de3] qwx0: fatal firmware error
+[   65.274 de5] qwx0: fatal firmware error
+[   65.280 de5] qwx0: fatal firmware error
+[   65.285 de4] qwx0: fatal firmware error
+[   65.291 de5] qwx0: fatal firmware error
+[   65.296 de6] qwx0: fatal firmware error
+[   65.301 de6] qwx0: fatal firmware error
+[   65.306 de5] qwx0: fatal firmware error
+[   65.311 de6] qwx0: fatal firmware error
+[   65.316 de7] qwx0: fatal firmware error
+[   65.321 de7] qwx0: fatal firmware error
+[   65.327 de7] qwx0: fatal firmware error
+[   65.332 de6] qwx0: fatal firmware error
+[   65.337 de8] qwx0: fatal firmware error
+[   65.342 de8] qwx0: fatal firmware error
+[   65.348 de8] qwx0: fatal firmware error
+[   65.353 de8] qwx0: fatal firmware error
+[   65.359 de6] qwx0: fatal firmware error
+[   65.364 de8] qwx0: fatal firmware error
+[   65.370 de6] qwx0: fatal firmware error
+[   65.375 de8] qwx0: fatal firmware error
+[   65.381 de6] qwx0: fatal firmware error
+[   65.387 de8] qwx0: fatal firmware error
+[   65.392 de6] qwx0: fatal firmware error
+[   65.397 de8] qwx0: fatal firmware error
+[   65.403 de6] qwx0: fatal firmware error
+[   65.408 de6] qwx0: fatal firmware error
+[   65.414 de6] qwx0: fatal firmware error
+[   65.419 de9] qwx0: fatal firmware error
+[   65.424 de8] qwx0: fatal firmware error
+[   65.430 de9] qwx0: fatal firmware error
+[   65.435 de9] qwx0: fatal firmware error
+[   65.441 dea] qwx0: fatal firmware error
+[   65.446 dea] qwx0: fatal firmware error
+[   65.452 dea] qwx0: fatal firmware error
+[   65.457 de9] qwx0: fatal firmware error
+[   65.462 dea] qwx0: fatal firmware error
+[   65.468 dea] qwx0: fatal firmware error
+[   65.473 dea] qwx0: fatal firmware error
+[   65.478 deb] qwx0: fatal firmware error
+[   65.484 de9] qwx0: fatal firmware error
+[   65.490 de9] qwx0: fatal firmware error
+[   65.495 de9] qwx0: fatal firmware error
+[   65.500 dec] qwx0: fatal firmware error
+[   65.506 dec] qwx0: fatal firmware error
+[   65.512 dec] qwx0: fatal firmware error
+[   65.518 dec] qwx0: fatal firmware error
+[   65.523 dec] qwx0: fatal firmware error
+[   65.529 dee] qwx0: fatal firmware error
+[   65.534 dec] qwx0: fatal firmware error
+[   65.540 dec] qwx0: fatal firmware error
+[   65.545 def] qwx0: fatal firmware error
+[   65.551 def] qwx0: fatal firmware error
+[   65.556 def] qwx0: fatal firmware error
+[   65.561 def] qwx0: fatal firmware error
+[   65.566 dec] qwx0: fatal firmware error
+[   65.572 def] qwx0: fatal firmware error
+[   65.577 dec] qwx0: fatal firmware error
+[   65.582 df0] qwx0: fatal firmware error
+[   65.588 def] qwx0: fatal firmware error
+[   65.594 def] qwx0: fatal firmware error
+[   65.599 def] qwx0: fatal firmware error
+[   65.604 df1] qwx0: fatal firmware error
+[   65.610 df1] qwx0: fatal firmware error
+[   65.615 df1] qwx0: fatal firmware error
+[   65.620 df1] qwx0: fatal firmware error
+[   65.625 def] qwx0: fatal firmware error
+[   65.630 def] qwx0: fatal firmware error
+[   65.635 def] qwx0: fatal firmware error
+[   65.640 df2] qwx0: fatal firmware error
+[   65.646 def] qwx0: fatal firmware error
+[   65.652 def] qwx0: fatal firmware error
+[   65.657 def] qwx0: fatal firmware error
+[   65.663 df3] qwx0: fatal firmware error
+[   65.668 df3] qwx0: fatal firmware error
+[   65.674 df3] qwx0: fatal firmware error
+[   65.680 df2] qwx0: fatal firmware error
+[   65.685 df5] qwx0: fatal firmware error
+[   65.690 df5] qwx0: fatal firmware error
+[   65.695 df5] qwx0: fatal firmware error
+[   65.700 df5] qwx0: fatal firmware error
+[   65.705 df2] qwx0: fatal firmware error
+[   65.711 df5] qwx0: fatal firmware error
+[   65.716 df2] qwx0: fatal firmware error
+[   65.721 df6] qwx0: fatal firmware error
+[   65.726 df2] qwx0: fatal firmware error
+[   65.732 df6] qwx0: fatal firmware error
+[   65.738 df6] qwx0: fatal firmware error
+[   65.743 df7] qwx0: fatal firmware error
+[   65.749 df7] qwx0: fatal firmware error
+[   65.754 df7] qwx0: fatal firmware error
+[   65.760 df7] qwx0: fatal firmware error
+[   65.765 df8] qwx0: fatal firmware error
+[   65.771 df8] qwx0: fatal firmware error
+[   65.777 df8] qwx0: fatal firmware error
+[   65.782 df8] qwx0: fatal firmware error
+[   65.787 df7] qwx0: fatal firmware error
+[   65.792 df8] qwx0: fatal firmware error
+[   65.798 df7] qwx0: fatal firmware error
+[   65.803 df9] qwx0: fatal firmware error
+[   65.808 df7] qwx0: fatal firmware error
+[   65.814 df9] qwx0: fatal firmware error
+[   65.820 df9] qwx0: fatal firmware error
+[   65.825 dfa] qwx0: fatal firmware error
+[   65.831 df7] qwx0: fatal firmware error
+[   65.837 dfa] qwx0: fatal firmware error
+[   65.842 dfa] qwx0: fatal firmware error
+[   65.847 dfb] qwx0: fatal firmware error
+[   65.853 dfb] qwx0: fatal firmware error
+[   65.859 dfb] qwx0: fatal firmware error
+[   65.864 dfb] qwx0: fatal firmware error
+[   65.869 dfc] qwx0: fatal firmware error
+[   65.875 dfc] qwx0: fatal firmware error
+[   65.880 df7] qwx0: fatal firmware error
+[   65.886 dfd] qwx0: fatal firmware error
+[   65.892 dfe] qwx0: fatal firmware error
+[   65.898 dfe] qwx0: fatal firmware error
+[   65.903 dfd] qwx0: fatal firmware error
+[   65.909 dfe] qwx0: fatal firmware error
+[   65.915 dfd] qwx0: fatal firmware error
+[   65.921 dfe] qwx0: fatal firmware error
+[   65.926 dfd] qwx0: fatal firmware error
+[   65.931 dfd] qwx0: fatal firmware error
+[   65.937 dff] qwx0: fatal firmware error
+[   65.943 dff] qwx0: fatal firmware error
+[   65.948 dff] qwx0: fatal firmware error
+[   65.953 dff] qwx0: fatal firmware error
+[   65.959 dfe] qwx0: fatal firmware error
+[   65.965 dff] qwx0: fatal firmware error
+[   65.970 dff] qwx0: fatal firmware error
+[   65.975 e00] qwx0: fatal firmware error
+[   65.981 e00] qwx0: fatal firmware error
+[   65.987 dff] qwx0: fatal firmware error
+[   65.992 e00] qwx0: fatal firmware error
+[   65.997 dff] qwx0: fatal firmware error
+[   66.002 e00] qwx0: fatal firmware error
+[   66.008 e00] qwx0: fatal firmware error
+[   66.013 dff] qwx0: fatal firmware error
+[   66.018 e00] qwx0: fatal firmware error
+[   66.023 dff] qwx0: fatal firmware error
+[   66.028 dff] qwx0: fatal firmware error
+[   66.033 e01] qwx0: fatal firmware error
+[   66.039 e01] qwx0: fatal firmware error
+[   66.044 e01] qwx0: fatal firmware error
+[   66.050 e01] qwx0: fatal firmware error
+[   66.055 e02] qwx0: fatal firmware error
+[   66.061 e02] qwx0: fatal firmware error
+[   66.066 e02] qwx0: fatal firmware error
+[   66.072 e02] qwx0: fatal firmware error
+[   66.077 e03] qwx0: fatal firmware error
+[   66.082 e03] qwx0: fatal firmware error
+[   66.088 e03] qwx0: fatal firmware error
+[   66.093 e03] qwx0: fatal firmware error
+[   66.099 e02] qwx0: fatal firmware error
+[   66.104 e03] qwx0: fatal firmware error
+[   66.110 e02] qwx0: fatal firmware error
+[   66.115 e03] qwx0: fatal firmware error
+[   66.121 e02] qwx0: fatal firmware error
+[   66.126 e02] qwx0: fatal firmware error
+[   66.131 e04] qwx0: fatal firmware error
+[   66.136 e03] qwx0: fatal firmware error
+[   66.142 e03] qwx0: fatal firmware error
+[   66.148 e03] qwx0: fatal firmware error
+[   66.153 e05] qwx0: fatal firmware error
+[   66.158 e05] qwx0: fatal firmware error
+[   66.163 e05] qwx0: fatal firmware error
+[   66.169 e05] qwx0: fatal firmware error
+[   66.174 e03] qwx0: fatal firmware error
+[   66.179 e03] qwx0: fatal firmware error
+[   66.184 e06] qwx0: fatal firmware error
+[   66.190 e07] qwx0: fatal firmware error
+[   66.196 e06] qwx0: fatal firmware error
+[   66.201 e06] qwx0: fatal firmware error
+[   66.207 e06] qwx0: fatal firmware error
+[   66.212 e07] qwx0: fatal firmware error
+[   66.217 e08] qwx0: fatal firmware error
+[   66.222 e06] qwx0: fatal firmware error
+[   66.228 e06] qwx0: fatal firmware error
+[   66.233 e08] qwx0: fatal firmware error
+[   66.239 e08] qwx0: fatal firmware error
+[   66.244 e06] qwx0: fatal firmware error
+[   66.249 e06] qwx0: fatal firmware error
+[   66.254 e09] qwx0: fatal firmware error
+[   66.259 e08] qwx0: fatal firmware error
+[   66.265 e09] qwx0: fatal firmware error
+[   66.270 e09] qwx0: fatal firmware error
+[   66.275 e0a] qwx0: fatal firmware error
+[   66.281 e0a] qwx0: fatal firmware error
+[   66.286 e0a] qwx0: fatal firmware error
+[   66.291 e08] qwx0: fatal firmware error
+[   66.297 e0a] qwx0: fatal firmware error
+[   66.302 e08] qwx0: fatal firmware error
+[   66.307 e0a] qwx0: fatal firmware error
+[   66.312 e08] qwx0: fatal firmware error
+[   66.318 e0a] qwx0: fatal firmware error
+[   66.324 e08] qwx0: fatal firmware error
+[   66.329 e0a] qwx0: fatal firmware error
+[   66.334 e0b] qwx0: fatal firmware error
+[   66.339 e08] qwx0: fatal firmware error
+[   66.345 e0b] qwx0: fatal firmware error
+[   66.350 e08] qwx0: fatal firmware error
+[   66.355 e0b] qwx0: fatal firmware error
+[   66.360 e08] qwx0: fatal firmware error
+[   66.365 e0c] qwx0: fatal firmware error
+[   66.370 e08] qwx0: fatal firmware error
+[   66.376 e0c] qwx0: fatal firmware error
+[   66.381 e08] qwx0: fatal firmware error
+[   66.387 e0d] qwx0: fatal firmware error
+[   66.392 e08] qwx0: fatal firmware error
+[   66.398 e0d] qwx0: fatal firmware error
+[   66.403 e08] qwx0: fatal firmware error
+[   66.409 e0e] qwx0: fatal firmware error
+[   66.414 e0e] qwx0: fatal firmware error
+[   66.420 e0e] qwx0: fatal firmware error
+[   66.425 e0e] qwx0: fatal firmware error
+[   66.430 e08] qwx0: fatal firmware error
+[   66.435 e0e] qwx0: fatal firmware error
+[   66.441 e08] qwx0: fatal firmware error
+[   66.446 e0e] qwx0: fatal firmware error
+[   66.451 e08] qwx0: fatal firmware error
+[   66.457 e08] qwx0: fatal firmware error
+[   66.462 e0f] qwx0: fatal firmware error
+[   66.467 e0f] qwx0: fatal firmware error
+[   66.473 e0f] qwx0: fatal firmware error
+[   66.478 e0f] qwx0: fatal firmware error
+[   66.484 e08] qwx0: fatal firmware error
+[   66.489 e0f] qwx0: fatal firmware error
+[   66.495 e08] qwx0: fatal firmware error
+[   66.500 e0f] qwx0: fatal firmware error
+[   66.505 e08] qwx0: fatal firmware error
+[   66.511 e0f] qwx0: fatal firmware error
+[   66.516 e08] qwx0: fatal firmware error
+[   66.521 e11] qwx0: fatal firmware error
+[   66.526 e08] qwx0: fatal firmware error
+[   66.532 e11] qwx0: fatal firmware error
+[   66.537 e11] qwx0: fatal firmware error
+[   66.542 e12] qwx0: fatal firmware error
+[   66.548 e12] qwx0: fatal firmware error
+[   66.554 e12] qwx0: fatal firmware error
+[   66.559 e12] qwx0: fatal firmware error
+[   66.565 e13] qwx0: fatal firmware error
+[   66.570 e13] qwx0: fatal firmware error
+[   66.575 e12] qwx0: fatal firmware error
+[   66.580 e13] qwx0: fatal firmware error
+[   66.585 e12] qwx0: fatal firmware error
+[   66.591 e12] qwx0: fatal firmware error
+[   66.596 e12] qwx0: fatal firmware error
+[   66.601 e13] qwx0: fatal firmware error
+[   66.607 e12] qwx0: fatal firmware error
+[   66.613 e13] qwx0: fatal firmware error
+[   66.618 e13] qwx0: fatal firmware error
+[   66.623 e13] qwx0: fatal firmware error
+[   66.629 e14] qwx0: fatal firmware error
+[   66.635 e12] qwx0: fatal firmware error
+[   66.640 e12] qwx0: fatal firmware error
+[   66.645 e14] qwx0: fatal firmware error
+[   66.651 e12] qwx0: fatal firmware error
+[   66.657 e14] qwx0: fatal firmware error
+[   66.662 e14] qwx0: fatal firmware error
+[   66.667 e12] qwx0: fatal firmware error
+[   66.673 e14] qwx0: fatal firmware error
+[   66.678 e14] qwx0: fatal firmware error
+[   66.684 e12] qwx0: fatal firmware error
+[   66.689 e12] qwx0: fatal firmware error
+[   66.695 e14] qwx0: fatal firmware error
+[   66.700 e14] qwx0: fatal firmware error
+[   66.705 e14] qwx0: fatal firmware error
+[   66.711 e15] qwx0: fatal firmware error
+[   66.717 e12] qwx0: fatal firmware error
+[   66.722 e12] qwx0: fatal firmware error
+[   66.728 e16] qwx0: fatal firmware error
+[   66.733 e16] qwx0: fatal firmware error
+[   66.738 e16] qwx0: fatal firmware error
+[   66.744 e16] qwx0: fatal firmware error
+[   66.749 e17] qwx0: fatal firmware error
+[   66.754 e17] qwx0: fatal firmware error
+[   66.760 e16] qwx0: fatal firmware error
+[   66.765 e17] qwx0: fatal firmware error
+[   66.770 e16] qwx0: fatal firmware error
+[   66.776 e17] qwx0: fatal firmware error
+[   66.781 e16] qwx0: fatal firmware error
+[   66.786 e18] qwx0: fatal firmware error
+[   66.792 e16] qwx0: fatal firmware error
+[   66.797 e18] qwx0: fatal firmware error
+[   66.803 e18] qwx0: fatal firmware error
+[   66.808 e19] qwx0: fatal firmware error
+[   66.814 e19] qwx0: fatal firmware error
+[   66.819 e19] qwx0: fatal firmware error
+[   66.825 e19] qwx0: fatal firmware error
+[   66.830 e19] qwx0: fatal firmware error
+[   66.835 e1b] qwx0: fatal firmware error
+[   66.841 e1a] qwx0: fatal firmware error
+[   66.847 e1b] qwx0: fatal firmware error
+[   66.852 e1c] qwx0: fatal firmware error
+[   66.857 e1c] qwx0: fatal firmware error
+[   66.863 e1b] qwx0: fatal firmware error
+[   66.868 e1b] qwx0: fatal firmware error
+[   66.870 d40] qwx0: tx credits timeout
+[   66.870 d40] qwx0: failed to submit WMI_VDEV_CREATE_CMDID
+[   66.870 d40] qwx0: failed to create WMI vdev 0 <mac>: 35
+[   66.870 d40] qwx0: vdev re-create failed: 35
+[   66.870 d40] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[   66.870 d40] qwx0: init failed: 35
+[   66.871 d40] qwz: engine: interface init failed (35), firmware alive 0; scheduling bounded recovery
+[   66.871 d40] qwx: init failed: 35
+[   66.871 21c] qwz: engine: ==== firmware restart: attempt 1 of 5, reason INTERFACE_INIT ====
+[   66.871 21c] qwz: crumb: eng:teardown
+[   66.871 21c] qwz: pm: ==== firmware dead: interface down, chip power-down ====
+[   66.872 21c] qwx: pm: sleep: waited 0 ms for in-flight state work
+[   66.872 21c] qwx: pm: sleep: chip down in 0 ms; saved id 110117cb cmd 0406; full re-init on wake
+[   66.873 21c] qwz: crumb: eng:bringup
+[   66.873 21c] qwz: pm: ==== firmware restart: recovering the Wi-Fi chip ====
+[   66.873 21c] qwz: pm: wake: recovery run from dead-firmware restart
+[   66.873 21c] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[   66.873 21c] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 0 ms: id 110117cb cmd 0406
+[   66.874 21c] qwz: pm: wake: firmware re-init (enable interface)
+[   66.874 21c] qwx: enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi
+[   66.874 21c] qwz: pm: wake: firmware re-init FAILED (0xe00002bc): leaving the interface down
+[   66.874 21c] qwz: pm: wake: FAILED, total wake recovery 1 ms
+[   66.874 21c] qwz: crumb: eng:done
+[   66.874 21c] qwz: engine: recovery failed (restart failed): 1 of 5, next attempt in 2000 ms
+[   66.875 23b] airport: getCARD_CAPABILITIES #24 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   66.880 507] airport: getCARD_CAPABILITIES #25 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   68.876 21c] qwz: engine: ==== firmware restart: attempt 2 of 5, reason INTERFACE_INIT ====
+[   68.876 21c] qwz: crumb: eng:teardown
+[   68.876 21c] qwz: pm: ==== firmware dead: interface down, chip power-down ====
+[   68.877 21c] qwx: pm: sleep: waited 0 ms for in-flight state work
+[   68.878 21c] qwx: pm: sleep: nothing to do (attached 1 shutdown 0 wakeNeeded 1)
+[   68.878 21c] qwz: crumb: eng:bringup
+[   68.878 21c] qwz: pm: ==== firmware restart: recovering the Wi-Fi chip ====
+[   68.878 21c] qwz: pm: wake: recovery run from dead-firmware restart
+[   68.879 21c] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[   68.879 21c] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 0 ms: id 110117cb cmd 0406
+[   68.880 21c] qwz: pm: wake: firmware re-init (enable interface)
+[   68.880 21c] qwx: enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi
+[   68.880 21c] qwz: pm: wake: firmware re-init FAILED (0xe00002bc): leaving the interface down
+[   68.880 21c] qwz: pm: wake: FAILED, total wake recovery 1 ms
+[   68.880 21c] qwz: crumb: eng:done
+[   68.880 21c] qwz: engine: recovery failed (restart failed): 2 of 5, next attempt in 4000 ms
+[   68.993 23b] airport: WCL scan req! #2: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   69.000 23b] airport: WCL scan req! #3: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   72.881 21c] qwz: engine: ==== firmware restart: attempt 3 of 5, reason INTERFACE_INIT ====
+[   72.882 21c] qwz: crumb: eng:teardown
+[   72.882 21c] qwz: pm: ==== firmware dead: interface down, chip power-down ====
+[   72.882 21c] qwx: pm: sleep: waited 0 ms for in-flight state work
+[   72.882 21c] qwx: pm: sleep: nothing to do (attached 1 shutdown 0 wakeNeeded 1)
+[   72.882 21c] qwz: crumb: eng:bringup
+[   72.882 21c] qwz: pm: ==== firmware restart: recovering the Wi-Fi chip ====
+[   72.882 21c] qwz: pm: wake: recovery run from dead-firmware restart
+[   72.882 21c] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[   72.882 21c] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 0 ms: id 110117cb cmd 0406
+[   72.882 21c] qwz: pm: wake: firmware re-init (enable interface)
+[   72.882 21c] qwx: enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi
+[   72.882 21c] qwz: pm: wake: firmware re-init FAILED (0xe00002bc): leaving the interface down
+[   72.882 21c] qwz: pm: wake: FAILED, total wake recovery 0 ms
+[   72.882 21c] qwz: crumb: eng:done
+[   72.882 21c] qwz: engine: recovery failed (restart failed): 3 of 5, next attempt in 20000 ms
+[   75.014 23b] airport: WCL scan req! #4: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   75.019 23b] airport: WCL scan req! #5: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   84.529 23b] airport: WCL scan req! #6: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   84.535 23b] airport: WCL scan req! #7: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   85.883 64a] qwz: pm: setPOWER(0) on thread 64a, workloop thread 0, gate held 1, isRunning 0, chipBusy 0
+[   88.260 595] qwz: pm: setPOWER(1) on thread 595, workloop thread 0, gate held 1, isRunning 0, chipBusy 0
+[   88.260 595] qwz: engine: re-armed by setPOWER(1) (was retrying, 3 failure(s))
+[   88.260 595] qwz: pm: ==== firmware restart: recovering the Wi-Fi chip ====
+[   88.260 595] qwz: pm: wake: recovery run from setPOWER
+[   88.260 595] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[   88.260 595] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 0 ms: id 110117cb cmd 0406
+[   88.260 595] qwz: pm: wake: firmware re-init (enable interface)
+[   88.260 595] qwx: enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi
+[   88.260 595] qwz: pm: wake: firmware re-init FAILED (0xe00002bc): leaving the interface down
+[   88.260 595] qwz: pm: wake: FAILED, total wake recovery 0 ms
+[   88.260 595] qwz: pm: wake: recovery failed; retry 1 of 12 in 5 s
+[   88.261 507] airport: getCARD_CAPABILITIES #26 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   90.556 23b] airport: WCL scan req! #8: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   90.562 23b] airport: WCL scan req! #9: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   93.260 21c] qwz: pm: ==== firmware restart (retry): recovering the Wi-Fi chip ====
+[   93.260 21c] qwz: pm: wake: recovery run from retry
+[   93.261 21c] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[   93.261 21c] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 0 ms: id 110117cb cmd 0406
+[   93.262 21c] qwz: pm: wake: firmware re-init (enable interface)
+[   93.262 21c] qwx: enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi
+[   93.262 21c] qwz: pm: wake: firmware re-init FAILED (0xe00002bc): leaving the interface down
+[   93.262 21c] qwz: pm: wake: FAILED, total wake recovery 1 ms
+[   93.262 21c] qwz: pm: wake: recovery failed; retry 2 of 12 in 30 s
+[   96.587 23b] airport: WCL scan req! #10: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[   96.594 23b] airport: WCL scan req! #11: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[  102.738 23b] airport: WCL scan req! #12: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[  102.745 23b] airport: WCL scan req! #13: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[  123.263 21c] qwz: pm: ==== firmware restart (retry): recovering the Wi-Fi chip ====
+[  123.263 21c] qwz: pm: wake: recovery run from retry
+[  123.263 21c] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[  123.264 21c] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 1 ms: id 110117cb cmd 0406
+[  123.264 21c] qwz: pm: wake: firmware re-init (enable interface)
+[  123.265 21c] qwx: enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi
+[  123.265 21c] qwz: pm: wake: firmware re-init FAILED (0xe00002bc): leaving the interface down
+[  123.265 21c] qwz: pm: wake: FAILED, total wake recovery 1 ms
+[  123.265 21c] qwz: pm: wake: recovery failed; retry 3 of 12 in 60 s
+[  175.381 23b] airport: WCL scan req! #14: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[  175.388 23b] airport: WCL scan req! #15: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[  181.417 23b] airport: WCL scan req! #16: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[  181.425 23b] airport: WCL scan req! #17: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state INIT idle 0 scanPending 0 joinPending 0 bgscan 0 skip 0 | NotReady (interface not running) family flags 0x8 active 40 passive 110 rest 45
+[  183.266 21c] qwz: pm: ==== firmware restart (retry): recovering the Wi-Fi chip ====
+[  183.266 21c] qwz: pm: wake: recovery run from retry
+[  183.267 21c] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[  183.267 21c] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 0 ms: id 110117cb cmd 0406
+[  183.268 21c] qwz: pm: wake: firmware re-init (enable interface)
+[  183.268 21c] qwx: enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi
+[  183.268 21c] qwz: pm: wake: firmware re-init FAILED (0xe00002bc): leaving the interface down
+[  183.268 21c] qwz: pm: wake: FAILED, total wake recovery 2 ms
+[  183.269 21c] qwz: pm: wake: recovery failed; retry 4 of 12 in 300 s

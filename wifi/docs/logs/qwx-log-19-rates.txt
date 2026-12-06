@@ -1,0 +1,529 @@
+[   40.718 65a] airport: getCARD_CAPABILITIES #26 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.720 65a] airport: ioctl 563 (APPLE80211_IOC_CONNECTION_ID) first asked of the driver
+[   40.745 4ab] airport: getRATE rate 15 (rx 0 kbps)
+[   40.749 52c] airport: getCARD_CAPABILITIES #27 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.760 65a] airport: getCARD_CAPABILITIES #28 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.768 528] airport: getRATE rate 15 (rx 0 kbps)
+[   40.769 6fd] airport: ioctl 195 (APPLE80211_IOC_MCS_VHT) first asked of the driver
+[   40.769 6fd] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.770 6fd] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.775 13c] qwx0: join: data tx done msdu 3 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.775 13c] qwx0: join: data tx done msdu 2 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.775 13c] qwx0: join: data tx done msdu 5 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.791 529] airport: getCARD_CAPABILITIES #29 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.795 240] airport: WCL scan req! #2: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 1 first 149/0x12 list 2 probes 2 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan) family flags 0x8 active 20 passive 110 rest 45
+[   40.811 13c] qwx0: join: data rx fc 0842 len 216 state RUN
+[   40.813 13c] qwx0: join: data tx done msdu 6 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.813 13c] qwx0: join: data tx done msdu 7 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.815 13c] qwx0: join: data tx done msdu 8 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.851 5ef] airport: ioctl 346 (APPLE80211_IOC_BEACON_INFO) first asked of the driver
+[   40.859 37a] airport: getCARD_CAPABILITIES #30 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.875 466] airport: getRATE rate 60 (rx 0 kbps)
+[   40.875 702] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.876 5ef] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.879 13c] qwx0: join: data tx done msdu 9 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.879 13c] qwx0: join: data tx done msdu 10 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.912 13c] qwx0: join: data rx fc 0862 len 64 state RUN
+[   40.912 13c] qwx0: join: data rx fc 0862 len 60 state RUN
+[   40.913 13c] qwx0: join: data rx fc 0862 len 687 state RUN
+[   40.914 13c] qwx0: join: data rx fc 0862 len 707 state RUN
+[   40.914 13c] qwx0: join: data rx fc 0862 len 108 state RUN
+[   40.915 13c] qwx0: join: data rx fc 0862 len 64 state RUN
+[   40.916 13c] qwx0: join: data rx fc 0842 len 104 state RUN
+[   40.916 466] airport: getRATE rate 60 (rx 0 kbps)
+[   40.917 466] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.917 13c] qwx0: join: data tx done msdu 11 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.917 13c] qwx0: join: data tx done msdu 12 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.917 466] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.919 13c] qwx0: join: data rx fc 880a len 106 state RUN
+[   40.952 466] airport: getRATE rate 60 (rx 0 kbps)
+[   40.953 6fe] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.953 702] airport: getMCS_VHT refused: curmode 4 bss 0xffffff86d9d31010 flags 0x6c51a
+[   40.982 13c] qwx0: join: data tx done msdu 13 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.982 13c] qwx0: join: data tx done msdu 14 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.982 13c] qwx0: join: data tx done msdu 17 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.982 13c] qwx0: join: data tx done msdu 19 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.982 13c] qwx0: join: data tx done msdu 15 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.982 13c] qwx0: join: data tx done msdu 16 rel_src 0 status 0 (TQM 0, acked 0)
+[   40.985 13c] qwx0: join: data tx done msdu 18 rel_src 0 status 0 (TQM 0, acked 0)
+[   41.014 13c] qwx0: join: data rx fc 0842 len 104 state RUN
+[   41.016 13c] qwx0: join: data tx done msdu 20 rel_src 0 status 0 (TQM 0, acked 0)
+[   41.018 13c] qwx0: join: data rx fc 880a len 194 state RUN
+[   41.024 13c] qwx0: join: data tx done msdu 21 rel_src 0 status 0 (TQM 0, acked 0)
+[   41.088 13c] qwx0: join: data tx done msdu 22 rel_src 0 status 0 (TQM 0, acked 0)
+[   41.121 13c] qwx0: join: data tx done msdu 23 rel_src 0 status 0 (TQM 0, acked 0)
+[   42.658 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -66 state RUN
+[   42.658 13c] qwx0: ba: ADDBA from the AP: tid 0 window 64 ssn 10 timeout 0 -> setting up
+[   42.678 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -66 state RUN
+[   42.761 4ff] airport: getCARD_CAPABILITIES #31 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   42.761 4ff] airport: getNSS nss 2
+[   43.527 22e] qwx0: ba: tid 0 reorder queue setup: ok, accepting (0)
+[   43.528 22e] qwx0: join: mgmt tx subtype 0xd0 len 33
+[   43.564 13c] qwx0: join: mgmt tx done subtype 0xd0 status 0 ppdu_id 1181024 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[   43.590 13c] qwx0: join: dp rings in 5 s: rx 36 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 40 full 0 done 40 not-acked 0 err 0, rx delivered 36 dropped 0
+[   43.590 13c] qwx0: rx rates in 5 s: 11a 19 11b 0 HT 17 VHT 0 HE 0 | mcs0-11 26 0 0 9 0 1 0 0 0 0 0 0 | nss-field 0 27 9 0 | bw 20/40/80/160 26 10 0 0
+[   43.659 13c] qwx0: intr: 157 runs/s (mhi 0, dp 157, ce 0 0 23 0 0 0 0 0 0), 4358 since attach
+[   47.858 13c] airport: join pick #2: nodes 8 rejected 7 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -65
+[   47.858 744] airport: WCL scan done #2: id 1 status 0x0 (Success) age 7063 ms | completed 1 skip 0 state RUN idle 0
+[   47.873 240] airport: ioctl 426 (APPLE80211_IOC_WCL_REASSOC) first asked of the driver
+[   47.878 240] airport: WCL scan req #1: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 2/0x8a 3/0x8a list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[   47.879 6bc] airport: getCARD_CAPABILITIES #32 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   48.002 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -65 state RUN
+[   48.002 13c] qwx0: ba: ADDBA from the AP: tid 1 window 64 ssn 0 timeout 0 -> setting up
+[   48.002 182] qwx0: ba: tid 1 reorder queue setup: ok, accepting (0)
+[   48.002 182] qwx0: join: mgmt tx subtype 0xd0 len 33
+[   48.006 13c] qwx0: join: mgmt tx done subtype 0xd0 status 0 ppdu_id 1181084 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[   48.592 13c] qwx0: join: dp rings in 5 s: rx 80 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 116 full 0 done 116 not-acked 0 err 0, rx delivered 116 dropped 0
+[   48.592 13c] qwx0: rx rates in 5 s: 11a 27 11b 0 HT 53 VHT 0 HE 0 | mcs0-11 27 0 5 42 5 1 0 0 0 0 0 0 | nss-field 0 28 52 0 | bw 20/40/80/160 27 53 0 0
+[   48.677 13c] qwx0: intr: 260 runs/s (mhi 0, dp 260, ce 0 0 79 0 0 0 0 0 0), 5278 since attach
+[   48.677 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[   48.677 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[   48.677 13c] qwx0: wmi events since last report: 0x5006:2 0x3001:345 0x4002:177 0x7001:115 0x5001:1 0x7006:4 0x6006:1 0x5003:2 other 0
+[   50.710 79e] airport: ioctl 444 (APPLE80211_IOC_WCL_LINK_UP_DONE) first asked of the driver
+[   52.879 13c] airport: join pick #3: nodes 9 rejected 8 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -65
+[   52.880 7a7] airport: WCL scan done #3: id 1 status 0x0 (Success) age 5002 ms | completed 1 skip 0 state RUN idle 0
+[   52.902 240] airport: WCL scan req #2: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[   53.592 13c] qwx0: join: dp rings in 5 s: rx 57 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 167 full 0 done 167 not-acked 0 err 0, rx delivered 173 dropped 0
+[   53.592 13c] qwx0: rx rates in 5 s: 11a 13 11b 0 HT 44 VHT 0 HE 0 | mcs0-11 13 1 2 39 0 2 0 0 0 0 0 0 | nss-field 0 15 42 0 | bw 20/40/80/160 13 44 0 0
+[   53.711 13c] qwx0: intr: 191 runs/s (mhi 0, dp 191, ce 0 0 65 0 0 0 0 0 0), 6099 since attach
+[   57.260 13c] airport: join pick #4: nodes 9 rejected 8 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -64
+[   57.260 7c5] airport: WCL scan done #4: id 1 status 0x0 (Success) age 4358 ms | completed 1 skip 0 state RUN idle 0
+[   57.906 466] airport: getRATE rate 60 (rx 0 kbps)
+[   57.926 466] airport: getRATE rate 60 (rx 0 kbps)
+[   58.595 13c] qwx0: join: dp rings in 5 s: rx 6 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 169 full 0 done 169 not-acked 0 err 0, rx delivered 179 dropped 0
+[   58.595 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 4 0 0 2 0 0 0 0 0 0 0 0 | nss-field 0 4 2 0 | bw 20/40/80/160 4 2 0 0
+[   58.742 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 6804 since attach
+[   63.600 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 170 full 0 done 170 not-acked 0 err 0, rx delivered 180 dropped 0
+[   63.600 13c] qwx0: rx rates in 5 s: 11a 0 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 0 0 0 1 0 0 0 0 0 0 0 0 | nss-field 0 0 1 0 | bw 20/40/80/160 0 1 0 0
+[   63.780 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 7469 since attach
+[   68.605 13c] qwx0: join: dp rings in 5 s: rx 5 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 173 full 0 done 173 not-acked 0 err 0, rx delivered 185 dropped 0
+[   68.606 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 3 VHT 0 HE 0 | mcs0-11 2 0 0 3 0 0 0 0 0 0 0 0 | nss-field 0 2 3 0 | bw 20/40/80/160 2 3 0 0
+[   68.818 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 8135 since attach
+[   68.818 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[   68.818 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[   68.818 13c] qwx0: wmi events since last report: 0x3001:111 0x7001:159 0x4002:57 other 0
+[   73.611 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 175 full 0 done 175 not-acked 0 err 0, rx delivered 188 dropped 0
+[   73.611 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 1 0 0 2 0 0 0 0 0 0 0 0 | nss-field 0 1 2 0 | bw 20/40/80/160 1 2 0 0
+[   73.848 13c] qwx0: intr: 129 runs/s (mhi 0, dp 129, ce 0 0 10 0 0 0 0 0 0), 8784 since attach
+[   78.616 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 184 full 0 done 184 not-acked 1 err 0, rx delivered 198 dropped 0
+[   78.616 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 7 VHT 0 HE 0 | mcs0-11 3 0 0 6 0 1 0 0 0 0 0 0 | nss-field 0 4 6 0 | bw 20/40/80/160 3 7 0 0
+[   78.886 13c] qwx0: intr: 139 runs/s (mhi 0, dp 139, ce 0 0 9 0 0 0 0 0 0), 9438 since attach
+[   83.621 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 185 full 0 done 185 not-acked 1 err 0, rx delivered 202 dropped 0
+[   83.621 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 3 0 1 0 0 0 0 0 0 0 0 0 | nss-field 0 3 1 0 | bw 20/40/80/160 3 1 0 0
+[   83.921 13c] qwx0: intr: 131 runs/s (mhi 0, dp 131, ce 0 0 10 0 0 0 0 0 0), 10099 since attach
+[   88.626 13c] qwx0: join: dp rings in 5 s: rx 6 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 188 full 0 done 188 not-acked 1 err 0, rx delivered 208 dropped 0
+[   88.627 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 3 VHT 0 HE 0 | mcs0-11 3 1 1 1 0 0 0 0 0 0 0 0 | nss-field 0 3 3 0 | bw 20/40/80/160 3 3 0 0
+[   88.954 13c] qwx0: intr: 136 runs/s (mhi 0, dp 136, ce 0 0 10 0 0 0 0 0 0), 10767 since attach
+[   88.954 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[   88.954 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[   88.954 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[   93.632 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 211 dropped 0
+[   93.632 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 2 0 0 1 0 0 0 0 0 0 0 0 | nss-field 0 2 1 0 | bw 20/40/80/160 2 1 0 0
+[   93.984 13c] qwx0: intr: 135 runs/s (mhi 0, dp 135, ce 0 0 10 0 0 0 0 0 0), 11433 since attach
+[   98.637 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 212 dropped 0
+[   98.637 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 1 0 0 0
+[   99.022 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 12097 since attach
+[  103.642 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 213 dropped 0
+[  103.642 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 1 0 0 0
+[  104.060 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 12761 since attach
+[  108.648 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 221 dropped 0
+[  108.648 13c] qwx0: rx rates in 5 s: 11a 8 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 8 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 8 0 0 0
+[  109.090 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 9 0 0 0 0 0 0), 13428 since attach
+[  109.091 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  109.091 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  109.091 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  113.653 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 221 dropped 0
+[  114.128 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 14092 since attach
+[  118.658 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 223 dropped 0
+[  118.658 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  119.166 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 14757 since attach
+[  120.724 92a] airport: ioctl 530 (APPLE80211_IOC_WCL_SOI_CONFIG) first asked of the driver
+[  123.664 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 231 dropped 0
+[  123.664 13c] qwx0: rx rates in 5 s: 11a 8 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 8 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 8 0 0 0
+[  124.196 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 15425 since attach
+[  128.669 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 233 dropped 0
+[  128.669 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  129.234 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 16090 since attach
+[  129.234 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  129.234 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  129.234 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  133.674 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 237 dropped 0
+[  133.674 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 4 0 0 0
+[  134.264 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 16754 since attach
+[  138.680 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 237 dropped 0
+[  139.302 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 17418 since attach
+[  143.685 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 237 dropped 0
+[  144.338 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 18082 since attach
+[  148.690 13c] qwx0: join: dp rings in 5 s: rx 26 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 263 dropped 0
+[  148.690 13c] qwx0: rx rates in 5 s: 11a 26 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 26 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 26 0 0 | bw 20/40/80/160 26 0 0 0
+[  149.370 13c] qwx0: intr: 136 runs/s (mhi 0, dp 136, ce 0 0 10 0 0 0 0 0 0), 18763 since attach
+[  149.370 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  149.370 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  149.370 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  153.696 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 273 dropped 0
+[  153.696 13c] qwx0: rx rates in 5 s: 11a 10 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 10 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 10 0 0 0
+[  154.408 13c] qwx0: intr: 136 runs/s (mhi 0, dp 136, ce 0 0 10 0 0 0 0 0 0), 19435 since attach
+[  158.701 13c] qwx0: join: dp rings in 5 s: rx 6 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 189 full 0 done 189 not-acked 1 err 0, rx delivered 279 dropped 0
+[  158.701 13c] qwx0: rx rates in 5 s: 11a 6 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 6 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 6 0 0 | bw 20/40/80/160 6 0 0 0
+[  159.438 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 20098 since attach
+[  163.706 13c] qwx0: join: dp rings in 5 s: rx 6 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 191 full 0 done 191 not-acked 1 err 0, rx delivered 285 dropped 0
+[  163.706 13c] qwx0: rx rates in 5 s: 11a 5 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 5 1 0 0 0 0 0 0 0 0 0 0 | nss-field 0 5 1 0 | bw 20/40/80/160 5 1 0 0
+[  164.476 13c] qwx0: intr: 143 runs/s (mhi 0, dp 143, ce 0 0 10 0 0 0 0 0 0), 20773 since attach
+[  166.882 9a1] airport: getCARD_CAPABILITIES #33 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  166.908 9a1] airport: getCARD_CAPABILITIES #34 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  168.710 13c] qwx0: join: dp rings in 5 s: rx 12 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 195 full 0 done 195 not-acked 1 err 0, rx delivered 297 dropped 0
+[  168.710 13c] qwx0: rx rates in 5 s: 11a 8 11b 0 HT 4 VHT 0 HE 0 | mcs0-11 8 1 3 0 0 0 0 0 0 0 0 0 | nss-field 0 8 4 0 | bw 20/40/80/160 8 4 0 0
+[  169.506 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 9 0 0 0 0 0 0), 21440 since attach
+[  169.506 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  169.506 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  169.506 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  173.717 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 196 full 0 done 196 not-acked 1 err 0, rx delivered 298 dropped 0
+[  173.717 13c] qwx0: rx rates in 5 s: 11a 0 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 0 0 1 0 0 0 0 0 0 0 0 0 | nss-field 0 0 1 0 | bw 20/40/80/160 0 1 0 0
+[  174.544 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 9 0 0 0 0 0 0), 22105 since attach
+[  178.722 13c] qwx0: join: dp rings in 5 s: rx 7 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 207 full 0 done 207 not-acked 1 err 0, rx delivered 305 dropped 0
+[  178.722 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 3 VHT 0 HE 0 | mcs0-11 4 0 3 0 0 0 0 0 0 0 0 0 | nss-field 0 4 3 0 | bw 20/40/80/160 4 3 0 0
+[  179.582 13c] qwx0: intr: 135 runs/s (mhi 0, dp 135, ce 0 0 10 0 0 0 0 0 0), 22783 since attach
+[  183.727 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 214 full 0 done 214 not-acked 1 err 0, rx delivered 306 dropped 0
+[  183.728 13c] qwx0: rx rates in 5 s: 11a 0 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 0 0 0 0 1 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 0 1 0 0
+[  184.612 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 23451 since attach
+[  188.733 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 216 full 0 done 216 not-acked 1 err 0, rx delivered 310 dropped 0
+[  188.733 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 4 0 0 0
+[  189.650 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 24119 since attach
+[  189.650 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  189.650 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  189.650 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  193.738 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 216 full 0 done 216 not-acked 1 err 0, rx delivered 311 dropped 0
+[  193.738 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 1 0 0 0
+[  194.680 13c] qwx0: intr: 135 runs/s (mhi 0, dp 135, ce 0 0 10 0 0 0 0 0 0), 24785 since attach
+[  198.744 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 218 full 0 done 218 not-acked 1 err 0, rx delivered 311 dropped 0
+[  199.718 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 25450 since attach
+[  203.749 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 219 full 0 done 219 not-acked 1 err 0, rx delivered 315 dropped 0
+[  203.749 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 3 0 1 0 0 0 0 0 0 0 0 0 | nss-field 0 3 1 0 | bw 20/40/80/160 3 1 0 0
+[  204.755 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 26117 since attach
+[  208.749 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 220 full 0 done 220 not-acked 1 err 0, rx delivered 319 dropped 0
+[  208.749 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 3 0 1 0 0 0 0 0 0 0 0 0 | nss-field 0 3 1 0 | bw 20/40/80/160 3 1 0 0
+[  209.786 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 26782 since attach
+[  209.786 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  209.786 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  209.786 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  213.751 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 224 full 0 done 224 not-acked 1 err 0, rx delivered 319 dropped 0
+[  214.824 13c] qwx0: intr: 135 runs/s (mhi 0, dp 135, ce 0 0 10 0 0 0 0 0 0), 27449 since attach
+[  218.757 13c] qwx0: join: dp rings in 5 s: rx 26 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 232 full 0 done 232 not-acked 1 err 0, rx delivered 345 dropped 0
+[  218.757 13c] qwx0: rx rates in 5 s: 11a 26 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 26 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 26 0 0 | bw 20/40/80/160 26 0 0 0
+[  219.854 13c] qwx0: intr: 137 runs/s (mhi 0, dp 137, ce 0 0 10 0 0 0 0 0 0), 28138 since attach
+[  223.762 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 236 full 0 done 236 not-acked 1 err 0, rx delivered 353 dropped 0
+[  223.762 13c] qwx0: rx rates in 5 s: 11a 8 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 8 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 8 0 0 0
+[  224.892 13c] qwx0: intr: 135 runs/s (mhi 0, dp 135, ce 0 0 10 0 0 0 0 0 0), 28807 since attach
+[  228.767 13c] qwx0: join: dp rings in 5 s: rx 14 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 237 full 0 done 237 not-acked 1 err 0, rx delivered 367 dropped 0
+[  228.767 13c] qwx0: rx rates in 5 s: 11a 13 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 13 0 1 0 0 0 0 0 0 0 0 0 | nss-field 0 13 1 0 | bw 20/40/80/160 13 1 0 0
+[  229.922 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 29474 since attach
+[  229.922 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  229.922 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  229.922 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  233.772 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 240 full 0 done 240 not-acked 1 err 0, rx delivered 369 dropped 0
+[  233.772 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 1 0 1 0 0 0 0 0 0 0 0 0 | nss-field 0 1 1 0 | bw 20/40/80/160 1 1 0 0
+[  234.960 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 30141 since attach
+[  238.778 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 240 full 0 done 240 not-acked 1 err 0, rx delivered 372 dropped 0
+[  238.778 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  239.998 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 30808 since attach
+[  243.783 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 240 full 0 done 240 not-acked 1 err 0, rx delivered 380 dropped 0
+[  243.783 13c] qwx0: rx rates in 5 s: 11a 8 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 8 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 8 0 0 0
+[  245.037 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 31476 since attach
+[  248.788 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 244 full 0 done 244 not-acked 1 err 0, rx delivered 383 dropped 0
+[  248.788 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  250.066 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 32147 since attach
+[  250.066 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  250.066 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  250.066 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  253.794 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 253 full 0 done 253 not-acked 1 err 0, rx delivered 384 dropped 0
+[  253.794 13c] qwx0: rx rates in 5 s: 11a 0 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 0 0 1 0 0 0 0 0 0 0 0 0 | nss-field 0 0 1 0 | bw 20/40/80/160 0 1 0 0
+[  255.104 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 32817 since attach
+[  258.799 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 257 full 0 done 257 not-acked 1 err 0, rx delivered 386 dropped 0
+[  258.799 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  258.936 240] airport: WCL scan req! #3: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 2 probes 2 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan) family flags 0x8 active 20 passive 110 rest 45
+[  260.134 13c] qwx0: intr: 186 runs/s (mhi 0, dp 186, ce 0 0 60 0 0 0 0 0 0), 33556 since attach
+[  263.737 13c] airport: join pick #5: nodes 10 rejected 9 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -66
+[  263.737 bce] airport: WCL scan done #5: id 1 status 0x0 (Success) age 4801 ms | completed 1 skip 0 state RUN idle 0
+[  263.752 240] airport: WCL scan req! #4: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 2 probes 2 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan) family flags 0x8 active 20 passive 110 rest 45
+[  263.804 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 257 full 0 done 257 not-acked 1 err 0, rx delivered 386 dropped 0
+[  265.172 13c] qwx0: intr: 171 runs/s (mhi 0, dp 171, ce 0 0 48 0 0 0 0 0 0), 34337 since attach
+[  268.209 13c] airport: join pick #6: nodes 10 rejected 9 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -66
+[  268.209 bde] airport: WCL scan done #6: id 1 status 0x0 (Success) age 4457 ms | completed 1 skip 0 state RUN idle 0
+[  268.810 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 388 dropped 0
+[  268.810 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  270.211 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 35032 since attach
+[  270.211 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  270.211 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  270.211 13c] qwx0: wmi events since last report: 0x7001:165 0x3001:152 0x4002:78 other 0
+[  273.815 13c] qwx0: join: dp rings in 5 s: rx 33 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 421 dropped 0
+[  273.815 13c] qwx0: rx rates in 5 s: 11a 33 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 33 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 33 0 0 | bw 20/40/80/160 33 0 0 0
+[  275.240 13c] qwx0: intr: 136 runs/s (mhi 0, dp 136, ce 0 0 10 0 0 0 0 0 0), 35702 since attach
+[  278.820 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 429 dropped 0
+[  278.820 13c] qwx0: rx rates in 5 s: 11a 8 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 8 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 8 0 0 0
+[  280.278 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 36364 since attach
+[  283.826 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 432 dropped 0
+[  283.826 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  285.308 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 37027 since attach
+[  288.828 13c] qwx0: join: dp rings in 5 s: rx 9 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 441 dropped 0
+[  288.828 13c] qwx0: rx rates in 5 s: 11a 9 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 9 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 9 0 0 | bw 20/40/80/160 9 0 0 0
+[  290.346 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 37694 since attach
+[  290.346 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  290.346 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  290.346 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  293.828 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 442 dropped 0
+[  293.828 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 1 0 0 0
+[  295.381 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 38358 since attach
+[  298.833 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 444 dropped 0
+[  298.833 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  300.414 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 39022 since attach
+[  303.839 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 445 dropped 0
+[  303.839 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 1 0 0 0
+[  305.453 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 39686 since attach
+[  308.844 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 447 dropped 0
+[  308.844 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  310.483 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 40351 since attach
+[  310.483 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  310.483 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  310.483 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  313.849 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 450 dropped 0
+[  313.849 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  315.521 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 41015 since attach
+[  318.855 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 452 dropped 0
+[  318.855 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  320.550 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 41679 since attach
+[  323.860 13c] qwx0: join: dp rings in 5 s: rx 11 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 463 dropped 0
+[  323.860 13c] qwx0: rx rates in 5 s: 11a 11 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 11 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 11 0 0 | bw 20/40/80/160 11 0 0 0
+[  325.588 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 42346 since attach
+[  328.865 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 473 dropped 0
+[  328.865 13c] qwx0: rx rates in 5 s: 11a 10 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 10 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 10 0 0 0
+[  330.627 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 43013 since attach
+[  330.627 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  330.627 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  330.627 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  333.871 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 477 dropped 0
+[  333.871 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 4 0 0 0
+[  335.656 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 43676 since attach
+[  338.876 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 259 full 0 done 259 not-acked 1 err 0, rx delivered 477 dropped 0
+[  340.694 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 44340 since attach
+[  343.881 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 260 full 0 done 260 not-acked 1 err 0, rx delivered 481 dropped 0
+[  343.881 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 4 0 0 0
+[  345.724 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 45005 since attach
+[  348.887 13c] qwx0: join: dp rings in 5 s: rx 9 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 260 full 0 done 260 not-acked 1 err 0, rx delivered 490 dropped 0
+[  348.887 13c] qwx0: rx rates in 5 s: 11a 9 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 9 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 9 0 0 | bw 20/40/80/160 9 0 0 0
+[  350.762 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 45674 since attach
+[  350.762 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  350.763 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  350.763 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  353.892 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 260 full 0 done 260 not-acked 1 err 0, rx delivered 490 dropped 0
+[  355.798 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 46338 since attach
+[  358.897 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 493 dropped 0
+[  358.897 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  360.831 13c] qwx0: intr: 135 runs/s (mhi 0, dp 135, ce 0 0 10 0 0 0 0 0 0), 47007 since attach
+[  363.902 13c] qwx0: join: dp rings in 5 s: rx 26 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 519 dropped 0
+[  363.903 13c] qwx0: rx rates in 5 s: 11a 26 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 26 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 26 0 0 | bw 20/40/80/160 26 0 0 0
+[  365.869 13c] qwx0: intr: 136 runs/s (mhi 0, dp 136, ce 0 0 10 0 0 0 0 0 0), 47691 since attach
+[  368.906 13c] qwx0: join: dp rings in 5 s: rx 18 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 537 dropped 0
+[  368.906 13c] qwx0: rx rates in 5 s: 11a 18 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 18 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 18 0 0 | bw 20/40/80/160 18 0 0 0
+[  370.898 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 48359 since attach
+[  370.899 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  370.899 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  370.899 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  373.913 13c] qwx0: join: dp rings in 5 s: rx 5 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 542 dropped 0
+[  373.913 13c] qwx0: rx rates in 5 s: 11a 5 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 5 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 5 0 0 | bw 20/40/80/160 5 0 0 0
+[  375.937 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 49023 since attach
+[  378.918 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 544 dropped 0
+[  378.919 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  380.967 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 49688 since attach
+[  383.924 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 546 dropped 0
+[  383.924 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  386.004 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 50352 since attach
+[  388.929 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 550 dropped 0
+[  388.929 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 4 0 0 0
+[  391.043 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 51020 since attach
+[  391.043 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  391.043 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  391.043 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  393.935 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 550 dropped 0
+[  396.072 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 51683 since attach
+[  398.940 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 550 dropped 0
+[  401.111 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 52347 since attach
+[  403.945 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 552 dropped 0
+[  403.945 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  406.140 13c] qwx0: intr: 135 runs/s (mhi 0, dp 135, ce 0 0 10 0 0 0 0 0 0), 53013 since attach
+[  407.006 f06] airport: getCARD_CAPABILITIES #35 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  407.080 e1b] airport: getCARD_CAPABILITIES #36 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  408.945 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 562 dropped 0
+[  408.945 13c] qwx0: rx rates in 5 s: 11a 10 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 10 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 10 0 0 0
+[  411.179 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 53678 since attach
+[  411.179 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  411.179 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  411.179 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  413.948 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 563 dropped 0
+[  413.948 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 1 0 0 0
+[  416.216 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 54343 since attach
+[  418.953 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 566 dropped 0
+[  418.953 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  421.246 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 55009 since attach
+[  423.958 13c] qwx0: join: dp rings in 5 s: rx 0 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 566 dropped 0
+[  426.285 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 55673 since attach
+[  428.963 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 569 dropped 0
+[  428.963 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  431.323 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 56338 since attach
+[  431.323 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  431.323 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  431.323 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  433.969 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 571 dropped 0
+[  433.969 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  436.353 13c] qwx0: intr: 141 runs/s (mhi 0, dp 141, ce 0 0 10 0 0 0 0 0 0), 57011 since attach
+[  438.974 13c] qwx0: join: dp rings in 5 s: rx 62 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 633 dropped 0
+[  438.974 13c] qwx0: rx rates in 5 s: 11a 62 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 62 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 62 0 0 | bw 20/40/80/160 62 0 0 0
+[  441.391 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 9 0 0 0 0 0 0), 57702 since attach
+[  443.979 13c] qwx0: join: dp rings in 5 s: rx 16 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 649 dropped 0
+[  443.979 13c] qwx0: rx rates in 5 s: 11a 16 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 16 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 16 0 0 | bw 20/40/80/160 16 0 0 0
+[  446.424 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 58369 since attach
+[  448.984 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 653 dropped 0
+[  448.985 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 4 0 0 0
+[  451.459 13c] qwx0: intr: 142 runs/s (mhi 0, dp 142, ce 0 0 10 0 0 0 0 0 0), 59051 since attach
+[  451.459 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  451.459 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  451.459 13c] qwx0: wmi events since last report: 0x7001:197 other 0
+[  453.990 13c] qwx0: join: dp rings in 5 s: rx 54 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 707 dropped 0
+[  453.990 13c] qwx0: rx rates in 5 s: 11a 54 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 54 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 54 0 0 | bw 20/40/80/160 54 0 0 0
+[  456.497 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 10 0 0 0 0 0 0), 59726 since attach
+[  458.995 13c] qwx0: join: dp rings in 5 s: rx 22 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 729 dropped 0
+[  458.995 13c] qwx0: rx rates in 5 s: 11a 22 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 22 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 22 0 0 | bw 20/40/80/160 22 0 0 0
+[  461.527 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 60399 since attach
+[  464.001 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 739 dropped 0
+[  464.001 13c] qwx0: rx rates in 5 s: 11a 10 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 10 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 10 0 0 0
+[  466.565 13c] qwx0: intr: 136 runs/s (mhi 0, dp 136, ce 0 0 10 0 0 0 0 0 0), 61063 since attach
+[  469.006 13c] qwx0: join: dp rings in 5 s: rx 20 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 759 dropped 0
+[  469.006 13c] qwx0: rx rates in 5 s: 11a 20 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 20 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 20 0 0 | bw 20/40/80/160 20 0 0 0
+[  471.595 13c] qwx0: intr: 130 runs/s (mhi 0, dp 130, ce 0 0 9 0 0 0 0 0 0), 61712 since attach
+[  471.595 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  471.595 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  471.595 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  474.011 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 769 dropped 0
+[  474.011 13c] qwx0: rx rates in 5 s: 11a 10 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 10 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 10 0 0 0
+[  476.633 13c] qwx0: intr: 132 runs/s (mhi 0, dp 132, ce 0 0 9 0 0 0 0 0 0), 62375 since attach
+[  479.016 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 772 dropped 0
+[  479.017 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 3 0 0 0
+[  481.671 13c] qwx0: intr: 136 runs/s (mhi 0, dp 136, ce 0 0 10 0 0 0 0 0 0), 63045 since attach
+[  484.022 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 782 dropped 0
+[  484.022 13c] qwx0: rx rates in 5 s: 11a 10 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 10 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 10 0 0 0
+[  486.701 13c] qwx0: intr: 134 runs/s (mhi 0, dp 134, ce 0 0 10 0 0 0 0 0 0), 63711 since attach
+[  489.024 13c] qwx0: join: dp rings in 5 s: rx 1 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 783 dropped 0
+[  489.024 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 1 0 0 | bw 20/40/80/160 1 0 0 0
+[  491.739 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 64377 since attach
+[  491.739 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  491.739 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  491.739 13c] qwx0: wmi events since last report: 0x7001:196 other 0
+[  494.024 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 787 dropped 0
+[  494.024 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 4 0 0 0
+[  496.769 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 65040 since attach
+[  499.030 13c] qwx0: join: dp rings in 5 s: rx 2 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 261 full 0 done 261 not-acked 1 err 0, rx delivered 789 dropped 0
+[  499.030 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 0 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 0 0 0 0 0 | nss-field 0 2 0 0 | bw 20/40/80/160 2 0 0 0
+[  501.807 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 65706 since attach
+[  504.035 13c] qwx0: join: dp rings in 5 s: rx 88 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 348 full 0 done 348 not-acked 1 err 0, rx delivered 877 dropped 0
+[  504.035 13c] qwx0: rx rates in 5 s: 11a 25 11b 0 HT 63 VHT 0 HE 0 | mcs0-11 25 0 17 43 1 2 0 0 0 0 0 0 | nss-field 0 28 60 0 | bw 20/40/80/160 25 63 0 0
+[  506.828 13c] qwx0: intr: 394 runs/s (mhi 0, dp 394, ce 0 0 9 0 0 0 0 0 0), 66814 since attach
+[  509.036 13c] qwx0: join: dp rings in 5 s: rx 1545 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 1496 full 0 done 1496 not-acked 1 err 0, rx delivered 2422 dropped 0
+[  509.036 13c] qwx0: rx rates in 5 s: 11a 401 11b 0 HT 1144 VHT 0 HE 0 | mcs0-11 401 8 4 1118 1 13 0 0 0 0 0 0 | nss-field 0 414 1131 0 | bw 20/40/80/160 401 1144 0 0
+[  511.833 13c] qwx0: intr: 546 runs/s (mhi 0, dp 546, ce 0 0 9 0 0 0 0 0 0), 69595 since attach
+[  511.834 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2002/4096
+[  511.834 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  511.834 13c] qwx0: wmi events since last report: 0x7001:194 other 0
+[  514.037 13c] qwx0: join: dp rings in 5 s: rx 2532 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3641 full 0 done 3641 not-acked 1 err 0, rx delivered 4954 dropped 0
+[  514.037 13c] qwx0: rx rates in 5 s: 11a 167 11b 0 HT 2365 VHT 0 HE 0 | mcs0-11 167 11 3 2320 2 29 0 0 0 0 0 0 | nss-field 0 196 2336 0 | bw 20/40/80/160 167 2365 0 0
+[  516.849 13c] qwx0: intr: 508 runs/s (mhi 0, dp 508, ce 0 0 10 0 0 0 0 0 0), 72239 since attach
+[  519.038 13c] qwx0: join: dp rings in 5 s: rx 872 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 5299 full 0 done 5299 not-acked 1 err 0, rx delivered 5826 dropped 0
+[  519.038 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 871 VHT 0 HE 0 | mcs0-11 1 18 4 822 1 26 0 0 0 0 0 0 | nss-field 0 27 845 0 | bw 20/40/80/160 1 871 0 0
+[  521.856 13c] qwx0: intr: 629 runs/s (mhi 0, dp 629, ce 0 0 10 0 0 0 0 0 0), 74884 since attach
+[  524.039 13c] qwx0: join: dp rings in 5 s: rx 2334 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 14702 full 0 done 14702 not-acked 1 err 0, rx delivered 8160 dropped 0
+[  524.039 13c] qwx0: rx rates in 5 s: 11a 22 11b 0 HT 2312 VHT 0 HE 0 | mcs0-11 22 19 5 2202 24 62 0 0 0 0 0 0 | nss-field 0 84 2250 0 | bw 20/40/80/160 22 2312 0 0
+[  526.864 13c] qwx0: intr: 629 runs/s (mhi 0, dp 629, ce 0 0 10 0 0 0 0 0 0), 78025 since attach
+[  529.042 13c] qwx0: join: dp rings in 5 s: rx 2456 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 24337 full 0 done 24337 not-acked 1 err 0, rx delivered 10616 dropped 0
+[  529.042 13c] qwx0: rx rates in 5 s: 11a 20 11b 0 HT 2436 VHT 0 HE 0 | mcs0-11 22 19 12 1912 423 68 0 0 0 0 0 0 | nss-field 0 88 2368 0 | bw 20/40/80/160 20 2436 0 0
+[  531.888 13c] qwx0: intr: 133 runs/s (mhi 0, dp 133, ce 0 0 10 0 0 0 0 0 0), 79896 since attach
+[  531.888 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:967/4096
+[  531.888 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  531.888 13c] qwx0: wmi events since last report: 0x7001:195 other 0
+[  533.005 13c] qwx0: fatal firmware error: reading the crash dump, then restarting the firmware
+[  533.005 182] qwx0: crash: firmware entered RDDM; ee 0x3 mhi state 0x2
+[  533.005 182] qwx0: crash #1: state RUN, channel 149, rssi 0, flags 0x5804, if_flags 0x8843
+[  533.005 182] qwx0: crash: tx sent 24572 full 0 done 24572 not-acked 1 err 0; rx delivered 10686 dropped 0; mgmt queued 0
+[  533.005 182] qwx0: crash: tx ring 0 queued 0 cur 508
+[  533.005 182] qwx0: crash: tx ring 1 queued 0 cur 0
+[  533.005 182] qwx0: crash: tx ring 2 queued 0 cur 0
+[  533.005 182] qwx0: crash: interrupts 80047 since attach, 11 in the current second (mhi 0 dp 11), MSI
+[  533.005 182] qwx0: rings (at the crash): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:968/4096
+[  533.005 182] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  533.005 182] qwx0: wmi events since last report: 0x7001:10 other 0
+[  533.005 182] qwx0: crash step: waiting up to 3 s for the chip to copy its memory
+[  534.010 182] qwx0: crash step: dump wait 1 s
+[  535.017 182] qwx0: crash step: dump wait 2 s
+[  535.721 182] qwx0: crash: dump transfer complete after 2700 ms (status reg 0xaa4c935e)
+[  535.722 182] qwx0: crash step: dump wait over: publishing the dump
+[  535.727 182] qwz: published 3854336 bytes as IORegistry property QwxRDDM
+[  535.727 182] qwx0: crash: dump of 3854336 bytes published as I/O Registry property QwxRDDM
+[  535.727 182] qwz: hexdump crash dump head: 64 bytes
+[  535.727 182] qwx0: crash: text @0x20e52: Asserted in:0x104b8a8:0x16d5ef0, line#494
+[  535.728 182] qwx0: crash: text @0x25948: Asserted in:0x104b8a8:0x16d5ef0, line#494
+[  535.728 182] qwx0: crash: text @0x2dfa4: QURT_fatalNotif
+[  535.737 182] qwx0: crash: text @0x17a590: eic_crash_enable
+[  535.737 182] qwx0: crash: text @0x17a5a1: eic_crash_type
+[  535.737 182] qwx0: crash: text @0x17a5b0: eic_crash_delay
+[  535.737 182] qwx0: crash: text @0x17b1e8: ERROR_FATAL: %s: API called before pm_ram_init()
+[  535.737 182] qwx0: crash: text @0x17b303: ERROR_FATAL: %s: Requested voltage = %d exceeded the maximum allowed voltage = %d
+[  535.737 182] qwx0: crash: text @0x17b42a: ERROR_FATAL: %s: pm_get_rail_headroom () API called before pm_ram_init()
+[  535.737 182] qwx0: crash: text @0x17b4e8: ERROR_FATAL: %s: Unable to find target_data
+[  535.737 182] qwx0: crash: text @0x17b523: ERROR_FATAL: %s: PMIC-Memory allocation failed
+[  535.737 182] qwx0: crash: text @0x17b627: ERROR_FATAL: %s: PMIC Props were NULL
+[  535.737 182] qwx0: crash: text @0x17b67e: ERROR_FATAL: %s: Failed hProp_target handle retrieval for %s
+[  535.737 182] qwx0: crash: text @0x17b6bb: ERROR_FATAL: %s: NULL Target Data Received
+[  535.737 182] qwx0: crash: text @0x17b70c: ERROR_FATAL: %s: Null Pointer Default Flag
+[  535.737 182] qwx0: crash: text @0x17c2ac: ExIPC: Exception recieved tid=%x inst=%x cause=%x
+[  535.737 182] qwx0: crash: text @0x17c2f8: ERR_FATAL_EXCEPTION_REENTRANCY
+[  535.737 182] qwx0: crash: text @0x17c321: Assertion victim_node_idx < pool->swap_max_pages failed
+[  535.737 182] qwx0: crash: text @0x17c49d: CE FATAL for cid:%d in function:%s at line:%d
+[  535.737 182] qwx0: crash: text @0x17d006: (%s): GPIO line is HIGH
+[  535.737 182] qwx0: crash: text @0x17d035: (%s): GPIO line is LOW
+[  535.737 182] qwx0: crash: text @0x17d04c: (%s): Perst doesnt match expected nothing to do, possiblespurious interrupt or line toggled too fast
+[  535.737 182] qwx0: crash: text @0x17d0b1: (%s): GPIO PERST# is asserted
+[  535.737 182] qwx0: crash: text @0x17d105: (%s): GPIO PERST# is deasserted
+[  535.738 182] qwx0: crash: text @0x17d2d3: (%s): GPIO line is HIGH. Not asserting WAKE#, CHECK D3 State
+[  535.738 182] qwx0: crash: text @0x17d310: pcie_i_assert_wake___RAM
+[  535.738 182] qwx0: crash: text @0x17d354: (%s): Endpoint assert WAKE#
+[  535.738 182] qwx0: crash: text @0x17d4f9: pcie_err_fatal___RAM
+[  535.738 182] qwx0: crash: text @0x17dd41: Hard deadline (Timer: 0x%llx)
+[  535.738 182] qwx0: crash: text @0x17de64: Assertion OSAL_SUCCESS == return_val failed
+[  535.738 182] qwx0: crash: text @0x17df01: Assertion curr_length < diagbuf_size failed
+[  535.738 182] qwx0: crash: text @0x17df2d: Assertion conn != NULL failed
+[  535.738 182] qwx0: crash: text @0x17df4b: Assertion diag_tx_mode[port_num].buf_used >= conn->tx_param.params.len failed
+[  535.738 182] qwx0: crash: text @0x17df99: Assertion 0 failed
+[  535.738 182] qwx0: crash: text @0x17e1c4: error fatal in diagbuf_check_overrun_pattern___RAM
+[  535.738 182] qwx0: crash: text @0x17e22b: Assertion osal_thread_self() == &diag_tcb failed
+[  535.738 182] qwx0: crash: text @0x17e356: Assertion current_tail_index < current_buff_size failed
+[  535.738 182] qwx0: crash: text @0x17e3a7: Assertion current_tail < 2 * current_buff_size failed
+[  535.738 182] qwx0: crash: text @0x17e455: Assertion (current_tail == 0) || (current_tail == current_buff_size) failed
+[  535.738 182] qwx0: crash: text @0x17e802: Assertion iHead < 2 * diagbuf_size failed
+[  535.738 182] qwx0: crash: firmware stays down; save the dump and log now, then turn Wi-Fi off and on to restart it (qwx_recover=1 restarts it automatically)
+[  535.738 182] qwx0: crash step: hold: net80211 to INIT (no firmware command)
+[  535.739 182] airport: wcl: link down (join pending 0, link indicated 1)
+[  535.739 182] airport: lqm: -2 (link down)
+[  535.739 182] qwx0: crash step: hold: idle, waiting for Wi-Fi off/on
+[  535.739 240] airport: ioctl 425 (APPLE80211_IOC_WCL_LEAVE_NETWORK) first asked of the driver
+[  535.739 240] airport: wcl: LEAVE_NETWORK (ic_state INIT, join pending 0)
+[  535.739 240] airport: wcl: LINK_STATE_UPDATE down (bytes[6..8] 00 01 01)
+[  535.740 240] airport: ioctl 437 (APPLE80211_IOC_WCL_ARP_MODE) first asked of the driver
+[  535.743 1307] airport: getCARD_CAPABILITIES #37 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  535.785 240] airport: WCL scan req! #5: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 38 first 1/0xa 6/0xa 11/0xa list 2 probes 2 | state INIT idle 0 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (newstate) family flags 0x8 active 40 passive 110 rest 45
+[  535.853 102c] airport: getCARD_CAPABILITIES #38 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  539.974 529] airport: getNSS nss 2
+[  539.995 7c8] airport: getNSS nss 2
+[  555.785 1382] airport: WCL scan done! #1: id 1 status 0xe00002d6 (Timeout) age 20000 ms | completed 0 skip 0 state INIT idle 0
+[  555.786 1382] airport: ioctl 435 (APPLE80211_IOC_WCL_SCAN_ABORT) first asked of the driver
+[  555.786 1382] airport: ioctl 439 (APPLE80211_IOC_WCL_TRIGGER_CC) first asked of the driver
+[  560.934 240] airport: WCL scan req #3: id 1 type 2 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 38 first 1/0xa 6/0xa 11/0xa list 0 probes 0 | state INIT idle 0 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (newstate)
+[  565.946 465] airport: getNSS nss 2
+[  580.934 1475] airport: WCL scan done! #2: id 1 status 0xe00002d6 (Timeout) age 20000 ms | completed 0 skip 0 state INIT idle 0
+[  586.046 240] airport: WCL scan req #4: id 1 type 2 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 38 first 1/0xa 6/0xa 11/0xa list 0 probes 0 | state INIT idle 0 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (newstate)

@@ -1,0 +1,330 @@
+[    1.905 135] qwz: stage: probe (AirportWCN7850)
+[    2.649 13e] qwz: trace: AirportItlwm::start: initCCLogs
+[    2.651 13e] qwz: trace: AirportItlwm::start: IO80211Controller::start
+[    2.655 13e] qwz: trace: AirportItlwm::start: super started; PCI enables
+[    2.655 13e] qwz: trace: AirportItlwm::start: initPCIPowerManagment
+[    2.665 13e] qwz: trace: AirportItlwm::start: command gate
+[    2.665 13e] qwz: trace: AirportItlwm::start: initWithController
+[    2.665 13e] qwz: pm: sleep/wake build 5 + awdltest + awdl0 via the AWDL kext: hal ring + firmware memory reset on restart, setPOWER waits for the system wake, quiesce, single-owner recovery, Wi-Fi off/on reset, data-stall restart
+[    2.665 13e] qwz: fwsegs: mode 0 (default 0)
+[    2.665 13e] qwz: trace: AirportItlwm::start: HAL attach
+[    2.665 13e] qwx: AirportQCA6390 0.0.2 attaching to 17cb:1101 subsystem 1a56:a501
+[    2.665 13e] qwz: bring-up stage limit: 1000
+[    2.665 13e] qwz: stage: 1 driver setup: task queue thread (taskq_init)
+[    2.665 13e] qwz: stage: 2 take the command gate (runAction)
+[    2.665 13e] qwz: stage: 3 inside the qwx attach, holding the gate
+[    2.665 13e] qwz: stage: 1 PCI command register, BAR map
+[    2.665 13e] qwz: BAR 0x10: phys 0xa2500000, 1048576 bytes
+[    2.665 13e] qwz: qwx0:bhi: interrupt index 0 established
+[    2.665 13e] : msi
+[    2.668 13e] qwz: stage: 9 chip reset (SoC global reset)
+[    2.830 13e] qwz: stage: 10 MHI start (BHI firmware download)
+[    3.048 13e] qwz: stage: 11 DP REO destination ring setup
+[    3.048 13e] qwz: stage: 12 WMI init command (firmware configuration)
+[    3.175 13e] qwz: stage: 13 HTT version request (after WMI unified ready)
+[    3.175 13e] qwx0: qca6390 hw2.0 fw 0x10121492 address <mac>
+[    3.175 13e] qwz: stage: 14 pdev create (radio, rx rings, regulatory)
+[    3.187 13e] qwx0: poll mode: MSI off, handler every 5 ms (qwx_poll=0 keeps MSI)
+[    3.187 13e] qwz: stage: 15 keep the firmware running after attach (Linux model)
+[    3.187 13e] qwx: attached: MAC <mac>, firmware 
+[    3.187 13e] qwz: trace: AirportItlwm::start: HAL attached; watchdog
+[    3.187 13e] qwz: trace: AirportItlwm::start: new AirportItlwmSkywalkInterface
+[    3.187 13e] qwz: trace: AirportItlwm::start: interface init done; setInterfaceRole
+[    3.187 13e] qwz: trace: AirportItlwm::start: attachInterface
+[    3.187 13e] qwz: trace: AirportItlwm::start: attach bsd interface
+[    3.188 13e] airport: ioctl 534 (APPLE80211_IOC_PLATFORM_CONFIG) first asked of the driver
+[    7.886 295] qwx0: intr: 308 runs/s (mhi 0, dp 308, ce 0 0 0 0 0 0 0 0 0), 1520 since attach
+[    8.264 13e] qwz: trace: AirportItlwm::start: registerService
+[   12.902 13d] qwx0: intr: 307 runs/s (mhi 0, dp 307, ce 0 0 0 0 0 0 0 0 0), 3050 since attach
+[   17.920 51e] qwx0: intr: 311 runs/s (mhi 0, dp 311, ce 0 0 0 0 0 0 0 0 0), 4576 since attach
+[   20.058 498] airport: en: attachToDataLinkLayer: IOEthernetInterface 0x0, ifnet en1
+[   20.059 498] airport: ioctl 44 (APPLE80211_IOC_HARDWARE_VERSION) first asked of the driver
+[   20.059 498] airport: ioctl 43 (APPLE80211_IOC_DRIVER_VERSION) first asked of the driver
+[   20.059 498] airport: ioctl 51 (APPLE80211_IOC_COUNTRY_CODE) first asked of the driver
+[   20.059 498] airport: ioctl 28 (APPLE80211_IOC_LOCALE) first asked of the driver
+[   20.059 498] airport: en1: attachToDataLinkLayer: prepareBSDInterface 0x0
+[   20.069 5b7] airport: ioctl 12 (APPLE80211_IOC_CARD_CAPABILITIES) first asked of the driver
+[   20.069 5b7] airport: getCARD_CAPABILITIES #1 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.091 52b] airport: getCARD_CAPABILITIES #2 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.093 52b] airport: ioctl 5 (APPLE80211_IOC_POWERSAVE) first asked of the driver
+[   20.094 52b] airport: getCARD_CAPABILITIES #3 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.095 52b] airport: ioctl 512 (APPLE80211_IOC_INFRA_ENUMERATED) first asked of the driver
+[   20.107 52b] airport: getCARD_CAPABILITIES #4 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.117 61b] airport: getCARD_CAPABILITIES #5 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.121 52b] airport: getCARD_CAPABILITIES #6 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.122 52b] airport: ioctl 469 (APPLE80211_IOC_OS_FEATURE_FLAGS) first asked of the driver
+[   20.122 52b] airport: getCARD_CAPABILITIES #7 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.138 4d7] airport: getCARD_CAPABILITIES #8 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.155 61e] airport: getCARD_CAPABILITIES #9 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.157 52b] airport: ioctl 363 (APPLE80211_IOC_USB_HOST_NOTIFICATION) first asked of the driver
+[   20.162 618] airport: ioctl 19 (APPLE80211_IOC_POWER) first asked of the driver
+[   20.162 618] qwz: pm: setPOWER(0) on thread 618, workloop thread 0, gate held 1, isRunning 0, chipBusy 0
+[   20.177 53a] qwz: pm: setPOWER(1) on thread 53a, workloop thread 0, gate held 1, isRunning 0, chipBusy 0
+[   20.177 53a] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 0)
+[   20.177 53a] qwz: stage: 16 interface up: boot the firmware again
+[   20.177 53a] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[   20.194 5b7] airport: ioctl 27 (APPLE80211_IOC_SUPPORTED_CHANNELS) first asked of the driver
+[   20.202 618] airport: ioctl 15 (APPLE80211_IOC_OP_MODE) first asked of the driver
+[   20.213 53a] airport: wcl: event DRIVER_READY (mac_reconfig 0)
+[   20.213 670] airport: getCARD_CAPABILITIES #10 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.220 52b] airport: getCARD_CAPABILITIES #11 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   20.220 618] airport: ioctl 4 (APPLE80211_IOC_CHANNEL) first asked of the driver
+[   20.225 53a] qwz: pm: setPOWER(1) on thread 53a, workloop thread 0, gate held 1, isRunning 1, chipBusy 0
+[   20.235 61a] airport: ioctl 85 (APPLE80211_IOC_IE) first asked of the driver
+[   20.245 670] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[   20.245 670] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 1)
+[   20.245 670] qwz: stage: 16 interface up: boot the firmware again
+[   20.245 670] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[   20.245 670] qwx0: address changed: recreating the vdev
+[   25.134 67d] qwx0: intr: 155 runs/s (mhi 0, dp 155, ce 0 0 30 0 0 0 0 0 0), 5346 since attach
+[   25.134 670] qwx0: vdev 0 delete response timeout
+[   25.135 67b] airport: getCARD_CAPABILITIES #12 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   25.156 670] airport: wcl: event DRIVER_READY (mac_reconfig 1)
+[   25.156 670] airport: ioctl 254 (APPLE80211_IOC_HW_SUPPORTED_CHANNELS) first asked of the driver
+[   25.156 670] airport: ioctl 207 (APPLE80211_IOC_CHANNELS_INFO) first asked of the driver
+[   25.156 670] airport: ioctl 359 (APPLE80211_IOC_HW_ADDR) first asked of the driver
+[   25.156 670] airport: ioctl 557 (APPLE80211_IOC_DBRG_ENTROPY) first asked of the driver
+[   25.156 23c] airport: getCARD_CAPABILITIES #13 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   25.156 23c] airport: ioctl 449 (APPLE80211_IOC_WCL_CHANNELS_INFO) first asked of the driver
+[   25.156 23c] airport: ioctl 476 (APPLE80211_IOC_WCL_CONFIG_BGSCAN) first asked of the driver
+[   25.156 23c] airport: ioctl 392 (APPLE80211_IOC_PM_MODE) first asked of the driver
+[   25.156 23c] airport: ioctl 430 (APPLE80211_IOC_WCL_ROAM_PROFILE_CONFIG) first asked of the driver
+[   25.156 23c] airport: ioctl 428 (APPLE80211_IOC_WCL_SET_ROAM_LOCK) first asked of the driver
+[   25.156 23c] airport: ioctl 446 (APPLE80211_IOC_WCL_SET_SCAN_HOME_AWAY_TIME) first asked of the driver
+[   25.156 23c] airport: ioctl 477 (APPLE80211_IOC_WCL_CONFIG_BG_PARAMS) first asked of the driver
+[   25.162 52b] airport: getCARD_CAPABILITIES #14 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   26.911 61e] airport: getCARD_CAPABILITIES #15 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   26.944 61e] airport: getCARD_CAPABILITIES #16 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   28.965 67b] airport: getCARD_CAPABILITIES #17 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   28.995 23c] airport: ioctl 441 (APPLE80211_IOC_WCL_SCAN_REQ) first asked of the driver
+[   28.995 23c] airport: WCL scan req! #1: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 0 scanPending 1 joinPending 0 bgscan 0 skip 1 prev_ssid_len 0 | deferred (waiting for the in-flight scan before restart) family flags 0x8 active 40 passive 110 rest 45
+[   29.060 830] airport: WCL deferred scan restarted after 65 ms
+[   30.147 13d] qwx0: intr: 320 runs/s (mhi 0, dp 320, ce 0 0 8 0 0 0 0 0 0), 7059 since attach
+[   35.152 13d] qwx0: intr: 323 runs/s (mhi 0, dp 323, ce 0 0 16 0 0 0 0 0 0), 8718 since attach
+[   35.163 937] airport: WCL scan done #1: id 1 status 0x0 (Success) age 6168 ms | completed 1 skip 0 state SCAN idle 1
+[   35.181 23c] airport: WCL scan req #1: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[   35.418 618] airport: getCARD_CAPABILITIES #18 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   39.063 9fc] airport: WCL scan done #2: id 1 status 0x0 (Success) age 3882 ms | completed 1 skip 0 state SCAN idle 1
+[   40.161 a62] qwx0: intr: 187 runs/s (mhi 0, dp 187, ce 0 0 0 0 0 0 0 0 0), 10253 since attach
+[   40.307 61c] airport: getCARD_CAPABILITIES #19 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.309 a64] airport: getCARD_CAPABILITIES #20 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.373 61c] airport: getCARD_CAPABILITIES #21 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   40.392 a84] airport: ioctl 16 (APPLE80211_IOC_RSSI) first asked of the driver
+[   40.395 a84] airport: ioctl 8 (APPLE80211_IOC_RATE) first asked of the driver
+[   40.396 61e] airport: ioctl 353 (APPLE80211_IOC_NSS) first asked of the driver
+[   40.396 61e] airport: getNSS nss 2
+[   40.396 61b] airport: ioctl 57 (APPLE80211_IOC_MCS) first asked of the driver
+[   40.423 697] airport: getNSS nss 2
+[   40.440 a84] airport: getNSS nss 2
+[   40.456 61e] airport: getNSS nss 2
+[   44.435 23c] airport: WCL scan req #2: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[   44.649 61b] airport: getNSS nss 2
+[   44.664 618] airport: getNSS nss 2
+[   45.175 13d] qwx0: intr: 312 runs/s (mhi 0, dp 312, ce 0 0 31 0 0 0 0 0 0), 11315 since attach
+[   48.320 ba4] airport: WCL scan done #3: id 1 status 0x0 (Success) age 3885 ms | completed 1 skip 0 state SCAN idle 1
+[   48.328 23c] airport: WCL scan req #3: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[   48.499 697] airport: getNSS nss 2
+[   48.514 61b] airport: getNSS nss 2
+[   50.184 bed] qwx0: intr: 344 runs/s (mhi 0, dp 344, ce 0 0 37 0 0 0 0 0 0), 13013 since attach
+[   52.214 c37] airport: WCL scan done #4: id 1 status 0x0 (Success) age 3886 ms | completed 1 skip 0 state SCAN idle 1
+[   55.202 c9e] qwx0: intr: 184 runs/s (mhi 0, dp 184, ce 0 0 0 0 0 0 0 0 0), 14234 since attach
+[   57.682 23c] airport: ioctl 427 (APPLE80211_IOC_WCL_LOW_LATENCY_INFO) first asked of the driver
+[   57.682 23c] airport: ioctl 368 (APPLE80211_IOC_SET_MAC_ADDRESS) first asked of the driver
+[   57.682 23c] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[   57.682 23c] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 1)
+[   57.682 23c] qwz: stage: 16 interface up: boot the firmware again
+[   57.682 23c] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[   57.682 23c] qwx0: address changed: recreating the vdev
+[   57.711 23c] airport: wcl: event DRIVER_READY (mac_reconfig 1)
+[   57.711 23c] airport: ioctl 442 (APPLE80211_IOC_WCL_ASSOCIATE) first asked of the driver
+[   57.711 23c] airport: WCL join raw #1: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[   57.711 23c] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[   57.711 23c] airport: WCL join start #1: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 0 scanPending 0 joinPending 0
+[   60.211 d53] qwx0: intr: 322 runs/s (mhi 0, dp 322, ce 0 0 13 0 0 0 0 0 0), 15591 since attach
+[   60.706 13d] airport: join pick #1: nodes 4 rejected 3 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -67
+[   60.706 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[   65.221 13d] qwx0: intr: 332 runs/s (mhi 0, dp 332, ce 0 1 12 0 0 0 0 0 0), 17288 since attach
+[   67.945 23c] airport: ioctl 438 (APPLE80211_IOC_WCL_JOIN_ABORT) first asked of the driver
+[   67.945 23c] airport: wcl: JOIN_ABORT (ic_state SCAN, join pending 1)
+[   67.945 23c] airport: wcl: LEAVE_NETWORK (ic_state SCAN, join pending 1)
+[   68.160 23c] airport: WCL join raw #2: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[   68.160 23c] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[   68.160 23c] airport: WCL join start #2: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[   70.227 13d] qwx0: intr: 320 runs/s (mhi 0, dp 320, ce 0 0 15 0 0 0 0 0 0), 19002 since attach
+[   71.137 13d] airport: join pick #2: nodes 6 rejected 6 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[   74.108 13d] airport: join pick #3: nodes 7 rejected 7 (fail bits or'd 0x74) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[   75.236 f3e] qwx0: intr: 373 runs/s (mhi 0, dp 373, ce 0 0 64 0 0 0 0 0 0), 20724 since attach
+[   77.079 13d] airport: join pick #4: nodes 10 rejected 9 (fail bits or'd 0x74) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -63
+[   77.079 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[   78.384 23c] airport: wcl: JOIN_ABORT (ic_state ASSOC, join pending 1)
+[   78.384 23c] airport: wcl: LEAVE_NETWORK (ic_state ASSOC, join pending 1)
+[   78.612 23c] airport: WCL scan req! #2: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 0 scanPending 1 joinPending 0 bgscan 0 skip 1 prev_ssid_len 0 | deferred (waiting for the in-flight scan before restart) family flags 0x8 active 40 passive 110 rest 45
+[   78.616 fc5] airport: getCARD_CAPABILITIES #22 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   80.246 13d] qwx0: intr: 339 runs/s (mhi 0, dp 339, ce 0 0 30 0 0 0 0 0 0), 22475 since attach
+[   82.271 1046] airport: WCL deferred scan restarted after 3659 ms
+[   85.259 13d] qwx0: intr: 324 runs/s (mhi 0, dp 324, ce 0 0 17 0 0 0 0 0 0), 24153 since attach
+[   86.143 10cd] airport: WCL scan done #5: id 1 status 0x0 (Success) age 7531 ms | completed 1 skip 0 state SCAN idle 1
+[   86.163 23c] airport: WCL scan req! #3: id 1 type 1 ssid_len 14 ssid_hash 16fe5831 bssid zero ch 1 first 149/0x12 list 0 probes 1 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart) family flags 0x8 active 40 passive 110 rest 45
+[   90.039 114f] airport: WCL scan done #6: id 1 status 0x0 (Success) age 3876 ms | completed 1 skip 0 state SCAN idle 1
+[   90.055 23c] airport: WCL scan req #4: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[   90.270 115d] qwx0: intr: 340 runs/s (mhi 0, dp 340, ce 0 0 30 0 0 0 0 0 0), 25837 since attach
+[   93.932 11d6] airport: WCL scan done #7: id 1 status 0x0 (Success) age 3877 ms | completed 1 skip 0 state SCAN idle 1
+[   93.957 23c] airport: WCL scan req! #4: id 1 type 1 ssid_len 14 ssid_hash 16fe5831 bssid zero ch 1 first 149/0x12 list 0 probes 1 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart) family flags 0x8 active 40 passive 110 rest 45
+[   95.283 120c] qwx0: intr: 355 runs/s (mhi 0, dp 355, ce 0 0 46 0 0 0 0 0 0), 27545 since attach
+[   97.833 1262] airport: WCL scan done #8: id 1 status 0x0 (Success) age 3876 ms | completed 1 skip 0 state SCAN idle 1
+[   97.849 23c] airport: WCL scan req #5: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[  100.287 12b8] qwx0: intr: 334 runs/s (mhi 0, dp 334, ce 0 0 26 0 0 0 0 0 0), 29244 since attach
+[  101.725 12e6] airport: WCL scan done #9: id 1 status 0x0 (Success) age 3876 ms | completed 1 skip 0 state SCAN idle 1
+[  101.746 23c] airport: WCL scan req #6: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[  105.295 135f] qwx0: intr: 318 runs/s (mhi 0, dp 318, ce 0 0 13 0 0 0 0 0 0), 30916 since attach
+[  105.622 136a] airport: WCL scan done #10: id 1 status 0x0 (Success) age 3876 ms | completed 1 skip 0 state SCAN idle 1
+[  110.302 13d] qwx0: intr: 309 runs/s (mhi 0, dp 309, ce 0 0 0 0 0 0 0 0 0), 32462 since attach
+[  110.545 23c] airport: WCL join raw #3: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  110.545 23c] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  110.545 23c] airport: WCL join start #3: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  113.521 13d] airport: join pick #5: nodes 9 rejected 8 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -64
+[  113.522 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  115.316 13d] qwx0: intr: 325 runs/s (mhi 0, dp 325, ce 0 0 20 0 0 0 0 0 0), 34208 since attach
+[  120.326 1566] qwx0: intr: 324 runs/s (mhi 0, dp 324, ce 0 0 16 0 0 0 0 0 0), 35892 since attach
+[  120.775 23c] airport: wcl: JOIN_ABORT (ic_state SCAN, join pending 1)
+[  120.775 23c] airport: wcl: LEAVE_NETWORK (ic_state SCAN, join pending 1)
+[  120.993 23c] airport: WCL join raw #4: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  120.993 23c] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  120.993 23c] airport: WCL join start #4: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  121.168 13d] airport: join pick #6: nodes 1 rejected 1 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  124.139 13d] airport: join pick #7: nodes 2 rejected 2 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  125.334 13d] qwx0: intr: 349 runs/s (mhi 0, dp 349, ce 0 0 46 0 0 0 0 0 0), 37621 since attach
+[  127.111 13d] airport: join pick #8: nodes 4 rejected 4 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  130.083 13d] airport: join pick #9: nodes 6 rejected 5 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -64
+[  130.083 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  130.347 16b9] qwx0: intr: 390 runs/s (mhi 0, dp 390, ce 0 1 48 0 0 0 0 0 0), 39370 since attach
+[  131.226 23c] airport: wcl: JOIN_ABORT (ic_state ASSOC, join pending 1)
+[  131.226 23c] airport: wcl: LEAVE_NETWORK (ic_state ASSOC, join pending 1)
+[  131.459 fca] airport: getCARD_CAPABILITIES #23 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  131.460 23c] airport: WCL scan req! #5: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 0 scanPending 1 joinPending 0 bgscan 0 skip 1 prev_ssid_len 0 | deferred (waiting for the in-flight scan before restart) family flags 0x8 active 40 passive 110 rest 45
+[  135.114 175b] airport: WCL deferred scan restarted after 3654 ms
+[  135.353 13d] qwx0: intr: 336 runs/s (mhi 0, dp 336, ce 0 0 25 0 0 0 0 0 0), 41091 since attach
+[  138.985 17e0] airport: WCL scan done #11: id 1 status 0x0 (Success) age 7525 ms | completed 1 skip 0 state SCAN idle 1
+[  140.367 13d] qwx0: intr: 310 runs/s (mhi 0, dp 310, ce 0 0 0 0 0 0 0 0 0), 42736 since attach
+[  144.054 23c] airport: WCL scan req! #6: id 1 type 1 ssid_len 7 ssid_hash ba1e39d6 bssid zero ch 1 first 2/0xa list 0 probes 1 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart) family flags 0x8 active 40 passive 110 rest 45
+[  145.381 13d] qwx0: intr: 341 runs/s (mhi 0, dp 341, ce 0 0 33 0 0 0 0 0 0), 44319 since attach
+[  147.930 190b] airport: WCL scan done #12: id 1 status 0x0 (Success) age 3876 ms | completed 1 skip 0 state SCAN idle 1
+[  147.945 23c] airport: WCL scan req #7: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[  150.389 195d] qwx0: intr: 328 runs/s (mhi 0, dp 328, ce 0 0 20 0 0 0 0 0 0), 45982 since attach
+[  151.821 1989] airport: WCL scan done #13: id 1 status 0x0 (Success) age 3876 ms | completed 1 skip 0 state SCAN idle 1
+[  151.850 23c] airport: WCL join raw #5: auth lower 1 upper 0x8 ssid_len 7 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  151.850 23c] qwz: WCL join ssid_len=7 bssid=<mac> chanspec=0x1002 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  151.850 23c] airport: WCL join start #5: ssid_len 7 bssid <mac> chanspec 0x1002 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  154.827 13d] airport: join pick #10: nodes 11 rejected 10 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 2 rssi -59
+[  154.827 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  155.397 1a1c] qwx0: intr: 385 runs/s (mhi 0, dp 385, ce 0 1 48 0 0 0 0 0 0), 47736 since attach
+[  160.404 13d] qwx0: intr: 366 runs/s (mhi 0, dp 366, ce 0 0 57 0 0 0 0 0 0), 49436 since attach
+[  162.079 23c] airport: wcl: JOIN_ABORT (ic_state SCAN, join pending 1)
+[  162.079 23c] airport: wcl: LEAVE_NETWORK (ic_state SCAN, join pending 1)
+[  162.298 23c] airport: WCL join raw #6: auth lower 1 upper 0x8 ssid_len 7 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  162.298 23c] qwz: WCL join ssid_len=7 bssid=<mac> chanspec=0x1002 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  162.298 23c] airport: WCL join start #6: ssid_len 7 bssid <mac> chanspec 0x1002 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  165.275 13d] airport: join pick #11: nodes 4 rejected 4 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  165.418 13d] qwx0: intr: 344 runs/s (mhi 0, dp 344, ce 0 0 34 0 0 0 0 0 0), 51143 since attach
+[  168.246 13d] airport: join pick #12: nodes 4 rejected 4 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  170.423 1ccd] qwx0: intr: 325 runs/s (mhi 0, dp 325, ce 0 0 16 0 0 0 0 0 0), 52869 since attach
+[  171.218 13d] airport: join pick #13: nodes 4 rejected 4 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  172.518 23c] airport: wcl: JOIN_ABORT (ic_state SCAN, join pending 1)
+[  172.518 23c] airport: wcl: LEAVE_NETWORK (ic_state SCAN, join pending 1)
+[  172.749 1ccf] airport: getCARD_CAPABILITIES #24 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  172.751 23c] airport: WCL scan req! #7: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 0 scanPending 1 joinPending 0 bgscan 0 skip 1 prev_ssid_len 0 | deferred (waiting for the in-flight scan before restart) family flags 0x8 active 40 passive 110 rest 45
+[  174.190 1d5e] airport: WCL deferred scan restarted after 1439 ms
+[  175.435 1d86] qwx0: intr: 338 runs/s (mhi 0, dp 338, ce 0 0 33 0 0 0 0 0 0), 54592 since attach
+[  178.061 1de7] airport: WCL scan done #14: id 1 status 0x0 (Success) age 5310 ms | completed 1 skip 0 state SCAN idle 1
+[  178.085 23c] airport: WCL scan req! #8: id 1 type 1 ssid_len 14 ssid_hash 16fe5831 bssid zero ch 1 first 149/0x12 list 0 probes 1 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart) family flags 0x8 active 40 passive 110 rest 45
+[  180.445 1e38] qwx0: intr: 343 runs/s (mhi 0, dp 343, ce 0 0 34 0 0 0 0 0 0), 56292 since attach
+[  181.962 1e64] airport: WCL scan done #15: id 1 status 0x0 (Success) age 3877 ms | completed 1 skip 0 state SCAN idle 1
+[  181.973 23c] airport: WCL scan req #8: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[  185.456 13d] qwx0: intr: 327 runs/s (mhi 0, dp 327, ce 0 0 17 0 0 0 0 0 0), 57978 since attach
+[  185.850 1ee9] airport: WCL scan done #16: id 1 status 0x0 (Success) age 3877 ms | completed 1 skip 0 state SCAN idle 1
+[  190.301 23c] airport: WCL join raw #7: auth lower 1 upper 0x8 ssid_len 7 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  190.301 23c] qwz: WCL join ssid_len=7 bssid=<mac> chanspec=0x1002 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  190.301 23c] airport: WCL join start #7: ssid_len 7 bssid <mac> chanspec 0x1002 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  190.463 1f91] qwx0: intr: 331 runs/s (mhi 0, dp 331, ce 0 0 21 0 0 0 0 0 0), 59543 since attach
+[  193.277 13d] airport: join pick #14: nodes 10 rejected 9 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 2 rssi -59
+[  193.277 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  195.474 13d] qwx0: intr: 337 runs/s (mhi 0, dp 337, ce 0 0 29 0 0 0 0 0 0), 61284 since attach
+[  200.488 13d] qwx0: intr: 327 runs/s (mhi 0, dp 327, ce 0 0 20 0 0 0 0 0 0), 62969 since attach
+[  200.533 23c] airport: wcl: JOIN_ABORT (ic_state SCAN, join pending 1)
+[  200.533 23c] airport: wcl: LEAVE_NETWORK (ic_state SCAN, join pending 1)
+[  200.750 23c] airport: WCL join raw #8: auth lower 1 upper 0x8 ssid_len 7 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  200.750 23c] qwz: WCL join ssid_len=7 bssid=<mac> chanspec=0x1002 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  200.750 23c] airport: WCL join start #8: ssid_len 7 bssid <mac> chanspec 0x1002 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  201.202 13d] airport: join pick #15: nodes 4 rejected 4 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  204.174 13d] airport: join pick #16: nodes 4 rejected 4 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  205.501 21a1] qwx0: intr: 359 runs/s (mhi 0, dp 359, ce 0 0 47 0 0 0 0 0 0), 64698 since attach
+[  207.146 13d] airport: join pick #17: nodes 4 rejected 4 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  210.118 13d] airport: join pick #18: nodes 5 rejected 4 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 2 rssi -59
+[  210.118 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  210.507 13d] qwx0: intr: 385 runs/s (mhi 0, dp 385, ce 0 1 50 0 0 0 0 0 0), 66450 since attach
+[  210.985 23c] airport: wcl: JOIN_ABORT (ic_state ASSOC, join pending 1)
+[  210.985 23c] airport: wcl: LEAVE_NETWORK (ic_state ASSOC, join pending 1)
+[  211.222 226a] airport: getCARD_CAPABILITIES #25 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  211.226 23c] airport: WCL scan req! #9: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 0 scanPending 1 joinPending 0 bgscan 0 skip 1 prev_ssid_len 0 | deferred (waiting for the in-flight scan before restart) family flags 0x8 active 40 passive 110 rest 45
+[  214.873 2319] airport: WCL deferred scan restarted after 3647 ms
+[  215.518 2332] qwx0: intr: 354 runs/s (mhi 0, dp 354, ce 0 0 44 0 0 0 0 0 0), 68189 since attach
+[  218.744 23b6] airport: WCL scan done #17: id 1 status 0x0 (Success) age 7518 ms | completed 1 skip 0 state SCAN idle 1
+[  220.529 240c] qwx0: intr: 312 runs/s (mhi 0, dp 312, ce 0 0 0 0 0 0 0 0 0), 69819 since attach
+[  224.913 23c] airport: WCL scan req! #10: id 1 type 1 ssid_len 7 ssid_hash ba1e39d6 bssid zero ch 1 first 2/0xa list 0 probes 1 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart) family flags 0x8 active 40 passive 110 rest 45
+[  225.542 24b2] qwx0: intr: 338 runs/s (mhi 0, dp 338, ce 0 0 25 0 0 0 0 0 0), 71385 since attach
+[  228.790 2516] airport: WCL scan done #18: id 1 status 0x0 (Success) age 3877 ms | completed 1 skip 0 state SCAN idle 1
+[  228.808 23c] airport: WCL join raw #9: auth lower 1 upper 0x8 ssid_len 7 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  228.808 23c] qwz: WCL join ssid_len=7 bssid=<mac> chanspec=0x1002 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  228.808 23c] airport: WCL join start #9: ssid_len 7 bssid <mac> chanspec 0x1002 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  230.553 13d] qwx0: intr: 321 runs/s (mhi 0, dp 321, ce 0 0 15 0 0 0 0 0 0), 73070 since attach
+[  231.785 13d] airport: join pick #19: nodes 9 rejected 8 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 2 rssi -56
+[  231.785 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  235.559 25f6] qwx0: intr: 311 runs/s (mhi 0, dp 311, ce 0 0 8 0 0 0 0 0 0), 74760 since attach
+[  239.044 23c] airport: wcl: JOIN_ABORT (ic_state SCAN, join pending 1)
+[  239.044 23c] airport: wcl: LEAVE_NETWORK (ic_state SCAN, join pending 1)
+[  239.261 23c] airport: WCL join raw #10: auth lower 1 upper 0x8 ssid_len 7 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  239.261 23c] qwz: WCL join ssid_len=7 bssid=<mac> chanspec=0x1002 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  239.261 23c] airport: WCL join start #10: ssid_len 7 bssid <mac> chanspec 0x1002 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  240.571 13d] qwx0: intr: 348 runs/s (mhi 0, dp 348, ce 0 0 41 0 0 0 0 0 0), 76492 since attach
+[  242.238 13d] airport: join pick #20: nodes 4 rejected 4 (fail bits or'd 0x74) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  245.210 13d] airport: join pick #21: nodes 5 rejected 5 (fail bits or'd 0x74) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  245.577 13d] qwx0: intr: 360 runs/s (mhi 0, dp 360, ce 0 0 52 0 0 0 0 0 0), 78182 since attach
+[  248.183 13d] airport: join pick #22: nodes 6 rejected 5 (fail bits or'd 0x74) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 2 rssi -63
+[  248.183 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  249.505 23c] airport: wcl: JOIN_ABORT (ic_state ASSOC, join pending 1)
+[  249.505 23c] airport: wcl: LEAVE_NETWORK (ic_state ASSOC, join pending 1)
+[  249.741 27bb] airport: getCARD_CAPABILITIES #26 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  250.587 27e3] qwx0: intr: 356 runs/s (mhi 0, dp 356, ce 0 0 45 0 0 0 0 0 0), 79930 since attach
+[  255.602 2893] qwx0: intr: 305 runs/s (mhi 0, dp 305, ce 0 0 0 0 0 0 0 0 0), 81530 since attach
+[  257.996 23c] airport: WCL scan req #9: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[  260.612 2950] qwx0: intr: 331 runs/s (mhi 0, dp 331, ce 0 0 22 0 0 0 0 0 0), 83156 since attach
+[  261.873 297c] airport: WCL scan done #19: id 1 status 0x0 (Success) age 3877 ms | completed 1 skip 0 state SCAN idle 1
+[  261.892 23c] airport: WCL scan req #10: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart)
+[  265.622 29fa] qwx0: intr: 324 runs/s (mhi 0, dp 324, ce 0 0 16 0 0 0 0 0 0), 84823 since attach
+[  265.769 2a00] airport: WCL scan done #20: id 1 status 0x0 (Success) age 3877 ms | completed 1 skip 0 state SCAN idle 1
+[  265.792 23c] airport: WCL scan req! #11: id 1 type 1 ssid_len 14 ssid_hash 16fe5831 bssid zero ch 1 first 149/0x12 list 0 probes 1 | state SCAN idle 1 scanPending 1 joinPending 0 bgscan 0 skip 0 prev_ssid_len 0 | launched (restart) family flags 0x8 active 40 passive 110 rest 45
+[  269.669 2a7f] airport: WCL scan done #21: id 1 status 0x0 (Success) age 3877 ms | completed 1 skip 0 state SCAN idle 1
+[  270.633 2aaa] qwx0: intr: 315 runs/s (mhi 0, dp 315, ce 0 0 3 0 0 0 0 0 0), 86475 since attach
+[  274.462 23c] airport: WCL join raw #11: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  274.462 23c] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  274.462 23c] airport: WCL join start #11: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  275.645 2b49] qwx0: intr: 372 runs/s (mhi 0, dp 372, ce 0 0 62 0 0 0 0 0 0), 88098 since attach
+[  277.439 13d] airport: join pick #23: nodes 9 rejected 8 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -64
+[  277.439 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  280.655 13d] qwx0: intr: 323 runs/s (mhi 0, dp 323, ce 0 0 16 0 0 0 0 0 0), 89775 since attach
+[  284.679 23c] airport: wcl: JOIN_ABORT (ic_state SCAN, join pending 1)
+[  284.679 23c] airport: wcl: LEAVE_NETWORK (ic_state SCAN, join pending 1)
+[  284.897 23c] airport: WCL join raw #12: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  284.897 23c] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  284.897 23c] airport: WCL join start #12: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 1 scanPending 0 joinPending 0
+[  285.251 13d] airport: join pick #24: nodes 3 rejected 3 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  285.668 2c8f] qwx0: intr: 358 runs/s (mhi 0, dp 358, ce 0 0 49 0 0 0 0 0 0), 91463 since attach
+[  288.223 13d] airport: join pick #25: nodes 5 rejected 5 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  290.678 2d26] qwx0: intr: 321 runs/s (mhi 0, dp 321, ce 0 0 14 0 0 0 0 0 0), 93145 since attach
+[  291.195 2d33] airport: join pick #26: nodes 6 rejected 6 (fail bits or'd 0x74) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[  294.166 13d] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  295.125 23c] airport: wcl: JOIN_ABORT (ic_state ASSOC, join pending 1)
+[  295.125 23c] airport: wcl: LEAVE_NETWORK (ic_state ASSOC, join pending 1)
+[  295.362 2918] airport: getCARD_CAPABILITIES #27 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  295.689 2dda] qwx0: intr: 363 runs/s (mhi 0, dp 363, ce 0 1 42 0 0 0 0 0 0), 94910 since attach
+[  300.701 13d] qwx0: intr: 309 runs/s (mhi 0, dp 309, ce 0 0 0 0 0 0 0 0 0), 96546 since attach
