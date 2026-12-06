@@ -16603,6 +16603,16 @@ qwx_dp_tx_complete_msdu(struct qwx_softc *sc, struct dp_tx_ring *tx_ring,
 	uint8_t pkt_type, mcs, rateidx;
 	uint16_t rate;
 
+#ifdef __APPLE__
+	{
+		static unsigned int ncompl;
+
+		if (ncompl++ < 24)
+			printf("%s: join: data tx done msdu %u rel_src %u status %u (TQM %u, acked %u)\n",
+			    sc->sc_dev.dv_xname, msdu_id, ts->buf_rel_source, ts->status,
+			    HAL_WBM_REL_SRC_MODULE_TQM, HAL_WBM_TQM_REL_REASON_FRAME_ACKED);
+	}
+#endif
 	if (ts->buf_rel_source != HAL_WBM_REL_SRC_MODULE_TQM) {
 		/* Must not happen */
 		return;
@@ -18000,6 +18010,36 @@ qwx_dp_rx_process_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 	return qwx_dp_rx_h_mpdu(sc, msdu, rx_desc);
 }
 
+#ifdef __APPLE__
+/*
+ * Join tracing on the data path: an 802.11 data frame carrying EAPOL (LLC/SNAP
+ * ethertype 0x888e) returns its EAPOL key-info word (0 for other EAPOL), else -1.
+ */
+static int
+qwx_trace_eapol(struct mbuf *m)
+{
+	const struct ieee80211_frame *wh;
+	uint8_t b[64];
+	int len = M_PKTLEN(m), hl;
+
+	if (len < 24)
+		return -1;
+	m_copydata(m, 0, len < (int)sizeof(b) ? len : (int)sizeof(b), b);
+	wh = (const struct ieee80211_frame *)b;
+	if ((wh->i_fc[0] & IEEE80211_FC0_TYPE_MASK) != IEEE80211_FC0_TYPE_DATA)
+		return -1;
+	hl = ieee80211_get_hdrlen(wh);
+	if (len < hl + 8 + 7 || hl + 8 + 7 > (int)sizeof(b))
+		return -1;
+	if (b[hl] != 0xaa || b[hl + 1] != 0xaa || b[hl + 6] != 0x88 || b[hl + 7] != 0x8e)
+		return -1;
+	/* EAPOL: version, type (3 = key), length, descriptor type, key info */
+	if (b[hl + 9] != 3)
+		return 0;
+	return (b[hl + 13] << 8) | b[hl + 14];
+}
+#endif
+
 void
 qwx_dp_rx_deliver_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu)
 {
@@ -18009,6 +18049,23 @@ qwx_dp_rx_deliver_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu)
 	struct ieee80211_node *ni;
 
 	wh = mtod(msdu->m, struct ieee80211_frame *);
+#ifdef __APPLE__
+	{
+		static unsigned int ndata;
+		int ki = qwx_trace_eapol(msdu->m);
+
+		if (ki >= 0)
+			printf("%s: join: data rx EAPOL key-info 0x%04x len %d protected %d state %s\n",
+			    sc->sc_dev.dv_xname, ki, M_PKTLEN(msdu->m),
+			    !!(wh->i_fc[1] & IEEE80211_FC1_PROTECTED),
+			    ieee80211_state_name[ic->ic_state]);
+		else if ((wh->i_fc[0] & IEEE80211_FC0_TYPE_MASK) == IEEE80211_FC0_TYPE_DATA &&
+		    ndata++ < 12)
+			printf("%s: join: data rx fc %02x%02x len %d state %s\n",
+			    sc->sc_dev.dv_xname, wh->i_fc[0], wh->i_fc[1],
+			    M_PKTLEN(msdu->m), ieee80211_state_name[ic->ic_state]);
+	}
+#endif
 	ni = ieee80211_find_rxnode(ic, wh);
 
 #if NBPFILTER > 0
@@ -18071,6 +18128,13 @@ qwx_dp_rx_process_received_packets(struct qwx_softc *sc,
 		TAILQ_REMOVE(msdu_list, msdu, entry);
 		ret = qwx_dp_rx_process_msdu(sc, msdu, msdu_list);
 		if (ret) {
+#ifdef __APPLE__
+			static unsigned int nfail;
+
+			if (nfail++ < 20)
+				printf("%s: join: rx msdu dropped: process error %d\n",
+				    sc->sc_dev.dv_xname, ret);
+#endif
 			DNPRINTF(QWX_D_MAC, "Unable to process msdu: %d", ret);
 			m_freem(msdu->m);
 			msdu->m = NULL;
@@ -18911,19 +18975,63 @@ qwx_dp_service_srng(struct qwx_softc *sc, int grp_id)
 			ret = 1;
 	}
 
-	if (sc->hw_params.ring_mask->rx_err[grp_id] &&
-	    qwx_dp_process_rx_err(sc, 0))
-		ret = 1;
+#ifdef __APPLE__
+	static unsigned int c_rx, c_err, c_wbm, c_dmaerr;
+	static uint64_t c_ns;
+	int n;
+#endif
+	if (sc->hw_params.ring_mask->rx_err[grp_id]) {
+#ifdef __APPLE__
+		if ((n = qwx_dp_process_rx_err(sc, 0)) > 0) {
+			c_err += n;
+			ret = 1;
+		}
+#else
+		if (qwx_dp_process_rx_err(sc, 0))
+			ret = 1;
+#endif
+	}
 
-	if (sc->hw_params.ring_mask->rx_wbm_rel[grp_id] &&
-	    qwx_dp_rx_process_wbm_err(sc, 0))
-		ret = 1;
+	if (sc->hw_params.ring_mask->rx_wbm_rel[grp_id]) {
+#ifdef __APPLE__
+		if ((n = qwx_dp_rx_process_wbm_err(sc, 0)) > 0) {
+			c_wbm += n;
+			ret = 1;
+		}
+#else
+		if (qwx_dp_rx_process_wbm_err(sc, 0))
+			ret = 1;
+#endif
+	}
 
 	if (sc->hw_params.ring_mask->rx[grp_id]) {
 		i = fls(sc->hw_params.ring_mask->rx[grp_id]) - 1;
+#ifdef __APPLE__
+		if ((n = qwx_dp_process_rx(sc, i, 0)) > 0) {
+			c_rx += n;
+			ret = 1;
+		}
+#else
 		if (qwx_dp_process_rx(sc, i, 0))
 			ret = 1;
+#endif
 	}
+#ifdef __APPLE__
+	{
+		uint64_t now = getnsecuptime();
+
+		if (c_ns == 0)
+			c_ns = now;
+		if (now - c_ns >= 5000000000ULL) {
+			if (sc->sc_ic.ic_state >= IEEE80211_S_AUTH || c_rx || c_err || c_wbm || c_dmaerr)
+				printf("%s: join: dp rings in 5 s: rx %u reo-exception %u wbm-error %u rxdma-error %u (state %s)\n",
+				    sc->sc_dev.dv_xname, c_rx, c_err, c_wbm, c_dmaerr,
+				    ieee80211_state_name[sc->sc_ic.ic_state]);
+			c_rx = c_err = c_wbm = c_dmaerr = 0;
+			c_ns = now;
+		}
+	}
+#endif
 
 	for (i = 0; i < sc->num_radios; i++) {
 		for (j = 0; j < sc->hw_params.num_rxmda_per_pdev; j++) {
@@ -18948,8 +19056,15 @@ qwx_dp_service_srng(struct qwx_softc *sc, int grp_id)
 
 			if (sc->hw_params.ring_mask->rxdma2host[grp_id] &
 			   (1 << (id))) {
+#ifdef __APPLE__
+				if ((n = qwx_dp_process_rxdma_err(sc, id, 0)) > 0) {
+					c_dmaerr += n;
+					ret = 1;
+				}
+#else
 				if (qwx_dp_process_rxdma_err(sc, id, 0))
 					ret = 1;
+#endif
 			}
 
 			if (sc->hw_params.ring_mask->host2rxdma[grp_id] &
@@ -26078,6 +26193,15 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 		m_freem(m);
 		return ESHUTDOWN;
 	}
+#ifdef __APPLE__
+	{
+		int ki = qwx_trace_eapol(m);
+
+		if (ki >= 0)
+			printf("%s: join: data tx EAPOL key-info 0x%04x len %d\n",
+			    sc->sc_dev.dv_xname, ki, M_PKTLEN(m));
+	}
+#endif
 #if 0
 	if (unlikely(!(info->flags & IEEE80211_TX_CTL_HW_80211_ENCAP) &&
 		     !ieee80211_is_data(hdr->frame_control)))
