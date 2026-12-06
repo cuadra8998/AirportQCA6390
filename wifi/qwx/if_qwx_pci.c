@@ -310,6 +310,10 @@ struct qwx_pci_softc {
 	pci_chipset_tag_t	sc_pc;
 	pcitag_t		sc_tag;
 	int			sc_cap_off;
+#ifdef __APPLE__
+	int			sc_powered_down;	/* chip reset by power_down: no register access until power_up */
+	uint32_t		sc_ones_seen;		/* consecutive interrupts whose BHI offset read all-ones */
+#endif
 	int			sc_msi_off;
 	pcireg_t		sc_msi_cap;
 	void			*sc_ih[QWX_NUM_MSI_VEC];
@@ -789,7 +793,15 @@ qwx_pci_attach(struct device *parent, struct device *self, void *aux)
 
 	reg = pci_conf_read(pa->pa_pc, pa->pa_tag, PCI_COMMAND_STATUS_REG);
 	reg |= PCI_COMMAND_MASTER_ENABLE;
+#ifdef __APPLE__
+	/* Command half only (status bits are write-1-to-clear); MSI only, INTx off (see qwx_pci_msi_config). */
+	reg = (reg & 0xffff) | PCI_COMMAND_INTERRUPT_DISABLE;
+#endif
 	pci_conf_write(pa->pa_pc, pa->pa_tag, PCI_COMMAND_STATUS_REG, reg);
+#ifdef __APPLE__
+	if (!qwz_stage_ok(1, "PCI command register, BAR map"))
+		return;
+#endif
 
 	memtype = pci_mapreg_type(pa->pa_pc, pa->pa_tag, PCI_MAPREG_START);
 	if (pci_mapreg_map(pa, PCI_MAPREG_START, memtype, 0,
@@ -2114,8 +2126,25 @@ qwx_pci_msi_config(struct qwx_softc *sc, bool enable)
 	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)sc;
 	uint32_t val;
 
+#ifdef __APPLE__
+	/*
+	 * With MSI off the card falls back to its legacy INTx line unless
+	 * INTx is disabled in the command register. Linux and OpenBSD set
+	 * that bit when they use MSI; macOS does not. On the WCN7850 an INTx
+	 * assertion after power_down's MSI disable, on a shared level-triggered
+	 * line nobody acknowledged, froze the machine (qwz port).
+	 */
+	val = pci_conf_read(psc->sc_pc, psc->sc_tag, PCI_COMMAND_STATUS_REG);
+	if (val != 0xffffffff && (val & PCI_COMMAND_INTERRUPT_DISABLE) == 0)
+		pci_conf_write(psc->sc_pc, psc->sc_tag, PCI_COMMAND_STATUS_REG,
+		    (val & 0xffff) | PCI_COMMAND_INTERRUPT_DISABLE);
+#endif
 	val = pci_conf_read(psc->sc_pc, psc->sc_tag,
 	    psc->sc_msi_off + PCI_MSI_MC);
+#ifdef __APPLE__
+	if (val == 0xffffffff)	/* link down: writing it back would set every MSI control bit */
+		return;
+#endif
 
 	if (enable)
 		val |= PCI_MSI_MC_MSIE;
@@ -2177,6 +2206,22 @@ qwx_pci_power_up(struct qwx_softc *sc)
 
 	psc->register_window = 0;
 	clear_bit(ATH11K_FLAG_DEVICE_INIT_DONE, sc->sc_flags);
+#ifdef __APPLE__
+	{
+		pcireg_t id = pci_conf_read(psc->sc_pc, psc->sc_tag, PCI_ID_REG);
+
+		if (id == 0xffffffff || PCI_VENDOR(id) != PCI_VENDOR_QUALCOMM) {
+			printf("%s: power-up: config space reads %08x, no link\n",
+			    sc->sc_dev.dv_xname, id);
+			psc->sc_powered_down = 1;
+			return EIO;
+		}
+	}
+	psc->sc_powered_down = 0;
+	psc->sc_ones_seen = 0;
+	if (!qwz_stage_ok(9, "chip reset (SoC global reset)"))
+		return EIO;
+#endif
 
 	qwx_pci_sw_reset(sc, true);
 
@@ -2187,6 +2232,10 @@ qwx_pci_power_up(struct qwx_softc *sc)
 
 	qwx_pci_msi_enable(sc);
 
+#ifdef __APPLE__
+	if (!qwz_stage_ok(10, "MHI start (BHI firmware download)"))
+		return EIO;
+#endif
 	error = qwx_mhi_start(psc);
 	if (error)
 		return error;
@@ -2459,6 +2508,10 @@ qwx_pci_power_down(struct qwx_softc *sc)
 
 	/* Restore ASPM in case firmware bootup fails. */
 	qwx_pci_aspm_restore(sc);
+#ifdef __APPLE__
+	if (psc->sc_powered_down)	/* reset by the previous power-down: no register access */
+		return;
+#endif
 
 	qwx_pci_force_wake(sc);
 
@@ -2493,6 +2546,9 @@ qwx_pci_power_down(struct qwx_softc *sc)
 	qwx_mhi_stop(sc);
 	clear_bit(ATH11K_FLAG_DEVICE_INIT_DONE, sc->sc_flags);
 	qwx_pci_sw_reset(sc, false);
+#ifdef __APPLE__
+	psc->sc_powered_down = 1;
+#endif
 }
 
 void
@@ -4179,12 +4235,36 @@ qwx_pci_intr(void *arg)
 	uint32_t ee, state;
 	int ret = 0;
 
+#ifdef __APPLE__
+	/*
+	 * An interrupt queued while the gate was held runs once it is
+	 * released, possibly after power_down reset the chip. Reading
+	 * registers of the reset chip hung the machine (qwz port), so leave
+	 * it alone until power_up.
+	 */
+	if (psc->sc_powered_down)
+		return 1;
+#endif
 	/*
 	 * Interrupts can trigger before mhi_start() during boot if the device
 	 * is still active after a warm reboot.
 	 */
-	if (psc->bhi_off == 0)
+	if (psc->bhi_off == 0) {
+#ifdef __APPLE__
+		uint32_t off = qwx_pci_read(sc, MHI_BHI_OFFSET);
+
+		/* An all-ones read (link gone) must never become an offset. */
+		if (off == 0xffffffff || off >= psc->sc_mapsize) {
+			if (++psc->sc_ones_seen == 2)
+				printf("%s: BHI offset reads %08x: link lost?\n",
+				    sc->sc_dev.dv_xname, off);
+			return 1;
+		}
+		psc->bhi_off = off;
+#else
 		psc->bhi_off = qwx_pci_read(sc, MHI_BHI_OFFSET);
+#endif
+	}
 
 	ee = qwx_pci_read(sc, psc->bhi_off + MHI_BHI_EXECENV);
 	state = qwx_pci_read(sc, MHI_STATUS);
@@ -4256,3 +4336,92 @@ qwx_pci_intr(void *arg)
 
 	return ret;
 }
+
+#ifdef __APPLE__
+/* Release every MSI vector that attach established, not only vector 0. */
+static void
+qwx_pci_disestablish_all(struct qwx_pci_softc *psc)
+{
+	int i;
+
+	for (i = 0; i < QWX_NUM_MSI_VEC; i++) {
+		if (psc->sc_ih[i] != NULL) {
+			pci_intr_disestablish(psc->sc_pc, psc->sc_ih[i]);
+			psc->sc_ih[i] = NULL;
+		}
+	}
+}
+
+/*
+ * macOS entry points. struct qwx_pci_softc is private to this file, so the
+ * IOKit glue (controller/ItlQwx.cpp) allocates, attaches and detaches
+ * through these. All run holding the workloop gate (see qwz_compat.h).
+ */
+struct qwx_softc *
+qwx_pci_macos_alloc(void)
+{
+	struct qwx_pci_softc *psc;
+
+	psc = (struct qwx_pci_softc *)malloc(sizeof(*psc), M_DEVBUF, M_WAITOK | M_ZERO);
+	if (psc == NULL)
+		return NULL;
+	strlcpy(psc->sc_sc.sc_dev.dv_xname, "qwx0",
+	    sizeof(psc->sc_sc.sc_dev.dv_xname));
+	return &psc->sc_sc;
+}
+
+/* Frees a softc from qwx_pci_macos_alloc() that was never attached. */
+void
+qwx_pci_macos_free(struct qwx_softc *sc)
+{
+	free(sc, M_DEVBUF, sizeof(struct qwx_pci_softc));
+}
+
+/* Returns 0 once the device is attached and the firmware reported a MAC address. */
+int
+qwx_pci_macos_attach(struct qwx_softc *sc, struct pci_attach_args *pa)
+{
+	struct ieee80211com *ic = &sc->sc_ic;
+
+	qwx_pci_attach(NULL, &sc->sc_dev, pa);
+	if (ic->ic_if.if_softc != sc)
+		return ENXIO;		/* qwx_pci_attach printed why */
+
+	/* config_mountroot() deferred qwx_attach(): firmware is built in. */
+	qwz_compat_run_mountroot();
+	if (IEEE80211_ADDR_EQ(ic->ic_myaddr, etheranyaddr)) {
+		printf("%s: firmware did not report a MAC address\n",
+		    sc->sc_dev.dv_xname);
+		return EIO;
+	}
+	return 0;
+}
+
+/* Detach after the chip was powered down: interrupts and softc only, no register access. */
+void
+qwx_pci_macos_quiesced_detach(struct qwx_softc *sc)
+{
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)sc;
+
+	qwx_pci_disestablish_all(psc);
+	free(psc, M_DEVBUF, sizeof(*psc));
+}
+
+void
+qwx_pci_macos_detach(struct qwx_softc *sc)
+{
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)sc;
+
+	if (sc->sc_ic.ic_if.if_softc == sc)
+		qwx_pci_detach(&sc->sc_dev, 0);
+	qwx_pci_disestablish_all(psc);
+	free(psc, M_DEVBUF, sizeof(*psc));
+}
+
+/* Firmware-visible state for the HAL's sleep path. */
+int
+qwx_pci_macos_powered_down(struct qwx_softc *sc)
+{
+	return ((struct qwx_pci_softc *)sc)->sc_powered_down;
+}
+#endif /* __APPLE__ */
