@@ -313,6 +313,15 @@ struct qwx_pci_softc {
 #ifdef __APPLE__
 	int			sc_powered_down;	/* chip reset by power_down: no register access until power_up */
 	uint32_t		sc_ones_seen;		/* consecutive interrupts whose BHI offset read all-ones */
+	/* Interrupt accounting and storm guard (qwx_pci_intr_account). */
+	uint64_t		sc_ia_win_ns;		/* start of the current 1 s window */
+	uint64_t		sc_ia_log_ns;		/* last summary line */
+	uint32_t		sc_ia_calls;		/* handler runs in this window */
+	uint32_t		sc_ia_mhi;		/* runs where an MHI event ring had work */
+	uint32_t		sc_ia_ce[16];		/* runs where copy engine pipe i had work */
+	uint32_t		sc_ia_dp;		/* runs where a DP ring group had work */
+	uint32_t		sc_ia_total;		/* handler runs since attach */
+	int			sc_ia_tripped;		/* the storm guard turned MSI off */
 #endif
 	int			sc_msi_off;
 	pcireg_t		sc_msi_cap;
@@ -397,6 +406,11 @@ void	qwx_pci_stop(struct qwx_softc *);
 void	qwx_pci_aspm_disable(struct qwx_softc *);
 void	qwx_pci_aspm_restore(struct qwx_softc *);
 int	qwx_pci_power_up(struct qwx_softc *);
+#ifdef __APPLE__
+struct qwx_pci_softc;
+void	qwx_pci_intr_account(struct qwx_pci_softc *, int, uint32_t, int);
+int	qwx_ce_per_engine_service(struct qwx_softc *, uint16_t);	/* qwx.c */
+#endif
 void	qwx_pci_power_down(struct qwx_softc *);
 
 int	qwx_pci_bus_wake_up(struct qwx_softc *);
@@ -4323,29 +4337,117 @@ qwx_pci_intr(void *arg)
 
 	if (!test_bit(ATH11K_FLAG_MULTI_MSI_VECTORS, sc->sc_flags)) {
 		int i;
+#ifdef __APPLE__
+		int mhi = 0, dp = 0;
+		uint32_t ce = 0;
+#endif
 
-		if (qwx_pci_intr_ctrl_event(psc, &psc->event_rings[0], 0))
+		if (qwx_pci_intr_ctrl_event(psc, &psc->event_rings[0], 0)) {
 			ret = 1;
-		if (qwx_pci_intr_data_event(psc, &psc->event_rings[1], 0))
+#ifdef __APPLE__
+			mhi = 1;
+#endif
+		}
+		if (qwx_pci_intr_data_event(psc, &psc->event_rings[1], 0)) {
 			ret = 1;
+#ifdef __APPLE__
+			mhi = 1;
+#endif
+		}
 
 		for (i = 0; i < sc->hw_params.ce_count; i++) {
 			struct qwx_ce_pipe *ce_pipe = &sc->ce.ce_pipe[i];
-
+#ifdef __APPLE__
+			/* qwx_ce_intr() answers 1 for a masked pipe too: count only serviced work. */
+			if (test_bit(ATH11K_FLAG_CE_IRQ_ENABLED, sc->sc_flags) &&
+			    (sc->msi_ce_irqmask & (1U << i)) &&
+			    qwx_ce_per_engine_service(sc, i) > 0) {
+				ret = 1;
+				ce |= 1U << i;
+			}
+			continue;
+#endif
 			if (qwx_ce_intr(ce_pipe))
 				ret = 1;
 		}
 
 		if (test_bit(ATH11K_FLAG_EXT_IRQ_ENABLED, sc->sc_flags)) {
 			for (i = 0; i < nitems(sc->ext_irq_grp); i++) {
-				if (qwx_dp_service_srng(sc, i))
+				if (qwx_dp_service_srng(sc, i)) {
 					ret = 1;
+#ifdef __APPLE__
+					dp = 1;
+#endif
+				}
 			}
 		}
+#ifdef __APPLE__
+		qwx_pci_intr_account(psc, mhi, ce, dp);
+#endif
 	}
 
 	return ret;
 }
+
+#ifdef __APPLE__
+#define QWX_IA_STORM		20000	/* handler runs in one second that trip the guard */
+#define QWX_IA_LOG_NS		(5ULL * 1000000000ULL)
+
+/*
+ * Interrupt accounting (macOS, single MSI vector): a summary line every 5 s,
+ * and a storm guard. An interrupt source that never stops (a ring that keeps
+ * signalling, an event the driver never acknowledges) froze this machine
+ * with no log; past QWX_IA_STORM runs in a second the guard logs who had
+ * work and turns MSI off at the device, so the system boots on and the log
+ * names the source.
+ */
+void
+qwx_pci_intr_account(struct qwx_pci_softc *psc, int mhi, uint32_t ce, int dp)
+{
+	struct qwx_softc *sc = &psc->sc_sc;
+	uint64_t now = getnsecuptime();
+	int i;
+
+	psc->sc_ia_calls++;
+	psc->sc_ia_total++;
+	psc->sc_ia_mhi += mhi;
+	psc->sc_ia_dp += dp;
+	for (i = 0; i < 16; i++)
+		if (ce & (1U << i))
+			psc->sc_ia_ce[i]++;
+
+	if (psc->sc_ia_win_ns == 0)
+		psc->sc_ia_win_ns = psc->sc_ia_log_ns = now;
+	if (psc->sc_ia_calls >= QWX_IA_STORM && now - psc->sc_ia_win_ns < 1000000000ULL &&
+	    !psc->sc_ia_tripped) {
+		psc->sc_ia_tripped = 1;
+		printf("%s: INTERRUPT STORM: %u runs in %llu ms (mhi %u, dp %u, ce0-11 %u %u %u %u %u %u %u %u %u %u %u %u); MSI off, Wi-Fi stopped\n",
+		    sc->sc_dev.dv_xname, psc->sc_ia_calls,
+		    (unsigned long long)((now - psc->sc_ia_win_ns) / 1000000ULL),
+		    psc->sc_ia_mhi, psc->sc_ia_dp,
+		    psc->sc_ia_ce[0], psc->sc_ia_ce[1], psc->sc_ia_ce[2], psc->sc_ia_ce[3],
+		    psc->sc_ia_ce[4], psc->sc_ia_ce[5], psc->sc_ia_ce[6], psc->sc_ia_ce[7],
+		    psc->sc_ia_ce[8], psc->sc_ia_ce[9], psc->sc_ia_ce[10], psc->sc_ia_ce[11]);
+		qwz_log_publish();
+		qwx_pci_msi_disable(sc);
+		psc->sc_powered_down = 1;	/* the handler returns at once from here on */
+		return;
+	}
+	if (now - psc->sc_ia_win_ns >= 1000000000ULL) {
+		if (now - psc->sc_ia_log_ns >= QWX_IA_LOG_NS) {
+			printf("%s: intr: %u runs/s (mhi %u, dp %u, ce %u %u %u %u %u %u %u %u %u), %u since attach\n",
+			    sc->sc_dev.dv_xname, psc->sc_ia_calls, psc->sc_ia_mhi, psc->sc_ia_dp,
+			    psc->sc_ia_ce[0], psc->sc_ia_ce[1], psc->sc_ia_ce[2], psc->sc_ia_ce[3],
+			    psc->sc_ia_ce[4], psc->sc_ia_ce[5], psc->sc_ia_ce[6], psc->sc_ia_ce[7],
+			    psc->sc_ia_ce[8], psc->sc_ia_total);
+			psc->sc_ia_log_ns = now;
+		}
+		psc->sc_ia_win_ns = now;
+		psc->sc_ia_calls = psc->sc_ia_mhi = psc->sc_ia_dp = 0;
+		memset(psc->sc_ia_ce, 0, sizeof(psc->sc_ia_ce));
+	}
+}
+#endif
 
 #ifdef __APPLE__
 /* Release every MSI vector that attach established, not only vector 0. */
