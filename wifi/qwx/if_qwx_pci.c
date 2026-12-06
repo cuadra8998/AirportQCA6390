@@ -2544,6 +2544,14 @@ qwx_pci_power_down(struct qwx_softc *sc)
 
 	qwx_pci_force_wake(sc);
 
+#ifdef __APPLE__
+	/*
+	 * A crashed firmware (RDDM) answers none of the graceful steps: the
+	 * channel stop and the M3 request only add waits. Reset it directly.
+	 */
+	if (sc->macos_fw_crashed)
+		goto macos_reset;
+#endif
 	qwx_mhi_stop_channels(psc);
 	qwx_mhi_flush_mhi_event_rings(psc);
 
@@ -2569,6 +2577,9 @@ qwx_pci_power_down(struct qwx_softc *sc)
 			printf("%s: MHI M3 transition timeout (state=0x%x)\n",
 			    sc->sc_dev.dv_xname, state);
 	}
+#ifdef __APPLE__
+macos_reset:
+#endif
 
 	qwx_pci_msi_disable(sc);
 
@@ -4613,7 +4624,7 @@ void
 qwx_pci_macos_poll_start(struct qwx_softc *sc)
 {
 	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)sc;
-	int poll = 1;
+	int poll = 0;	/* MSI by default: the freezes were the configureInterface trap, not interrupts; polling at 5 ms capped throughput */
 
 	PE_parse_boot_argn("qwx_poll", &poll, sizeof(poll));
 	if (!poll || psc->sc_polling || psc->sc_powered_down)
@@ -4622,7 +4633,7 @@ qwx_pci_macos_poll_start(struct qwx_softc *sc)
 	timeout_set(&psc->sc_poll_to, qwx_pci_poll_tick, psc);
 	psc->sc_polling = 1;
 	timeout_add_msec(&psc->sc_poll_to, QWX_POLL_MS);
-	printf("%s: poll mode: MSI off, handler every %d ms (qwx_poll=0 keeps MSI)\n",
+	printf("%s: poll mode: MSI off, handler every %d ms (qwx_poll=1 in boot-args)\n",
 	    sc->sc_dev.dv_xname, QWX_POLL_MS);
 }
 

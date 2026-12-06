@@ -644,6 +644,20 @@ qwx_stop(struct ifnet *ifp)
 	 * This reconfigures firmware state to stop scanning, or disassociate
 	 * from our current AP, and/or stop the VIF, etc.
 	 */
+#ifdef __APPLE__
+	if (was_running && ic->ic_state != IEEE80211_S_INIT &&
+	    sc->macos_fw_crashed) {
+		/*
+		 * The firmware crashed: leaving the network through the state
+		 * task means WMI commands nobody answers (tx credits timeouts),
+		 * and the machine froze in that recovery. Reset net80211 and the
+		 * host's peer list only; the chip reset follows.
+		 */
+		sc->sc_newstate(ic, IEEE80211_S_INIT, -1);
+		qwx_free_peers(sc);
+		sc->bss_peer_id = HAL_INVALID_PEERID;
+	} else
+#endif
 	if (was_running && ic->ic_state != IEEE80211_S_INIT) {
 		sc->ns_nstate = IEEE80211_S_INIT;
 		sc->ns_arg = -1; /* do not send management frames */
@@ -672,7 +686,11 @@ qwx_stop(struct ifnet *ifp)
 	 * If we were running then allow commands to be sent to
 	 * firmware during core_deinit().
 	 */
+#ifdef __APPLE__
+	if (was_running && !sc->macos_fw_crashed)	/* a crashed one gets none: CRASH_FLUSH makes core_stop skip the QMI firmware stop */
+#else
 	if (was_running)
+#endif
 		clear_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
 
 	/* free some DMA allocations and power off hardware */
