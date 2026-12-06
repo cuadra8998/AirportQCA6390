@@ -227,6 +227,8 @@ qwx_init(struct ifnet *ifp)
 		splx(s);
 		return EIO;
 	}
+	if (sc->macos_fw_up)
+		goto macos_fw_running;	/* Linux model: no second firmware boot */
 #endif
 	sc->fw_mode = ATH11K_FIRMWARE_MODE_NORMAL;
 	/*
@@ -287,6 +289,9 @@ qwx_init(struct ifnet *ifp)
 		splx(s);
 		return error;
 	}
+#ifdef __APPLE__
+macos_fw_running:
+#endif
 
 	if (sc->attached) {
 		/* Update MAC in case the upper layers changed it. */
@@ -316,11 +321,18 @@ qwx_init(struct ifnet *ifp)
 			return QWZ_EPARKED;
 		}
 #endif
+#ifdef __APPLE__
+		if (!sc->macos_vif_up) {
+#endif
 		error = qwx_mac_start(sc);
 		if (error) {
 			splx(s);
 			return error;
 		}
+#ifdef __APPLE__
+			sc->macos_vif_up = 1;
+		}
+#endif
 
 		refcnt_init(&sc->task_refs);
 		ifq_clr_oactive(&ifp->if_snd);
@@ -430,6 +442,68 @@ qwx_vif_purge(struct qwx_softc *sc)
 	}
 }
 
+#ifdef __APPLE__
+/*
+ * Interface down with the firmware kept up (Linux model, macOS): what
+ * qwx_stop() does up to the INIT state change (leave the network: vdev
+ * down/stop, peer delete), without stopping the monitor and shadow timers,
+ * clearing pdevs_active or tearing the firmware down. The vdev stays
+ * (macos_vif_up), so the next interface up only resumes.
+ */
+void
+qwx_macos_soft_stop(struct qwx_softc *sc)
+{
+	struct ieee80211com *ic = &sc->sc_ic;
+	struct ifnet *ifp = &ic->ic_if;
+	int was_running = (ifp->if_flags & IFF_RUNNING) != 0;
+
+	if (was_running && ic->ic_opmode == IEEE80211_M_STA &&
+	    ic->ic_state == IEEE80211_S_RUN &&
+	    (ic->ic_bss->ni_flags & IEEE80211_NODE_MFP) &&
+	    ic->ic_bss->ni_port_valid)
+		qwx_mfp_leave(sc);
+
+	/* Disallow new tasks while the stale ones finish. */
+	set_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
+	task_del(systq, &sc->init_task);
+	qwx_del_task_all(sc);
+	if (was_running)
+		refcnt_finalize(&sc->task_refs, "qwxstop");
+
+	ifp->if_timer = sc->sc_tx_timer = 0;
+	ifp->if_flags &= ~IFF_RUNNING;
+	ifq_clr_oactive(&ifp->if_snd);
+
+	free(sc->bgscan_unref_arg, M_DEVBUF, sc->bgscan_unref_arg_size);
+	sc->bgscan_unref_arg = NULL;
+	sc->bgscan_unref_arg_size = 0;
+
+	if (was_running && ic->ic_state != IEEE80211_S_INIT) {
+		sc->ns_nstate = IEEE80211_S_INIT;
+		sc->ns_arg = -1; /* do not send management frames */
+		refcnt_init(&sc->task_refs);
+		refcnt_take(&sc->task_refs);
+		clear_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
+		qwx_newstate_task(sc);
+		set_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
+		if (ic->ic_state != IEEE80211_S_INIT) {
+			task_del(systq, &sc->init_task);
+			sc->sc_newstate(ic, IEEE80211_S_INIT, -1);
+		}
+		refcnt_finalize(&sc->task_refs, "qwxstop");
+		qwx_free_peers(sc);
+		sc->bss_peer_id = HAL_INVALID_PEERID;
+	}
+
+	sc->sc_flags &= ~QWX_FLAG_ROAMING;
+	sc->scan.state = ATH11K_SCAN_IDLE;
+	sc->vdev_id_11d_scan = QWX_11D_INVALID_VDEV_ID;
+	refcnt_init(&sc->task_refs);	/* as qwx_init: the next interface up starts from here */
+	clear_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
+	qwx_vif_purge(sc);
+}
+#endif /* __APPLE__ */
+
 void
 qwx_stop(struct ifnet *ifp)
 {
@@ -440,6 +514,13 @@ qwx_stop(struct ifnet *ifp)
 
 	rw_assert_wrlock(&sc->ioctl_rwl);
 
+#ifdef __APPLE__
+	if (sc->macos_fw_up) {
+		qwx_macos_soft_stop(sc);
+		splx(s);
+		return;
+	}
+#endif
 	was_running = (ifp->if_flags & IFF_RUNNING) != 0;
 	if (was_running && ic->ic_opmode == IEEE80211_M_STA &&
 	    ic->ic_state == IEEE80211_S_RUN &&
@@ -27576,10 +27657,15 @@ qwx_attach(struct qwx_softc *sc)
 	}
 
 #ifdef __APPLE__
-	if (!qwz_stage_ok(15, "power down after the first start (core deinit)")) {
-		qwz_stage_set_parked();	/* park: this teardown of a started firmware is suspect */
-		return;
-	}
+	/*
+	 * Linux model: keep the firmware running until the driver goes away,
+	 * as ath11k does. Powering it down here (qwx_core_deinit) froze the
+	 * QCA6390 machine (qwz_stage=15), and the interface start would then
+	 * boot the firmware a second time.
+	 */
+	(void)qwz_stage_ok(15, "keep the firmware running after attach (Linux model)");
+	sc->macos_fw_up = 1;
+	return;
 #endif
 	/* Turn device off until interface comes up. */
 	qwx_core_deinit(sc);

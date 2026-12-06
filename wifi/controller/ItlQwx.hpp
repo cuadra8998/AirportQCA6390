@@ -98,6 +98,8 @@ private:
 	bool shutdown;		/* shutdownHardware() ran: the chip is already off */
 	bool wakeNeeded;	/* the chip was powered down for sleep: full re-init on wake */
 	bool busResetNext;	/* requestBusReset(): the next wakeHardware() also does an SBR */
+	bool fwLost;		/* slept with the firmware kept up (Linux model): it lost power; a restart is needed */
+	bool leaked;		/* detached with the firmware running: its memory was left allocated */
 	char fwVersion[64];
 
 	/* System sleep/wake: PCI config saved at sleep, restored on wake (as ItlQwz). */

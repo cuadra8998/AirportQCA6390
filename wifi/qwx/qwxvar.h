@@ -1888,6 +1888,16 @@ struct qwx_softc {
 	size_t bgscan_unref_arg_size;
 
 	int			attached;
+#ifdef __APPLE__
+	/*
+	 * Linux model (macOS): the firmware boots once at attach and stays up;
+	 * interface up/down only start and stop the interface (qwx_init /
+	 * qwx_stop). macos_vif_up: qwx_mac_start() created the vdev, which qwx
+	 * cannot delete (qwx_mac_vdev_delete is not implemented).
+	 */
+	int			macos_fw_up;
+	int			macos_vif_up;
+#endif
 	struct {
 		u_char *data;
 		size_t size;

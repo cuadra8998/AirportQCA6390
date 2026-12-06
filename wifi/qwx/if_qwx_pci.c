@@ -4441,6 +4441,24 @@ qwx_pci_macos_detach(struct qwx_softc *sc)
 	free(psc, M_DEVBUF, sizeof(*psc));
 }
 
+/*
+ * Linux model: the firmware stays up, but the driver stops listening (system
+ * shutdown, sleep, detach): interrupts off in software, MSI off at the
+ * device, and the handler returns at once. No register write to the chip.
+ */
+void
+qwx_pci_macos_quiesce(struct qwx_softc *sc)
+{
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)sc;
+
+	if (psc->sc_powered_down)
+		return;
+	sc->ops.irq_disable(sc);
+	qwx_pcic_ce_irqs_disable(sc);
+	qwx_pci_msi_disable(sc);
+	psc->sc_powered_down = 1;
+}
+
 /* Firmware-visible state for the HAL's sleep path. */
 int
 qwx_pci_macos_powered_down(struct qwx_softc *sc)

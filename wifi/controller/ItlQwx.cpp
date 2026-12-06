@@ -30,6 +30,7 @@ int	qwx_pci_macos_attach(struct qwx_softc *, struct pci_attach_args *);
 void	qwx_pci_macos_detach(struct qwx_softc *);
 void	qwx_pci_macos_free(struct qwx_softc *);
 void	qwx_pci_macos_quiesced_detach(struct qwx_softc *);
+void	qwx_pci_macos_quiesce(struct qwx_softc *);
 /* qwx.c */
 int	qwx_init(struct _ifnet *);
 void	qwx_stop(struct _ifnet *);
@@ -201,8 +202,15 @@ ItlQwx::detachGated(OSObject *, void *arg0, void *, void *, void *)
 	ItlQwx *that = (ItlQwx *)arg0;
 
 	QWXLOG("detach: attached %d shutdown %d parked %d", that->attached, that->shutdown, qwz_stage_parked());
-	if (qwz_stage_parked()) {
-		/* Freeing anything the running firmware may DMA into is what parking avoids: leak it. */
+	if (qwz_stage_parked() || (that->sc != NULL && that->sc->macos_fw_up)) {
+		/*
+		 * Parked, or the firmware is kept up (Linux model): freeing anything
+		 * it may DMA into is what this avoids. Stop listening and leak it;
+		 * the next boot resets the chip (qwx_pci_power_up).
+		 */
+		if (that->sc != NULL && !qwz_stage_parked())
+			qwx_pci_macos_quiesce(that->sc);
+		that->leaked = true;
 		that->sc = NULL;
 		that->attached = false;
 		return kIOReturnSuccess;
@@ -226,8 +234,8 @@ ItlQwx::detach(IOPCIDevice *device)
 {
 	if (qwx_hal_gate != NULL)
 		qwx_hal_gate->runAction(detachGated, this);
-	/* Parked: the bounce pools hold the firmware's CE rx buffers; qwz_compat_fini would free them. */
-	if (!qwz_stage_parked())
+	/* Parked or left running: the bounce pools hold the firmware's CE rx buffers; qwz_compat_fini would free them. */
+	if (!qwz_stage_parked() && !leaked)
 		qwz_compat_fini();
 }
 
@@ -261,10 +269,14 @@ ItlQwx::shutdownGated(OSObject *, void *arg0, void *, void *, void *)
 	if (!locked)
 		qwz_logc("qwx: shutdown: the ioctl lock stayed busy: stopping without it\n");
 	qwx_hal_stop(that->sc);
+	if (that->sc->macos_fw_up)
+		qwx_pci_macos_quiesce(that->sc);	/* firmware left up; the next boot resets the chip */
 	if (locked)
 		rw_exit(&that->sc->ioctl_rwl);
 	that->shutdown = true;
-	qwz_logc("qwx: chip powered down for system shutdown\n");
+	qwz_logc(that->sc->macos_fw_up ?
+	    "qwx: shutdown: interface stopped, interrupts off, firmware left running (power off before booting another OS)\n" :
+	    "qwx: chip powered down for system shutdown\n");
 	return kIOReturnSuccess;
 }
 
@@ -283,6 +295,10 @@ ItlQwx::enableGated(OSObject *, void *arg0, void *, void *, void *)
 	struct _ifnet *ifp = &that->sc->sc_ic.ic_if;
 	int err = 0;
 
+	if (that->fwLost) {
+		QWXLOG("enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi");
+		return kIOReturnError;
+	}
 	/* What qwx_ioctl(SIOCSIFFLAGS) does when the interface goes up. */
 	if (rw_enter_write(&that->sc->ioctl_rwl) != 0) {
 		QWXLOG("enable: the ioctl lock stayed busy");
@@ -291,7 +307,7 @@ ItlQwx::enableGated(OSObject *, void *arg0, void *, void *, void *)
 	ifp->if_flags |= IFF_UP;
 	if (!(ifp->if_flags & IFF_RUNNING)) {
 		err = qwx_init(ifp);
-		if (err && !qwz_stage_parked()) {
+		if (err && !qwz_stage_parked() && !that->sc->macos_fw_up) {
 			/* As qwx_attach on macOS: never leave a half-started firmware running. */
 			that->sc->ops.irq_disable(that->sc);
 			that->sc->ops.power_down(that->sc);
@@ -388,7 +404,12 @@ ItlQwx::sleepGated(OSObject *, void *arg0, void *, void *, void *)
 
 	if (!locked)
 		qwz_log("qwx: pm: sleep: the ioctl lock stayed busy: stopping without it\n");
-	qwx_hal_stop(that->sc);		/* firmware stop, MHI stop, SoC reset */
+	qwx_hal_stop(that->sc);		/* firmware stop, MHI stop, SoC reset (soft stop when kept up) */
+	if (that->sc->macos_fw_up) {
+		/* The firmware loses power in S3, and its teardown is not usable yet: Wi-Fi needs a restart after wake. */
+		qwx_pci_macos_quiesce(that->sc);
+		that->fwLost = true;
+	}
 	if (locked)
 		rw_exit(&that->sc->ioctl_rwl);
 	return kIOReturnSuccess;
