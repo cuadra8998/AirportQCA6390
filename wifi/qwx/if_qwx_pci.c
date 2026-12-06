@@ -322,6 +322,8 @@ struct qwx_pci_softc {
 	uint32_t		sc_ia_dp;		/* runs where a DP ring group had work */
 	uint32_t		sc_ia_total;		/* handler runs since attach */
 	int			sc_ia_tripped;		/* the storm guard turned MSI off */
+	qwz_timeout_t		sc_poll_to;		/* poll mode: runs qwx_pci_intr every QWX_POLL_MS */
+	int			sc_polling;
 #endif
 	int			sc_msi_off;
 	pcireg_t		sc_msi_cap;
@@ -4559,6 +4561,48 @@ qwx_pci_macos_quiesce(struct qwx_softc *sc)
 	qwx_pcic_ce_irqs_disable(sc);
 	qwx_pci_msi_disable(sc);
 	psc->sc_powered_down = 1;
+	if (psc->sc_polling) {
+		timeout_del(&psc->sc_poll_to);
+		psc->sc_polling = 0;
+	}
+}
+
+/*
+ * Poll mode (experiment, macOS): from pdev create on, MSI is turned off at
+ * the device and the same interrupt handler runs from a timer every
+ * QWX_POLL_MS on the workloop (gated, as the interrupt action). Firmware
+ * up with MSI on froze the machine even with every source serviced; with
+ * MSI off (parked) it never did. qwx_poll=0 in boot-args keeps MSI.
+ */
+#define QWX_POLL_MS	5
+
+static void
+qwx_pci_poll_tick(void *arg)
+{
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)arg;
+
+	if (!psc->sc_polling || psc->sc_powered_down)
+		return;
+	qwx_pci_intr(psc);
+	if (psc->sc_polling && !psc->sc_powered_down)
+		timeout_add_msec(&psc->sc_poll_to, QWX_POLL_MS);
+}
+
+void
+qwx_pci_macos_poll_start(struct qwx_softc *sc)
+{
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)sc;
+	int poll = 1;
+
+	PE_parse_boot_argn("qwx_poll", &poll, sizeof(poll));
+	if (!poll || psc->sc_polling || psc->sc_powered_down)
+		return;
+	qwx_pci_msi_disable(sc);
+	timeout_set(&psc->sc_poll_to, qwx_pci_poll_tick, psc);
+	psc->sc_polling = 1;
+	timeout_add_msec(&psc->sc_poll_to, QWX_POLL_MS);
+	printf("%s: poll mode: MSI off, handler every %d ms (qwx_poll=0 keeps MSI)\n",
+	    sc->sc_dev.dv_xname, QWX_POLL_MS);
 }
 
 /* Firmware-visible state for the HAL's sleep path. */

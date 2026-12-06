@@ -94,6 +94,7 @@ hweight8(uint8_t x)
 #ifdef __APPLE__
 /* itl80211 defines this in ieee80211_node.c without a header prototype. */
 void ieee80211_node_switch_bss(struct ieee80211com *, struct ieee80211_node *);
+void qwx_pci_macos_poll_start(struct qwx_softc *);	/* if_qwx_pci.c */
 #endif
 
 #ifdef QWX_DEBUG
@@ -21298,8 +21299,10 @@ qwx_core_qmi_firmware_ready(struct qwx_softc *sc)
 	 * use: rings left unserviced after pdev create kept re-raising it, and
 	 * the machine froze whenever the firmware stayed up with MSI on.
 	 */
-	if (!test_bit(ATH11K_FLAG_MULTI_MSI_VECTORS, sc->sc_flags))
+	if (!test_bit(ATH11K_FLAG_MULTI_MSI_VECTORS, sc->sc_flags)) {
 		sc->ops.irq_enable(sc);
+		qwx_pci_macos_poll_start(sc);	/* experiment: MSI off, timer-driven handler */
+	}
 #endif
 
 #if 0
