@@ -1129,6 +1129,9 @@ unsupported_wcn6855_soc:
 	ieee80211_media_init(ifp);
 
 	ic->ic_node_alloc = qwx_node_alloc;
+#ifdef __APPLE__
+	ic->ic_node_free = qwx_node_free;	/* the compat allocator's free, sized (see qwx.c) */
+#endif
 
 	/* Override 802.11 state transition machine. */
 	sc->sc_newstate = ic->ic_newstate;

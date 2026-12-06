@@ -1897,6 +1897,8 @@ struct qwx_softc {
 	 */
 	int			macos_fw_up;
 	int			macos_vif_up;
+	uint8_t			macos_vif_addr[IEEE80211_ADDR_LEN];	/* the address the vdev was created with */
+	int			macos_vdev_delete_done;
 #endif
 	struct {
 		u_char *data;
@@ -2059,6 +2061,9 @@ struct qwx_node {
 };
 
 struct ieee80211_node *qwx_node_alloc(struct ieee80211com *);
+#ifdef __APPLE__
+void	qwx_node_free(struct ieee80211com *, struct ieee80211_node *);
+#endif
 int	qwx_set_key(struct ieee80211com *, struct ieee80211_node *,
     struct ieee80211_key *);
 void	qwx_delete_key(struct ieee80211com *, struct ieee80211_node *,

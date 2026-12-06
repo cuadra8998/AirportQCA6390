@@ -95,6 +95,8 @@ hweight8(uint8_t x)
 /* itl80211 defines this in ieee80211_node.c without a header prototype. */
 void ieee80211_node_switch_bss(struct ieee80211com *, struct ieee80211_node *);
 void qwx_pci_macos_poll_start(struct qwx_softc *);	/* if_qwx_pci.c */
+void qwx_mac_vdev_delete(struct qwx_softc *, struct qwx_vif *);
+int qwx_mac_op_add_interface(struct qwx_pdev *);
 #endif
 
 #ifdef QWX_DEBUG
@@ -172,6 +174,21 @@ qwx_node_alloc(struct ieee80211com *ic)
 	return (struct ieee80211_node *)nq;
 }
 
+#ifdef __APPLE__
+/*
+ * qwx_node_alloc() allocates with the compat malloc (sized, qwz_malloc);
+ * itl80211's default ic_node_free frees with its own allocator, and macOS
+ * panicked in IOFree/kfree_ext whenever net80211 freed a node (seen at
+ * shutdown: ieee80211_free_allnodes). Free it where it came from, as qwz does.
+ */
+void
+qwx_node_free(struct ieee80211com *ic, struct ieee80211_node *ni)
+{
+	ieee80211_node_cleanup(ic, ni);
+	free(ni, M_DEVBUF, sizeof(struct qwx_node));
+}
+#endif
+
 void
 qwx_node_clear_peer_id(struct qwx_softc *sc, struct ath11k_peer *peer)
 {
@@ -210,8 +227,43 @@ qwx_free_peers(struct qwx_softc *sc)
 	}
 }
 
+#ifdef AIRPORT_WCL
+static int qwx_init_impl(struct ifnet *);
+
+/*
+ * The native Wi-Fi layer (AirportQCA6390) learns the adapter's state from
+ * these events, as with qwz: resetting, then ready or gone. It holds a join
+ * that follows a private-address change until DRIVER_READY; without the
+ * events, macOS never sent the join (first Recovery boot with networks).
+ */
 int
 qwx_init(struct ifnet *ifp)
+{
+	struct qwx_softc *sc = (struct qwx_softc *)ifp->if_softc;
+	struct ieee80211com *ic = &sc->sc_ic;
+	int rv;
+
+	if (ic->ic_event_handler)
+		ic->ic_event_handler(ic, IEEE80211_EVT_DRIVER_RESET_BEGIN, NULL);
+	rv = qwx_init_impl(ifp);
+	if (ic->ic_event_handler)
+		ic->ic_event_handler(ic, rv ? IEEE80211_EVT_DRIVER_STOPPED :
+		    IEEE80211_EVT_DRIVER_READY, NULL);
+	if (rv) {
+		printf("%s: init failed: %d\n", sc->sc_dev.dv_xname, rv);
+		if (ic->ic_event_handler)
+			ic->ic_event_handler(ic, IEEE80211_EVT_DRIVER_INIT_FAILED,
+			    (void *)(uintptr_t)rv);
+	}
+	return rv;
+}
+
+static int
+qwx_init_impl(struct ifnet *ifp)
+#else
+int
+qwx_init(struct ifnet *ifp)
+#endif
 {
 	int error;
 	struct qwx_softc *sc = (struct qwx_softc *)(ifp->if_softc);
@@ -323,6 +375,26 @@ macos_fw_running:
 		}
 #endif
 #ifdef __APPLE__
+		/*
+		 * macOS applies a private Wi-Fi address with an interface
+		 * down/up. The vdev carries the address it was created with,
+		 * so recreate it with the new one, as mac80211 does (remove +
+		 * add interface).
+		 */
+		if (sc->macos_vif_up &&
+		    !IEEE80211_ADDR_EQ(sc->macos_vif_addr, ic->ic_myaddr)) {
+			printf("%s: address changed: recreating the vdev\n",
+			    sc->sc_dev.dv_xname);
+			qwx_mac_vdev_delete(sc, &sc->sc_vif);
+			error = qwx_mac_op_add_interface(&sc->pdevs[0]);
+			if (error) {
+				printf("%s: vdev re-create failed: %d\n",
+				    sc->sc_dev.dv_xname, error);
+				splx(s);
+				return error;
+			}
+			IEEE80211_ADDR_COPY(sc->macos_vif_addr, ic->ic_myaddr);
+		}
 		if (!sc->macos_vif_up) {
 #endif
 		error = qwx_mac_start(sc);
@@ -332,6 +404,7 @@ macos_fw_running:
 		}
 #ifdef __APPLE__
 			sc->macos_vif_up = 1;
+			IEEE80211_ADDR_COPY(sc->macos_vif_addr, ic->ic_myaddr);
 		}
 #endif
 
@@ -502,6 +575,17 @@ qwx_macos_soft_stop(struct qwx_softc *sc)
 	refcnt_init(&sc->task_refs);	/* as qwx_init: the next interface up starts from here */
 	clear_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
 	qwx_vif_purge(sc);
+#ifdef AIRPORT_WCL
+	/* As qwz_stop: a stopped firmware scan cannot deliver its completion event. */
+	ic->ic_flags &= ~(IEEE80211_F_BGSCAN | IEEE80211_F_ASCAN);
+	ic->ic_wcl_scan_requested = false;
+	ic->ic_wcl_scan_active = false;
+	ic->ic_wcl_scan_ssid_length = 0;
+	ic->ic_wcl_scan_ssid_count = 0;
+	ic->ic_wcl_scan_idle = false;
+	if (ic->ic_event_handler)
+		ic->ic_event_handler(ic, IEEE80211_EVT_DRIVER_STOPPED, NULL);
+#endif
 }
 #endif /* __APPLE__ */
 
@@ -14311,6 +14395,13 @@ qwx_wmi_tlv_op_rx(struct qwx_softc *sc, struct mbuf *m)
 	case WMI_PEER_DELETE_RESP_EVENTID:
 		qwx_peer_delete_resp_event(sc, m);
 		break;
+#ifdef __APPLE__
+	case WMI_VDEV_DELETE_RESP_EVENTID:
+		/* One vdev is deleted at a time (qwx_mac_vdev_delete): no need to parse the id. */
+		sc->macos_vdev_delete_done = 1;
+		wakeup(&sc->macos_vdev_delete_done);
+		break;
+#endif
 	case WMI_VDEV_START_RESP_EVENTID:
 		qwx_vdev_start_resp_event(sc, m);
 		break;
@@ -24072,10 +24163,74 @@ qwx_mac_op_update_vif_offload(struct qwx_softc *sc, struct qwx_pdev *pdev,
 	return 0;
 }
 
+#ifdef __APPLE__
+int
+qwx_wmi_vdev_delete(struct qwx_softc *sc, uint32_t vdev_id, uint8_t pdev_id)
+{
+	struct qwx_pdev_wmi *wmi = &sc->wmi.wmi[pdev_id];
+	struct wmi_vdev_delete_cmd *cmd;
+	struct mbuf *m;
+	int ret;
+
+	m = qwx_wmi_alloc_mbuf(sizeof(*cmd));
+	if (!m)
+		return ENOMEM;
+
+	cmd = (struct wmi_vdev_delete_cmd *)(mtod(m, uint8_t *) +
+	    sizeof(struct ath11k_htc_hdr) + sizeof(struct wmi_cmd_hdr));
+
+	cmd->tlv_header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_VDEV_DELETE_CMD) |
+	    FIELD_PREP(WMI_TLV_LEN, sizeof(*cmd) - TLV_HDR_SIZE);
+	cmd->vdev_id = vdev_id;
+
+	ret = qwx_wmi_cmd_send(wmi, m, WMI_VDEV_DELETE_CMDID);
+	if (ret) {
+		if (ret != ESHUTDOWN)
+			printf("%s: failed to submit WMI_VDEV_DELETE cmd\n",
+			    sc->sc_dev.dv_xname);
+		m_freem(m);
+		return ret;
+	}
+	return 0;
+}
+#endif
+
+/*
+ * macOS: implemented after ath11k_mac_vdev_delete (WMI vdev delete, wait for
+ * the response, release the vdev id). Upstream qwx never deletes a vdev: it
+ * resets the whole firmware instead, which the macOS port avoids.
+ */
 void
 qwx_mac_vdev_delete(struct qwx_softc *sc, struct qwx_vif *arvif)
 {
+#ifdef __APPLE__
+	struct qwx_pdev *pdev = &sc->pdevs[0];
+	int ret;
+
+	if ((sc->allocated_vdev_map & (1U << arvif->vdev_id)) == 0)
+		return;
+	sc->macos_vdev_delete_done = 0;
+	ret = qwx_wmi_vdev_delete(sc, arvif->vdev_id, pdev->pdev_id);
+	if (ret) {
+		printf("%s: failed to delete vdev %d: %d\n",
+		    sc->sc_dev.dv_xname, arvif->vdev_id, ret);
+		return;
+	}
+	while (!sc->macos_vdev_delete_done) {
+		if (tsleep_nsec(&sc->macos_vdev_delete_done, 0, "qwxvdel",
+		    SEC_TO_NSEC(3))) {
+			printf("%s: vdev %d delete response timeout\n",
+			    sc->sc_dev.dv_xname, arvif->vdev_id);
+			break;
+		}
+	}
+	sc->allocated_vdev_map &= ~(1U << arvif->vdev_id);
+	sc->free_vdev_map |= 1U << arvif->vdev_id;
+	if (sc->num_created_vdevs > 0)
+		sc->num_created_vdevs--;
+#else
 	printf("%s: not implemented\n", __func__);
+#endif
 }
 
 int
