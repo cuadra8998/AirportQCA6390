@@ -217,6 +217,17 @@ qwx_init(struct ifnet *ifp)
 	struct ieee80211com *ic = &sc->sc_ic;
 	int s = splnet();
 
+#ifdef __APPLE__
+	/*
+	 * Interface up after attach powered the chip down: the firmware boots
+	 * a second time. The chip is off here, so a refusal needs no teardown.
+	 */
+	if ((ifp->if_flags & IFF_UP) &&
+	    !qwz_stage_ok(16, "interface up: boot the firmware again")) {
+		splx(s);
+		return EIO;
+	}
+#endif
 	sc->fw_mode = ATH11K_FIRMWARE_MODE_NORMAL;
 	/*
 	 * There are several known hardware/software crypto issues
@@ -299,7 +310,7 @@ qwx_init(struct ifnet *ifp)
 
 	if (ifp->if_flags & IFF_UP) {
 #ifdef __APPLE__
-		if (!qwz_stage_ok(16, "interface start (MAC start, interrupts on, first scan)")) {
+		if (!qwz_stage_ok(17, "interface start (MAC start, interrupts on, first scan)")) {
 			qwz_stage_set_parked();	/* as stage 14: no teardown */
 			splx(s);
 			return QWZ_EPARKED;
