@@ -17688,6 +17688,19 @@ qwx_dp_rx_h_ppdu(struct qwx_softc *sc, struct hal_rx_desc *rx_desc,
 	rxi->rxi_chan = channel_num;
 
 	qwx_dp_rx_h_rate(sc, rx_desc, rxi);
+#ifdef __APPLE__
+	{
+		uint8_t t = qwx_dp_rx_h_msdu_start_pkt_type(sc, rx_desc);
+		uint8_t mcs = qwx_dp_rx_h_msdu_start_rate_mcs(sc, rx_desc);
+		uint8_t nss = qwx_dp_rx_h_msdu_start_nss(sc, rx_desc);
+		uint8_t bw = qwx_dp_rx_h_msdu_start_rx_bw(sc, rx_desc);
+
+		sc->macos_rxr_type[MIN(t, 4)]++;
+		sc->macos_rxr_mcs[MIN(mcs, 11)]++;
+		sc->macos_rxr_nss[MIN(nss, 3)]++;
+		sc->macos_rxr_bw[MIN(bw, 3)]++;
+	}
+#endif
 }
 
 int
@@ -19248,6 +19261,21 @@ qwx_dp_service_srng(struct qwx_softc *sc, int grp_id)
 				    sc->macos_tx_sent, sc->macos_tx_full, sc->macos_tx_done,
 				    sc->macos_tx_notacked, sc->macos_tx_err,
 				    sc->macos_rx_delivered, sc->macos_rx_dropped);
+			if (sc->macos_rxr_type[0] + sc->macos_rxr_type[1] + sc->macos_rxr_type[2] +
+			    sc->macos_rxr_type[3] + sc->macos_rxr_type[4]) {
+				uint32_t *mc = sc->macos_rxr_mcs;
+
+				printf("%s: rx rates in 5 s: 11a %u 11b %u HT %u VHT %u HE %u | mcs0-11 %u %u %u %u %u %u %u %u %u %u %u %u | nss-field %u %u %u %u | bw 20/40/80/160 %u %u %u %u\n",
+				    sc->sc_dev.dv_xname, sc->macos_rxr_type[0], sc->macos_rxr_type[1],
+				    sc->macos_rxr_type[2], sc->macos_rxr_type[3], sc->macos_rxr_type[4],
+				    mc[0], mc[1], mc[2], mc[3], mc[4], mc[5], mc[6], mc[7], mc[8], mc[9], mc[10], mc[11],
+				    sc->macos_rxr_nss[0], sc->macos_rxr_nss[1], sc->macos_rxr_nss[2], sc->macos_rxr_nss[3],
+				    sc->macos_rxr_bw[0], sc->macos_rxr_bw[1], sc->macos_rxr_bw[2], sc->macos_rxr_bw[3]);
+				memset(sc->macos_rxr_type, 0, sizeof(sc->macos_rxr_type));
+				memset(sc->macos_rxr_mcs, 0, sizeof(sc->macos_rxr_mcs));
+				memset(sc->macos_rxr_nss, 0, sizeof(sc->macos_rxr_nss));
+				memset(sc->macos_rxr_bw, 0, sizeof(sc->macos_rxr_bw));
+			}
 			c_rx = c_err = c_wbm = c_dmaerr = 0;
 			c_ns = now;
 		}

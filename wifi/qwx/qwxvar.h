@@ -1909,6 +1909,8 @@ struct qwx_softc {
 	/* WMI events by id since the last ring report (idle-crash hunt). */
 	uint32_t		macos_wmi_ev_id[12], macos_wmi_ev_cnt[12], macos_wmi_ev_other;
 	uint32_t		macos_ring_reports;
+	/* rx PHY rates since the last 5 s dp line: by packet type (11a, 11b, HT, VHT, HE), MCS, NSS, width. */
+	uint32_t		macos_rxr_type[5], macos_rxr_mcs[12], macos_rxr_nss[4], macos_rxr_bw[4];
 #endif
 	struct {
 		u_char *data;
