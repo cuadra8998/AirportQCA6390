@@ -18761,6 +18761,20 @@ qwx_dp_rx_alloc_mon_status_buf(struct qwx_softc *sc,
 	const size_t size = DP_RX_BUFFER_SIZE;
 	int ret, idx;
 
+#ifdef __APPLE__
+	/*
+	 * The rxdma buffer rings are freed on firmware crash and on interface
+	 * teardown while this interrupt path can still be running. After
+	 * qwx_dp_rxdma_buf_ring_free() rx_data is NULL, bufs_max is 0 and
+	 * freemap is all-free, so qwx_next_free_rxbuf_idx() returns 0 and the
+	 * rx_data->m test below reads address zero. Mirror the guard in
+	 * qwx_dp_rxbufs_replenish().
+	 */
+	if (rx_ring->rx_data == NULL || rx_ring->bufs_max == 0 ||
+	    sc->macos_fw_crashed ||
+	    test_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags))
+		return NULL;
+#endif
 	m = m_gethdr(M_DONTWAIT, MT_DATA);
 	if (m == NULL)
 		return NULL;
@@ -18782,6 +18796,10 @@ qwx_dp_rx_alloc_mon_status_buf(struct qwx_softc *sc,
 		goto fail_free_mbuf;
 
 	KASSERT(rx_data->map);
+#ifdef __APPLE__
+	if (rx_data->map == NULL)	/* KASSERT compiles out in release */
+		goto fail_free_mbuf;
+#endif
 
 	ret = bus_dmamap_load_mbuf(sc->sc_dmat, rx_data->map, m,
 	    BUS_DMA_READ | BUS_DMA_NOWAIT);
@@ -18827,6 +18845,11 @@ qwx_dp_rx_reap_mon_status_ring(struct qwx_softc *sc, int mac_id,
 	    mac_id);
 	rx_ring = &dp->rx_mon_status_refill_ring[srng_id];
 
+#ifdef __APPLE__
+	/* Nothing to reap or refill once the ring has been torn down. */
+	if (!purge && (rx_ring->rx_data == NULL || rx_ring->bufs_max == 0))
+		return 0;
+#endif
 	srng = &sc->hal.srng_list[rx_ring->refill_buf_ring.ring_id];
 #ifdef notyet
 	spin_lock_bh(&srng->lock);
