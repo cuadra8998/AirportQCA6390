@@ -44,5 +44,8 @@ sub(r"host_mem_chunks = \(\(uint8_t \*\)ptr\) \+ TLV_HDR_SIZE;",
     "host_mem_chunks = (struct wlan_host_mem_chunk *)(((uint8_t *)ptr) + TLV_HDR_SIZE);")
 sub(r"mtod\(m, uint8_t \*\) \+ 2, mtod\(m, void \*\),(\s*)\(void \*\)qos_ctl - mtod\(m, void \*\)\)",
     r"mtod(m, uint8_t *) + 2, mtod(m, void *),\1(uint8_t *)qos_ctl - mtod(m, uint8_t *))")
+# if_qwx_pci.c
+sub(r"QWX_DMA_KVA\(\(uint8_t \*\)\((\w+->dmamem)\)\) \+ offset", r"(uint8_t *)QWX_DMA_KVA(\1) + offset")
+sub(r'(qwx_pcic_get_user_msi_vector\(sc, "CE", )&msi_data_count,', r"\1(int *)&msi_data_count,")
 open(fn, "w").write(t)
 print(f"{fn}: {n} fixups")

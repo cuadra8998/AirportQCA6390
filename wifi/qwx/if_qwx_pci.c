@@ -51,6 +51,10 @@
  */
 
 #include "qwz_compat.h"	/* macOS: replaces the OpenBSD kernel headers (shared with qwz) */
+/* macOS: from OpenBSD pcidevs.h (qwz_compat.h has the vendor) */
+#define PCI_PRODUCT_QUALCOMM_QCA6390	0x1101
+#define PCI_PRODUCT_QUALCOMM_QCNFA765	0x1103
+#define PCI_PRODUCT_QUALCOMM_QCN9074	0x1104
 
 /* XXX linux porting goo */
 #ifdef __LP64__
@@ -479,6 +483,7 @@ static const struct qwx_pci_ops qwx_pci_ops_qcn9074 = {
 	.alloc_xfer_rings = qwx_pci_alloc_xfer_rings_qcn9074,
 };
 
+#ifndef __APPLE__	/* macOS: IOKit matches the device from Info.plist */
 const struct cfattach qwx_pci_ca = {
 	sizeof(struct qwx_pci_softc),
 	qwx_pci_match,
@@ -504,6 +509,7 @@ qwx_pci_match(struct device *parent, void *match, void *aux)
 {
 	return pci_matchbyid(aux, qwx_pci_devices, nitems(qwx_pci_devices));
 }
+#endif
 
 void
 qwx_pci_init_qmi_ce_config(struct qwx_softc *sc)
@@ -731,7 +737,7 @@ qwx_pci_attach(struct device *parent, struct device *self, void *aux)
 	struct ieee80211com *ic = &sc->sc_ic;
 	struct ifnet *ifp = &ic->ic_if;
 	uint32_t soc_hw_version_major, soc_hw_version_minor, sub_version;
-	struct pci_attach_args *pa = aux;
+	struct pci_attach_args *pa = (struct pci_attach_args *)(aux);
 	pci_intr_handle_t ih;
 	pcireg_t memtype, reg;
 	const char *intrstr;
@@ -1054,7 +1060,7 @@ unsupported_wcn6855_soc:
 	/* Set device capabilities. */
 	ic->ic_caps =
 	    IEEE80211_C_QOS | IEEE80211_C_TX_AMPDU | /* A-MPDU */
-	    IEEE80211_C_ADDBA_OFFLOAD | /* device sends ADDBA/DELBA frames */
+	    IEEE80211_C_TX_AMPDU_SETUP_IN_HW | /* macOS: itl80211's name for ADDBA_OFFLOAD */
 	    IEEE80211_C_WEP |		/* WEP */
 	    IEEE80211_C_RSN |		/* WPA/RSN */
 	    IEEE80211_C_SCANALL |	/* device scans all channels at once */
@@ -1091,9 +1097,8 @@ unsupported_wcn6855_soc:
 	ifp->if_watchdog = qwx_watchdog;
 	memcpy(ifp->if_xname, sc->sc_dev.dv_xname, IFNAMSIZ);
 	if_attach(ifp);
-	ieee80211_ifattach(ifp);
-	ieee80211_media_init(ifp, ieee80211_media_change,
-	    ieee80211_media_status);
+	ieee80211_ifattach(ifp, pa->pa_controller);	/* macOS: itl80211 signatures */
+	ieee80211_media_init(ifp);
 
 	ic->ic_node_alloc = qwx_node_alloc;
 
@@ -1102,7 +1107,9 @@ unsupported_wcn6855_soc:
 	ic->ic_newstate = qwx_newstate;
 	ic->ic_set_key = qwx_set_key;
 	ic->ic_delete_key = qwx_delete_key;
+#ifndef __APPLE__	/* macOS: itl80211 has no ic_updatechan */
 	ic->ic_updatechan = qwx_updatechan;
+#endif
 #if 0
 	ic->ic_updateprot = qwx_updateprot;
 	ic->ic_updateslot = qwx_updateslot;
@@ -1114,7 +1121,9 @@ unsupported_wcn6855_soc:
 	ic->ic_ampdu_tx_start = qwx_ampdu_tx_start;
 	ic->ic_ampdu_tx_stop = NULL;
 	ic->ic_bgscan_start = qwx_bgscan;
+#ifndef __APPLE__	/* macOS: no ic_bgscan_done; Apple's stack drives roaming (and itl80211 switches BSS on node unref) */
 	ic->ic_bgscan_done = qwx_bgscan_done;
+#endif
 
 	/*
 	 * We cannot read the MAC address without loading the
@@ -1194,7 +1203,7 @@ qwx_pci_detach(struct device *self, int flags)
 void
 qwx_pci_attach_hook(struct device *self)
 {
-	struct qwx_softc *sc = (void *)self;
+	struct qwx_softc *sc = (struct qwx_softc *)((void *)self);
 	int s = splnet();
 
 	qwx_attach(sc);
@@ -1672,7 +1681,7 @@ qwx_pcic_config_irq(struct qwx_softc *sc, struct pci_attach_args *pa)
 	if (!test_bit(ATH11K_FLAG_MULTI_MSI_VECTORS, sc->sc_flags))
 		return 0;
 
-	ret = qwx_pcic_get_user_msi_vector(sc, "CE", &msi_data_count,
+	ret = qwx_pcic_get_user_msi_vector(sc, "CE", (int *)&msi_data_count,
 	    &msi_data_start, &msi_irq_start);
 	if (ret)
 		return ret;
@@ -2643,7 +2652,7 @@ qwx_pci_cmd_ring_get_elem(struct qwx_pci_cmd_ring *ring, uint64_t ptr)
 	if (offset >= ring->size)
 		return NULL;
 
-	return QWX_DMA_KVA(ring->dmamem) + offset;
+	return (uint8_t *)QWX_DMA_KVA(ring->dmamem) + offset;
 }
 
 int
@@ -2688,7 +2697,7 @@ qwx_mhi_send_cmd(struct qwx_pci_softc *psc, uint32_t cmd, uint32_t chan)
 		return 1;
 	}
 
-	e = qwx_pci_cmd_ring_get_elem(ring, ring->wp);
+	e = (struct qwx_mhi_ring_element *)(qwx_pci_cmd_ring_get_elem(ring, ring->wp));
 	if (e == NULL)
 		return 1;
 
@@ -2714,7 +2723,7 @@ qwx_pci_xfer_ring_get_elem(struct qwx_pci_xfer_ring *ring, uint64_t wp)
 	if (offset >= ring->size)
 		return NULL;
 
-	return addr + offset;
+	return ((uint8_t *)addr) + offset;
 }
 
 struct qwx_xfer_data *
@@ -2754,7 +2763,7 @@ qwx_mhi_submit_xfer(struct qwx_softc *sc, struct mbuf *m)
 
 	}
 
-	e = qwx_pci_xfer_ring_get_elem(ring, ring->wp);
+	e = (struct qwx_mhi_ring_element *)(qwx_pci_xfer_ring_get_elem(ring, ring->wp));
 	if (e == NULL)
 		return 1;
 
@@ -2872,7 +2881,7 @@ qwx_mhi_start_channel(struct qwx_pci_softc *psc,
 			struct qwx_xfer_data *xfer;
 			uint64_t paddr;
 
-			e = qwx_pci_xfer_ring_get_elem(ring, wp);
+			e = (struct qwx_mhi_ring_element *)(qwx_pci_xfer_ring_get_elem(ring, wp));
 			xfer = qwx_pci_xfer_ring_get_data(ring, wp);
 			paddr = xfer->map->dm_segs[0].ds_addr;
 
@@ -3444,7 +3453,7 @@ qwx_mhi_fw_load_bhie(struct qwx_pci_softc *psc, uint8_t *data, size_t len)
 
 	/* Create vector which controls chunk-wise DMA copy in hardware. */
 	paddr = QWX_DMA_DVA(psc->amss_data);
-	vec = QWX_DMA_KVA(psc->amss_vec);
+	vec = (struct qwx_dma_vec_entry *)(QWX_DMA_KVA(psc->amss_vec));
 	remain = len;
 	for (i = 0; i < nseg; i++) {
 		vec[i].paddr = paddr;
@@ -3536,7 +3545,7 @@ qwx_rddm_prepare(struct qwx_pci_softc *psc)
 
 	/* Create vector which controls chunk-wise DMA copy from hardware. */
 	paddr = QWX_DMA_DVA(data_adm);
-	vec = QWX_DMA_KVA(vec_adm);
+	vec = (struct qwx_dma_vec_entry *)(QWX_DMA_KVA(vec_adm));
 	remain = len;
 	for (i = 0; i < nseg; i++) {
 		vec[i].paddr = paddr;
@@ -3680,7 +3689,7 @@ qwx_pci_event_ring_get_elem(struct qwx_pci_event_ring *ring, uint64_t rp)
 	if (offset >= ring->size)
 		return NULL;
 
-	return addr + offset;
+	return ((uint8_t *)addr) + offset;
 }
 
 void
@@ -3803,7 +3812,7 @@ qwx_pci_intr_ctrl_event_cmd_complete(struct qwx_pci_softc *psc,
 	uint32_t tre1, chid;
 	size_t i;
 
-	e = qwx_pci_cmd_ring_get_elem(cmd_ring, ptr);
+	e = (struct qwx_mhi_ring_element *)(qwx_pci_cmd_ring_get_elem(cmd_ring, ptr));
 	if (e == NULL)
 		return;
 
@@ -3871,7 +3880,7 @@ qwx_pci_intr_ctrl_event(struct qwx_pci_softc *psc,
 	    0, QWX_DMA_LEN(ring->dmamem), BUS_DMASYNC_POSTREAD);
 
 	while (ring->rp != rp) {
-		e = qwx_pci_event_ring_get_elem(ring, ring->rp);
+		e = (struct qwx_mhi_ring_element *)(qwx_pci_event_ring_get_elem(ring, ring->rp));
 		if (e == NULL)
 			return 0;
 
@@ -3972,7 +3981,7 @@ qwx_pci_intr_data_event_tx(struct qwx_pci_softc *psc, struct qwx_mhi_ring_elemen
 			DNPRINTF(QWX_D_MHI, "%s:%d: ring->rp 0x%llx "
 			    "ring->wp 0x%llx rp 0x%llx\n", __func__,
 			    __LINE__, ring->rp, ring->wp, rp);
-			e = qwx_pci_xfer_ring_get_elem(ring, ring->rp);
+			e = (struct qwx_mhi_ring_element *)(qwx_pci_xfer_ring_get_elem(ring, ring->rp));
 			xfer = qwx_pci_xfer_ring_get_data(ring, ring->rp);
 
 			if (ring->rp == evrp)
@@ -3999,15 +4008,15 @@ qwx_pci_intr_data_event_tx(struct qwx_pci_softc *psc, struct qwx_mhi_ring_elemen
 #endif
 			if (ring->mhi_chan_direction == MHI_CHAN_TYPE_INBOUND) {
 				/* Save m_data as upper layers use m_adj(9) */
-				void *o_data = xfer->m->m_data;
+				void *o_data = mbuf_data(xfer->m);
 
 				/* Pass mbuf to upper layers */
 				qwx_qrtr_recv_msg(sc, xfer->m);
 
 				/* Reset RX mbuf instead of free/alloc */
 				KASSERT(mbuf_next(xfer->m) == NULL);
-				xfer->m->m_data = o_data;
-				M_SETLEN(xfer->m, QWX_PCI_XFER_MAX_DATA_SIZE);
+				mbuf_setdata(xfer->m, o_data,
+				    QWX_PCI_XFER_MAX_DATA_SIZE);
 
 				paddr = xfer->map->dm_segs[0].ds_addr;
 
@@ -4094,7 +4103,7 @@ qwx_pci_intr_data_event(struct qwx_pci_softc *psc,
 	    0, QWX_DMA_LEN(ring->dmamem), BUS_DMASYNC_POSTREAD);
 
 	while (ring->rp != rp) {
-		e = qwx_pci_event_ring_get_elem(ring, ring->rp);
+		e = (struct qwx_mhi_ring_element *)(qwx_pci_event_ring_get_elem(ring, ring->rp));
 		if (e == NULL)
 			return 0;
 
@@ -4143,7 +4152,7 @@ qwx_pci_intr_data_event(struct qwx_pci_softc *psc,
 int
 qwx_pci_intr_mhi_ctrl(void *arg)
 {
-	struct qwx_pci_softc *psc = arg;
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)(arg);
 
 	if (qwx_pci_intr_ctrl_event(psc, &psc->event_rings[0], 0))
 		return 1;
@@ -4154,7 +4163,7 @@ qwx_pci_intr_mhi_ctrl(void *arg)
 int
 qwx_pci_intr_mhi_data(void *arg)
 {
-	struct qwx_pci_softc *psc = arg;
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)(arg);
 
 	if (qwx_pci_intr_data_event(psc, &psc->event_rings[1], 0))
 		return 1;
@@ -4165,8 +4174,8 @@ qwx_pci_intr_mhi_data(void *arg)
 int
 qwx_pci_intr(void *arg)
 {
-	struct qwx_pci_softc *psc = arg;
-	struct qwx_softc *sc = (void *)psc;
+	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)(arg);
+	struct qwx_softc *sc = (struct qwx_softc *)((void *)psc);
 	uint32_t ee, state;
 	int ret = 0;
 
