@@ -115,6 +115,11 @@ ItlQwx::attachGated(OSObject *, void *arg0, void *arg1, void *, void *)
 	if (that->sc == NULL && (that->sc = qwx_pci_macos_alloc()) == NULL)
 		return kIOReturnNoMemory;
 	err = qwx_pci_macos_attach(that->sc, pa);
+	if (err == QWZ_EPARKED) {
+		/* The firmware and its DMA memory stay; the softc is never freed (detachGated). */
+		QWXLOG("parked: the driver stays idle with the firmware running");
+		return kIOReturnError;
+	}
 	if (err) {
 		QWXLOG("attach failed: %d", err);
 		qwx_pci_macos_detach(that->sc);
@@ -143,6 +148,10 @@ ItlQwx::attach(IOPCIDevice *device)
 	PE_parse_boot_argn("qwx_debug", &qwx_debug, sizeof(qwx_debug));
 	QWXLOG("debug build, qwx_debug=0x%x", qwx_debug);
 #endif
+	if (qwz_stage_parked()) {
+		QWXLOG("parked by an earlier attempt; reboot before starting again");
+		return false;
+	}
 	qwz_compat_init();
 	qwz_stage_reset();	/* each attempt starts with a clean limit flag */
 	qwx_hal_gate = getMainCommandGate();
@@ -191,7 +200,13 @@ ItlQwx::detachGated(OSObject *, void *arg0, void *, void *, void *)
 {
 	ItlQwx *that = (ItlQwx *)arg0;
 
-	QWXLOG("detach: attached %d shutdown %d", that->attached, that->shutdown);
+	QWXLOG("detach: attached %d shutdown %d parked %d", that->attached, that->shutdown, qwz_stage_parked());
+	if (qwz_stage_parked()) {
+		/* Freeing anything the running firmware may DMA into is what parking avoids: leak it. */
+		that->sc = NULL;
+		that->attached = false;
+		return kIOReturnSuccess;
+	}
 	if (that->sc != NULL) {
 		if (that->attached && (that->shutdown || that->wakeNeeded))
 			qwx_pci_macos_quiesced_detach(that->sc);	/* chip is off already */
@@ -211,7 +226,9 @@ ItlQwx::detach(IOPCIDevice *device)
 {
 	if (qwx_hal_gate != NULL)
 		qwx_hal_gate->runAction(detachGated, this);
-	qwz_compat_fini();
+	/* Parked: the bounce pools hold the firmware's CE rx buffers; qwz_compat_fini would free them. */
+	if (!qwz_stage_parked())
+		qwz_compat_fini();
 }
 
 void
@@ -274,7 +291,7 @@ ItlQwx::enableGated(OSObject *, void *arg0, void *, void *, void *)
 	ifp->if_flags |= IFF_UP;
 	if (!(ifp->if_flags & IFF_RUNNING)) {
 		err = qwx_init(ifp);
-		if (err) {
+		if (err && !qwz_stage_parked()) {
 			/* As qwx_attach on macOS: never leave a half-started firmware running. */
 			that->sc->ops.irq_disable(that->sc);
 			that->sc->ops.power_down(that->sc);

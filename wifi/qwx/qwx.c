@@ -300,8 +300,9 @@ qwx_init(struct ifnet *ifp)
 	if (ifp->if_flags & IFF_UP) {
 #ifdef __APPLE__
 		if (!qwz_stage_ok(16, "interface start (MAC start, interrupts on, first scan)")) {
+			qwz_stage_set_parked();	/* as stage 14: no teardown */
 			splx(s);
-			return EIO;
+			return QWZ_EPARKED;
 		}
 #endif
 		error = qwx_mac_start(sc);
@@ -21182,8 +21183,13 @@ qwx_core_qmi_firmware_ready(struct qwx_softc *sc)
 
 #ifdef __APPLE__
 	if (!qwz_stage_ok(14, "pdev create (radio, rx rings, regulatory)")) {
-		ret = EIO;
-		goto err_core_stop;
+		/*
+		 * Park, as the WCN7850 port does for its late stages: the
+		 * teardown of a started firmware may itself be what freezes the
+		 * machine, so leave the firmware running and touch nothing.
+		 */
+		qwz_stage_set_parked();
+		return QWZ_EPARKED;
 	}
 #endif
 	ret = qwx_core_pdev_create(sc);
@@ -27543,6 +27549,8 @@ qwx_attach(struct qwx_softc *sc)
 	error = qwx_init(ifp);
 	if (error) {
 #ifdef __APPLE__
+		if (qwz_stage_parked())
+			return;		/* parked: the firmware stays up, untouched */
 		/*
 		 * A failure after the firmware started (e.g. at the HTC/HTT
 		 * connect) left it running with its DMA rings in host memory,
@@ -27556,6 +27564,12 @@ qwx_attach(struct qwx_softc *sc)
 		return;
 	}
 
+#ifdef __APPLE__
+	if (!qwz_stage_ok(15, "power down after the first start (core deinit)")) {
+		qwz_stage_set_parked();	/* park: this teardown of a started firmware is suspect */
+		return;
+	}
+#endif
 	/* Turn device off until interface comes up. */
 	qwx_core_deinit(sc);
 }

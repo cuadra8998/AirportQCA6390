@@ -4399,6 +4399,19 @@ qwx_pci_macos_attach(struct qwx_softc *sc, struct pci_attach_args *pa)
 
 	/* config_mountroot() deferred qwx_attach(): firmware is built in. */
 	qwz_compat_run_mountroot();
+	if (qwz_stage_parked()) {
+		/*
+		 * Parked at a late stage: the firmware keeps running and keeps
+		 * its memory (nothing is freed, ever). Stop its interrupts from
+		 * reaching the driver: MSI off at the device, and the handler
+		 * returns at once (sc_powered_down).
+		 */
+		qwx_pci_msi_disable(sc);
+		((struct qwx_pci_softc *)sc)->sc_powered_down = 1;
+		printf("%s: parked: firmware left running, interrupts off; reboot before the next attempt\n",
+		    sc->sc_dev.dv_xname);
+		return QWZ_EPARKED;
+	}
 	if (IEEE80211_ADDR_EQ(ic->ic_myaddr, etheranyaddr)) {
 		printf("%s: firmware did not report a MAC address\n",
 		    sc->sc_dev.dv_xname);
