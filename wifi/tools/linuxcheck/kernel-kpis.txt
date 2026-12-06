@@ -1,0 +1,21 @@
+# Symbols that project sources declare themselves but the kernel or Apple's
+# IO80211/Skywalk kexts provide at load time (linkcheck.py treats them as resolved).
+__sync_add_and_fetch_4
+ifnet_allocate_extended
+ifnet_set_eflags
+ifnet_eflags
+ifnet_set_delegate
+convertApple80211IOCTLToString	# IO80211Family
+qwz_vif_mgmt_frame_pool		# IO80211VirtualInterface, asm-labelled
+qwz_vif_bpf_tap_input		# IO80211VirtualInterface, asm-labelled
+itlNativeAWDLProtocolVtable	# AWDLBuildGuard.cpp anchors (asm-labelled Apple symbols)
+itlAnchorAWDLProtocolD1
+itlAnchorWakeFlags
+itlAnchorInterfaceCCA
+itlAnchorStatsDump
+itlAnchorSyncDPSStats
+itlAnchorVirtualInit
+itlAnchorReserved15
+itlAnchorPureVirtual
+qwz_fw_table			# generated: firmware*/FwBinary.cpp (fetch-firmware.sh)
+qwz_fw_count

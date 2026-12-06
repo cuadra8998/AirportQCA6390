@@ -77,27 +77,31 @@ base = ["-target", "x86_64-apple-macos13.0", "-fapple-kext", "-mkernel", "-nostd
         '-DITLWM_VERSION="check"', '-DGIT_COMMIT="none"', '-DQWZMAC_VERSION="check"',
         "-x", "c++", "-std=gnu++14", "-fno-rtti", "-fno-exceptions", "-fno-builtin", "-fno-common",
         "-Wno-everything", "-ferror-limit=0", "-fsyntax-only"]
-extra = [a for a in sys.argv[1:] if a.startswith("-")]
-srcs = [a for a in sys.argv[1:] if not a.startswith("-")]
-idx = lib.clang_createIndex(0, 0)
-bad = 0
-for src in srcs:
-    args = base + extra
-    argv = (ctypes.c_char_p * len(args))(*[a.encode() for a in args])
-    tuv = V()
-    err = lib.clang_parseTranslationUnit2(idx, src.encode(), argv, len(args), None, 0, 0, ctypes.byref(tuv)); tu = tuv.value
-    if not tu: print(f"{src}: parse failed (CXError {err})"); bad += 1; continue
-    for i in range(lib.clang_getNumDiagnostics(tu)):
-        d = lib.clang_getDiagnostic(tu, i)
-        sev = lib.clang_getDiagnosticSeverity(d)
-        if sev < 3: continue
-        f, l, c = loc(lib.clang_getDiagnosticLocation(d))
-        rng = ""
-        if lib.clang_getDiagnosticNumRanges(d):
-            r = lib.clang_getDiagnosticRange(d, 0)
-            _, l1, c1 = loc(lib.clang_getRangeStart(r)); _, l2, c2 = loc(lib.clang_getRangeEnd(r))
-            rng = f"{{{l1}:{c1}-{l2}:{c2}}}"
-        print(f"{f}:{l}:{c}:{rng}: {'fatal error' if sev == 4 else 'error'}: {s(lib.clang_getDiagnosticSpelling(d))}")
-        bad += 1
-print(f"# {bad} error(s)", file=sys.stderr)
-sys.exit(1 if bad else 0)
+def main():
+    extra = [a for a in sys.argv[1:] if a.startswith("-")]
+    srcs = [a for a in sys.argv[1:] if not a.startswith("-")]
+    idx = lib.clang_createIndex(0, 0)
+    bad = 0
+    for src in srcs:
+        args = base + extra
+        argv = (ctypes.c_char_p * len(args))(*[a.encode() for a in args])
+        tuv = V()
+        err = lib.clang_parseTranslationUnit2(idx, src.encode(), argv, len(args), None, 0, 0, ctypes.byref(tuv)); tu = tuv.value
+        if not tu: print(f"{src}: parse failed (CXError {err})"); bad += 1; continue
+        for i in range(lib.clang_getNumDiagnostics(tu)):
+            d = lib.clang_getDiagnostic(tu, i)
+            sev = lib.clang_getDiagnosticSeverity(d)
+            if sev < 3: continue
+            f, l, c = loc(lib.clang_getDiagnosticLocation(d))
+            rng = ""
+            if lib.clang_getDiagnosticNumRanges(d):
+                r = lib.clang_getDiagnosticRange(d, 0)
+                _, l1, c1 = loc(lib.clang_getRangeStart(r)); _, l2, c2 = loc(lib.clang_getRangeEnd(r))
+                rng = f"{{{l1}:{c1}-{l2}:{c2}}}"
+            print(f"{f}:{l}:{c}:{rng}: {'fatal error' if sev == 4 else 'error'}: {s(lib.clang_getDiagnosticSpelling(d))}")
+            bad += 1
+    print(f"# {bad} error(s)", file=sys.stderr)
+    sys.exit(1 if bad else 0)
+
+if __name__ == "__main__":
+    main()

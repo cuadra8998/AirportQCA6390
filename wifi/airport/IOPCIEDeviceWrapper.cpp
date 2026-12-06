@@ -13,7 +13,12 @@
 #include <kern/clock.h>
 #include "Apple80211.h"
 
+#ifdef AIRPORT_HAL_QWX
+#include "ItlQwx.hpp"
+typedef ItlQwx ItlQwz;	/* AirportQCA6390: the airport layer's HAL is qwx(4) (QCA6390) */
+#else
 #include "ItlQwz.hpp"
+#endif
 
 #define super IOService
 OSDefineMetaClassAndStructors(IOPCIEDeviceWrapper, IOService);
@@ -79,6 +84,15 @@ probe(IOService *provider, SInt32 *score)
             return NULL;
         }
     }
+#ifdef AIRPORT_HAL_QWX
+    {
+        int off = 0;
+        if (PE_parse_boot_argn("-qwxoff", &off, sizeof(off))) {
+            IOLog("qwx: AirportQCA6390 disabled by the -qwxoff boot-arg\n");
+            return NULL;
+        }
+    }
+#endif
     if (ItlQwz::qwz_match(device)) {
         isMatch = true;
         fHalService = new ItlQwz;

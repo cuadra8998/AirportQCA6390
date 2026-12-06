@@ -27,7 +27,12 @@
 #include <libkern/c++/OSMetaClass.h>
 #include <IOKit/IOFilterInterruptEventSource.h>
 
+#ifdef AIRPORT_HAL_QWX
+#include "ItlQwx.hpp"
+typedef ItlQwx ItlQwz;	/* AirportQCA6390: the airport layer's HAL is qwx(4) (QCA6390) */
+#else
 #include "ItlQwz.hpp"
+#endif
 
 /* Intel's RSSI floor; the MediaTek HAL keeps ni_rssi the same way (dBm + 100). */
 #ifndef IWM_MIN_DBM

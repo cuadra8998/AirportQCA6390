@@ -9,12 +9,16 @@ OUT=${1:-$ROOT/build}
 MKSDK=$ROOT/deps/MacKernelSDK
 VERSION=$(cat VERSION)
 [ -d "$MKSDK/Headers" ] || git clone -q --depth 1 https://github.com/acidanthera/MacKernelSDK "$MKSDK"
-[ -f firmware/FwBinary.cpp ] || { echo "STOP: run scripts/fetch-firmware.sh first"; exit 1; }
+# PRODUCT=AirportQCA6390 needs firmware-qca6390/FwBinary.cpp instead (checked below).
+if [ "${PRODUCT:-all}" != AirportQCA6390 ]; then
+  [ -f firmware/FwBinary.cpp ] || { echo "STOP: run scripts/fetch-firmware.sh first"; exit 1; }
+fi
 
 # Two products from one tree:
 #   QwzMac.kext      Ethernet-style interface + HeliPort (controller/)
 #   AirportWCN7850.kext  native Wi-Fi through Apple's IO80211Family (airport/), macOS 26
-# PRODUCT=QwzMac|AirportWCN7850|all (default all).
+#   AirportQCA6390.kext  the same native Wi-Fi layer on OpenBSD's qwx(4) for the QCA6390 (qwx/); not in all
+# PRODUCT=QwzMac|AirportWCN7850|AirportQCA6390|all (default all).
 PRODUCT=${PRODUCT:-all}
 
 COMMON=(-arch x86_64 -mmacosx-version-min=13.0 -fapple-kext -mkernel -nostdinc
@@ -39,7 +43,7 @@ build_kext() {
   local fail=0 pids=() s o p l
   for s in $SRCS; do
     o=$OBJ/${s//\//_}.o
-    if [ ! -f "$o" ] || [ "$s" -nt "$o" ] || [ VERSION -nt "$o" ] || [ -n "$(find qwz include controller airport itl80211 firmware sae -name '*.h*' -newer "$o" 2>/dev/null | head -1)" ]; then
+    if [ ! -f "$o" ] || [ "$s" -nt "$o" ] || [ VERSION -nt "$o" ] || [ -n "$(find qwz qwx include controller airport itl80211 firmware sae -name '*.h*' -newer "$o" 2>/dev/null | head -1)" ]; then
       ( xcrun clang++ "${FLAGS[@]}" -c "$s" -o "$o" 2> "$o.log" || { echo "FAIL $s"; exit 1; } ) &
       pids+=($!)
       if [ ${#pids[@]} -ge 10 ]; then wait "${pids[0]}" || fail=1; pids=("${pids[@]:1}"); fi
@@ -54,7 +58,7 @@ build_kext() {
   # kmod_info (what Xcode generates for kext targets) must keep C symbol names.
   # KMOD_FLAGS: extra defines for kmod_info.c only (QWZ_KMOD_REALMAIN).
   xcrun clang -arch x86_64 -mmacosx-version-min=13.0 -mkernel -nostdinc -isystem "$MKSDK/Headers" \
-    -DKERNEL -DQWZMAC_VERSION=\"$VERSION\" -DQWZ_KMOD_NAME=com.razvanccr.$NAME ${KMOD_FLAGS:-} -x c -c kmod/kmod_info.c -o "$OBJ/kmod_info.o"
+    -DKERNEL -DQWZMAC_VERSION=\"$VERSION\" -DQWZ_KMOD_NAME=${KMOD_PREFIX:-com.razvanccr}.$NAME ${KMOD_FLAGS:-} -x c -c kmod/kmod_info.c -o "$OBJ/kmod_info.o"
 
   # Classic ld64, as the reference kexts were linked with; debug STABS are stripped afterwards (keepsyms=1 only needs the symbol table).
   xcrun clang++ -arch x86_64 -mmacosx-version-min=13.0 -fapple-kext -nostdlib -Xlinker -kext -Xlinker -no_data_const -Xlinker -ld_classic \
@@ -81,7 +85,7 @@ build_kext() {
   # prototype for one of our own functions only shows up as a kext the kernel
   # silently refuses to load. Nothing in our namespace may be undefined.
   local undef
-  undef=$(nm -u "$KEXT/Contents/MacOS/$NAME" | grep -E '^_(qwz_|Qwz)|^__Z[0-9]+(qwz_|Qwz)' || true)
+  undef=$(nm -u "$KEXT/Contents/MacOS/$NAME" | grep -E '^_(qw[xz]_|Qw[xz])|^__Z[0-9]+(qw[xz]_|Qw[xz])' || true)
   [ -z "$undef" ] || { echo "STOP: $NAME leaves our own symbols unresolved (prototype mismatch?):"; echo "$undef"; exit 1; }
   sed "s/@VERSION@/$VERSION/g" "$PLIST" > "$KEXT/Contents/Info.plist"
   echo "$NAME $VERSION $(shasum -a 256 "$KEXT/Contents/MacOS/$NAME" | cut -c1-8) $(stat -f %z "$KEXT/Contents/MacOS/$NAME") B -> $KEXT"
@@ -99,6 +103,19 @@ if [ "$PRODUCT" = all ] || [ "$PRODUCT" = AirportWCN7850 ]; then
   build_kext AirportWCN7850 airport/Info.plist airport "$CORE controller/ItlQwz.cpp $(find airport -name '*.cpp' ! -name AirportWCN7850AWDLInterface.cpp | sort)" \
     -I airport -I airport/WCL -I include/Airport $(find include/Airport -type d | sed 's/^/-I /' | tr '\n' ' ') \
     -DAIRPORT -DAIRPORT_WCL -D__IO80211_TARGET=__MAC_26_0 -DIO80211FAMILY_V2
+fi
+# AirportQCA6390: qwx(4) instead of qwz, the QCA6390 firmware, ItlQwx as the HAL.
+# Only the chip-independent qwz/ helpers come along (compat layer, log, sysctl, the AWDL engine,
+# which stays idle: ItlQwx answers its calls with ENOTSUP); qwx/qwx_macos.cpp stands in for the rest.
+if [ "$PRODUCT" = AirportQCA6390 ]; then
+  [ -f firmware-qca6390/FwBinary.cpp ] || { echo "STOP: run firmware-qca6390/fetch-firmware.sh first"; exit 1; }
+  QWX_CORE="$(find itl80211 include/HAL sae -name '*.c' -o -name '*.cpp' | sort) qwx/qwx.c qwx/if_qwx_pci.c qwx/qwx_macos.cpp
+    qwz/qwz_compat.cpp qwz/qwz_log.cpp qwz/qwz_sysctl.cpp qwz/qwz_awdlx.cpp qwz/qwz_awdl0.c qwz/qwz_awdl_cell.c
+    firmware-qca6390/FwBinary.cpp"
+  KMOD_PREFIX=local.airportqca6390 build_kext AirportQCA6390 airport/Info-qca6390.plist airport-qca6390 \
+    "$QWX_CORE controller/ItlQwx.cpp $(find airport -name '*.cpp' ! -name AirportWCN7850AWDLInterface.cpp | sort)" \
+    -I qwx -I airport -I airport/WCL -I include/Airport $(find include/Airport -type d | sed 's/^/-I /' | tr '\n' ' ') \
+    -DAIRPORT -DAIRPORT_WCL -D__IO80211_TARGET=__MAC_26_0 -DIO80211FAMILY_V2 -DAIRPORT_HAL_QWX
 fi
 # The AWDL interface class alone, in a kext loaded after boot (not in all: built on request only).
 # No personality: OpenCore links it into the boot, and only `kmutil load -b` loads it.
