@@ -31,9 +31,11 @@ void	qwx_pci_macos_detach(struct qwx_softc *);
 void	qwx_pci_macos_free(struct qwx_softc *);
 void	qwx_pci_macos_quiesced_detach(struct qwx_softc *);
 void	qwx_pci_macos_quiesce(struct qwx_softc *);
+int	qwx_macos_teardown_enabled(struct qwx_softc *);
 /* qwx.c */
 int	qwx_init(struct _ifnet *);
 void	qwx_stop(struct _ifnet *);
+void	qwx_macos_hard_stop(struct qwx_softc *, const char *);
 
 #define super ItlHalService
 OSDefineMetaClassAndStructors(ItlQwx, ItlHalService)
@@ -296,7 +298,14 @@ ItlQwx::enableGated(OSObject *, void *arg0, void *, void *, void *)
 	int err = 0;
 
 	if (that->fwLost) {
-		QWXLOG("enable: the firmware lost power in sleep and cannot be restarted yet (QCA6390 teardown not ported); restart the Mac for Wi-Fi");
+		/*
+		 * The chip slept with the firmware kept up, so it lost power
+		 * with no teardown, and qwx_init() would take the macos_fw_up
+		 * shortcut instead of booting it. Only reachable without
+		 * qwx_teardown=1; with it, sleepGated powers the chip down and
+		 * this flag is never set.
+		 */
+		QWXLOG("enable: the firmware lost power in sleep and was not torn down (qwx_teardown=1 powers the chip down instead); restart the Mac for Wi-Fi");
 		return kIOReturnError;
 	}
 	/* What qwx_ioctl(SIOCSIFFLAGS) does when the interface goes up. */
@@ -406,9 +415,23 @@ ItlQwx::sleepGated(OSObject *, void *arg0, void *, void *, void *)
 		qwz_log("qwx: pm: sleep: the ioctl lock stayed busy: stopping without it\n");
 	qwx_hal_stop(that->sc);		/* firmware stop, MHI stop, SoC reset (soft stop when kept up) */
 	if (that->sc->macos_fw_up) {
-		/* The firmware loses power in S3, and its teardown is not usable yet: Wi-Fi needs a restart after wake. */
-		qwx_pci_macos_quiesce(that->sc);
-		that->fwLost = true;
+		if (qwx_macos_teardown_enabled(that->sc)) {
+			/*
+			 * The firmware loses power in S3 either way: take it
+			 * down properly, so the wake boots it again rather
+			 * than finding a macos_fw_up claim it cannot honour.
+			 */
+			qwx_macos_hard_stop(that->sc, "pm: sleep");
+			if (that->sc->macos_fw_up) {
+				/* The teardown refused: fall back to today's behaviour. */
+				qwx_pci_macos_quiesce(that->sc);
+				that->fwLost = true;
+			}
+		} else {
+			/* No teardown: Wi-Fi needs a restart of the Mac after wake. */
+			qwx_pci_macos_quiesce(that->sc);
+			that->fwLost = true;
+		}
 	}
 	if (locked)
 		rw_exit(&that->sc->ioctl_rwl);

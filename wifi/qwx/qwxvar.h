@@ -1905,7 +1905,9 @@ struct qwx_softc {
 	uint32_t		macos_tx_done, macos_tx_notacked;
 	uint32_t		macos_rx_delivered, macos_rx_dropped;
 	uint32_t		macos_crashes;
-	int			macos_crash_steps;	/* a crash is being handled: log + publish each teardown step */
+	int			macos_crash_steps;	/* a teardown is running: log + publish each step */
+	const char		*macos_step_tag;	/* label for those lines ("crash step" when NULL) */
+	int			macos_teardown;		/* qwx_teardown=1: power the chip down on sleep and on a firmware restart */
 	/* WMI events by id since the last ring report (idle-crash hunt). */
 	uint32_t		macos_wmi_ev_id[12], macos_wmi_ev_cnt[12], macos_wmi_ev_other;
 	uint32_t		macos_ring_reports;
@@ -2090,6 +2092,8 @@ struct ieee80211_node *qwx_node_alloc(struct ieee80211com *);
 void	qwx_node_free(struct ieee80211com *, struct ieee80211_node *);
 #ifdef __APPLE__
 void	qwx_macos_crash_step(struct qwx_softc *, const char *);
+void	qwx_macos_hard_stop(struct qwx_softc *, const char *);
+int	qwx_macos_teardown_enabled(struct qwx_softc *);
 void	qwx_free_peers(struct qwx_softc *);
 void	qwx_macos_ring_report(struct qwx_softc *, const char *);
 void	qwx_macos_rx_refill_retry(void *);

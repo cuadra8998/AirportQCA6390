@@ -663,6 +663,78 @@ qwx_macos_scan_settle(struct qwx_softc *sc, const char *why)
 	}
 }
 
+/* Defined further down; the teardown below needs both. */
+void	qwx_stop(struct ifnet *);
+void	qwx_core_deinit(struct qwx_softc *);
+
+/*
+ * Take the firmware down for real: the upstream teardown (qwx_stop, which ends
+ * in qwx_core_deinit: QMI firmware stop, CE stop, WMI detach, pdev destroy,
+ * MHI stop, SoC reset), so the chip is powered off and the next interface up
+ * boots the firmware from scratch.
+ *
+ * Needed because the Linux model this port follows keeps the firmware up
+ * across interface down, and nothing then can get rid of a firmware that has
+ * lost power (system sleep) or has to be restarted (the recovery engine):
+ * qwx_init() would take the macos_fw_up shortcut and never boot it again.
+ *
+ * Every step logs and publishes (macos_crash_steps), because a power-down of a
+ * live firmware is the step that froze this machine before.
+ *
+ * The caller holds sc->ioctl_rwl, as qwx_stop() asserts.
+ */
+void
+qwx_macos_hard_stop(struct qwx_softc *sc, const char *why)
+{
+	struct ifnet *ifp = &sc->sc_ic.ic_if;
+	int was_running = (ifp->if_flags & IFF_RUNNING) != 0;
+
+	if (!sc->macos_fw_up) {
+		printf("%s: %s: the firmware is already down\n",
+		    sc->sc_dev.dv_xname, why);
+		return;
+	}
+
+	sc->macos_step_tag = "teardown step";
+	sc->macos_crash_steps = 1;
+	printf("%s: %s: powering the chip down\n", sc->sc_dev.dv_xname, why);
+
+	/*
+	 * Stop a firmware scan first, as on the soft-stop path: the teardown
+	 * takes the vdev down under it otherwise, which is what hung the
+	 * firmware for 13 s and failed the vdev re-create.
+	 */
+	qwx_macos_scan_settle(sc, why);
+
+	/*
+	 * Clear the Linux-model flags before qwx_stop(), so it runs the
+	 * upstream teardown instead of the soft stop, and so a failure leaves
+	 * no claim that the firmware is up.
+	 */
+	sc->macos_fw_up = 0;
+	sc->macos_vif_up = 0;
+
+	if (was_running) {
+		ifp->if_flags &= ~IFF_UP;
+		qwx_stop(ifp);
+	} else {
+		/*
+		 * The interface was already stopped (a soft stop ran first, as
+		 * on the recovery engine's path): qwx_stop() would do nothing,
+		 * so run the teardown itself. As qwx_init_task does after a
+		 * crash.
+		 */
+		qwx_macos_crash_step(sc, "interface already stopped: deinit only");
+		sc->pdevs_active = 0;	/* as qwx_stop does before the deinit; the re-init creates the pdevs again */
+		qwx_core_deinit(sc);
+	}
+
+	sc->macos_fw_crashed = 0;
+	qwx_macos_crash_step(sc, "chip is down");
+	sc->macos_crash_steps = 0;
+	sc->macos_step_tag = NULL;
+}
+
 /*
  * Interface down with the firmware kept up (Linux model, macOS): what
  * qwx_stop() does up to the INIT state change (leave the network: vdev
@@ -21961,14 +22033,31 @@ void
 qwx_core_stop(struct qwx_softc *sc)
 {
 	if (!test_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags) &&
-	    !test_bit(ATH11K_FLAG_QMI_FAIL, sc->sc_flags))
+	    !test_bit(ATH11K_FLAG_QMI_FAIL, sc->sc_flags)) {
+#ifdef __APPLE__
+		qwx_macos_crash_step(sc, "core stop: QMI firmware stop");
+#endif
 		qwx_qmi_firmware_stop(sc);
+	}
 
-	if (!test_bit(ATH11K_FLAG_QMI_FAIL, sc->sc_flags))
+	if (!test_bit(ATH11K_FLAG_QMI_FAIL, sc->sc_flags)) {
+#ifdef __APPLE__
+		qwx_macos_crash_step(sc, "core stop: flush rx rings");
+#endif
 		qwx_flush_rx_rings(sc);
+	}
 
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "core stop: CE stop");
+#endif
 	sc->ops.stop(sc);
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "core stop: WMI detach");
+#endif
 	qwx_wmi_detach(sc);
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "core stop: REO cleanup");
+#endif
 	qwx_dp_pdev_reo_cleanup(sc);
 }
 
@@ -22051,6 +22140,9 @@ qwx_core_deinit(struct qwx_softc *sc)
 	qwx_core_pdev_destroy(sc);
 #ifdef notyet
 	mutex_unlock(&ab->core_lock);
+#endif
+#ifdef __APPLE__
+	qwx_macos_crash_step(sc, "deinit: chip power down");
 #endif
 	sc->ops.power_down(sc);
 #if 0

@@ -3741,17 +3741,39 @@ qwx_macos_crash_snapshot(struct qwx_softc *sc)
 }
 
 /*
- * One line per crash-handling step, published at once: the machine froze
- * somewhere after a crash with no line saying where, so the last saved log
- * names the last step that started.
+ * One line per teardown step, published at once: the machine froze somewhere
+ * in a teardown with no line saying where, so the last saved log names the
+ * last step that started. The tag says which teardown ("crash step" after a
+ * firmware crash, "teardown step" for a power-down of a live firmware).
  */
 void
 qwx_macos_crash_step(struct qwx_softc *sc, const char *what)
 {
 	if (!sc->macos_crash_steps)
 		return;
-	printf("%s: crash step: %s\n", sc->sc_dev.dv_xname, what);
+	printf("%s: %s: %s\n", sc->sc_dev.dv_xname,
+	    sc->macos_step_tag != NULL ? sc->macos_step_tag : "crash step", what);
 	qwz_log_publish();
+}
+
+/*
+ * qwx_teardown=1 in boot-args: power the chip down when the firmware has to
+ * go away (system sleep, a firmware restart), instead of keeping it up and
+ * refusing to come back. Powering a live firmware down froze this machine
+ * once, at attach with qwz_stage=15, and no log of it was ever captured
+ * because the step lines above were gated on a crash; until a boot proves the
+ * path, it stays opt-in.
+ */
+int
+qwx_macos_teardown_enabled(struct qwx_softc *sc)
+{
+	int v = 0;
+
+	if (sc->macos_teardown == 0) {
+		PE_parse_boot_argn("qwx_teardown", &v, sizeof(v));
+		sc->macos_teardown = v != 0 ? 1 : -1;
+	}
+	return sc->macos_teardown > 0;
 }
 
 /* qwx_recover=1 in boot-args: restart crashed firmware at once (the old behaviour). */

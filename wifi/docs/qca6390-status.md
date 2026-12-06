@@ -121,13 +121,51 @@ flooding the ring.
 
 ### 1. No chip teardown: recovery, sleep/wake and Wi-Fi off/on cannot work
 
-`ItlQwx::enableGated` refuses to restart with
-`"the firmware lost power in sleep and cannot be restarted yet (QCA6390
-teardown not ported)"`. That one gap is why bug 1 above was fatal rather than
-merely ugly, why a firmware crash still means a reboot, and why Wi-Fi off/on
-after a crash froze the machine. **Recommended next piece of work.** Starting
-point: compare that refusal against what the WCN7850 `qwz` path does on the
-same transition.
+**A first cut is on `feat/qca6390-teardown`, behind `qwx_teardown=1`, and has
+not been booted yet.**
+
+What the gap is. This port follows ath11k's Linux model: the firmware boots
+once at attach and is kept up, and interface down only stops the interface
+(`qwx_macos_soft_stop`). Nothing can then get rid of a firmware that has lost
+power or has to be restarted, because `qwx_init()` sees `macos_fw_up` and takes
+a shortcut past the firmware boot. So the HAL refuses instead, and the shared
+recovery engine cannot win: its restart runs
+`chipDown` -> `ItlQwx::sleepGated`, which sets `fwLost`, and then
+`enableGated` refuses on exactly that flag. The five `recovery failed (restart
+failed)` attempts in the log are that loop, not a hardware problem.
+
+The pieces for a real teardown were already in the tree: `qwx_core_deinit()`
+does the QMI firmware stop, CE stop, WMI detach, pdev destroy, MHI stop and SoC
+reset, and the crash path already calls it. What was missing was any path that
+reaches it while the firmware is up, which is what `qwx_macos_hard_stop()` now
+adds.
+
+Why it is opt-in. Powering a live firmware down **froze this machine** once,
+at attach with `qwz_stage=15`, which is why the Linux model was adopted in the
+first place. No log of that freeze was ever captured, because
+`qwx_macos_crash_step()` only logs while a crash is being handled, so the
+teardown ran silently on every other path. That is now fixed: the step lines
+are emitted for any teardown (tagged `teardown step`), `qwx_core_stop` is
+broken out into its five steps, and the previously unlabelled
+`sc->ops.power_down` inside `qwx_core_deinit` has a line of its own. A freeze
+should now name the step that started it.
+
+How to test it, least dangerous first. `qwx_teardown=1` changes three paths,
+all of which go through `chipDown` -> `sleepHardware`:
+
+1. **Wi-Fi off, then on, from the menu.** The safest test: if it freezes, a
+   power cycle recovers and the next boot is unaffected. Do this one first.
+2. A firmware restart (the recovery engine, after a crash or a data stall).
+3. System sleep. Riskiest, and `pmset -a sleep 0` is set anyway: leave it last.
+
+Save the log after each (`ioreg -l -w0 -r -k QwzMacLog`) and read the
+`teardown step:` lines. The last one printed is the step that hung.
+
+Not yet done: the `was_running` branch of `qwx_macos_hard_stop()` is unreachable
+today (every caller stops the interface first), and `qwx_init_task`'s crash
+branch calls `qwx_core_deinit()` without clearing `pdevs_active`, which
+`qwx_stop()` does -- a latent bug in the existing crash path, fixed only inside
+the new function.
 
 ### 2. Firmware crash under sustained traffic: status unknown
 
@@ -264,6 +302,7 @@ hold key material.
 | `qwz_stage=N` | stop bring-up after stage N |
 | `qwx_poll=1` | poll mode instead of MSI |
 | `qwx_recover=1` | restart crashed firmware automatically (default: hold) |
+| `qwx_teardown=1` | power the chip down when the firmware must go away (Wi-Fi off, sleep, a firmware restart) instead of keeping it up and refusing to come back. Opt-in until a boot proves it: powering a live firmware down froze this machine once |
 | `qwx_noba=1` | refuse receive block-ack |
 | `-qwxoff` | do not attach AirportQCA6390 |
 
