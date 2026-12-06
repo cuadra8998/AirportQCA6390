@@ -168,6 +168,18 @@ delayedRegister(thread_call_param_t owner, thread_call_param_t)
     qwz_log_file_begin();
     qwz_log("qwz: ==== AirportWCN7850: registering the PCI wrapper (Wi-Fi layer matches now) ====\n");
     self->registerService();
+#ifdef AIRPORT_HAL_QWX
+    /*
+     * Close the file sink again. Left open, every later line from any
+     * thread (interrupt workloop included) is a synchronous write plus
+     * F_FULLFSYNC to /private/var/log/qwzmac.log: harmless in Recovery,
+     * where the open fails, but on an installed system it runs for the
+     * whole uptime, and the same kind of write froze the WCN7850 machine
+     * (debug.qwz.logfile is refused for that reason). The ring keeps
+     * everything.
+     */
+    qwz_log_file_end();
+#endif
     self->release();
 }
 
