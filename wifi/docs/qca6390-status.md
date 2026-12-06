@@ -13,6 +13,10 @@ first macOS install on the XPS 13 9310. Read this first, then
   SecureBootModel Disabled (needed for WhateverXe's kexts).
 - Tested so far only in macOS Recovery 26.6.2 (25G83), booted from the USB
   stick. Development host: Linux (Fedora atomic), kexts cross-built there.
+- Next: macOS **26.7.1 (25G241)** installed from an offline installer, with
+  AirportQCA6390 enabled. 25G241's IO80211 vtables match 25G83 slot for slot
+  (checked with `tools/abi/kc_vtables.py`); the import check
+  (`check-kc-imports.py`) has only been run against 25G83.
 - EFI settings that matter for Wi-Fi: [efi/README.md](efi/README.md); full
   config with serials removed: [efi/config.plist.redacted](efi/config.plist.redacted).
 
@@ -77,15 +81,35 @@ first macOS install on the XPS 13 9310. Read this first, then
 
 ## Next steps after macOS is installed
 
-1. Tell the build number (About This Mac). Extract that build's kernel
-   collection (`/System/Library/KernelCollections/BootKernelExtensions.kc`)
-   and run the import/vtable checks against it.
-2. `sudo pmset -a sleep 0`.
+1. Confirm the build (About This Mac → click the version; expect 25G241).
+   Copy `/System/Library/KernelCollections/BootKernelExtensions.kc` and run
+   `tools/linuxbuild/check-kc-imports.py <kc> <kext>` against it.
+2. `sudo pmset -a sleep 0`, and turn off automatic macOS updates.
 3. Download test: `networkQuality -v` in Terminal (no Safari needed), then
-   save the log (below) and read the `tcp out` and `net80211` lines.
+   save the log (below) and read the `tcp out` and `net80211` lines
+   (commits 88ef28c, 0ebc8bb: never run yet).
 4. Crash: run `networkQuality` repeatedly until it crashes; save the log
-   **before** touching Wi-Fi. Then try Wi-Fi off/on and look for the last
-   `crash step:` line after reboot (`log show --last boot`).
+   **before** touching Wi-Fi. Wi-Fi off/on after a crash froze the machine
+   in Recovery; to find the step, try it once with Console or
+   `log stream --predicate 'sender == "AirportQCA6390"'` running (driver
+   lines reach the unified log only with `qwz_console=1`), and after the
+   reboot `log show --start "<time of the test>" --predicate 'sender ==
+   "AirportQCA6390"'`. Lines written just before a hard freeze may be lost.
+
+On an installed system the kexts can also be built natively with the Xcode
+command-line tools (`PRODUCT=AirportQCA6390 ./build.sh`); the Linux
+toolchain is not needed there. A new kext still goes in through OpenCore
+(replace it in the EFI and reboot).
+
+## Changes since the last hardware test
+
+- 5361036: the shared layer opened `/private/var/log/qwzmac.log` at boot and
+  never closed it, which on an installed system would make every driver
+  line a synchronous write + `F_FULLFSYNC` (the WCN7850 project disabled
+  that sink after it froze a machine). Now closed right after registration.
+  Built and on the USB stick, not yet booted.
+- 88ef28c / 0ebc8bb: `tcp out` and `net80211` diagnostic lines (booted once,
+  but that log was not saved).
 
 ## Saving the driver log
 
@@ -123,6 +147,18 @@ hold key material.
 | `qwx_recover=1` | restart crashed firmware automatically (default: hold) |
 | `qwx_noba=1` | refuse receive block-ack |
 | `-qwxoff` | do not attach AirportQCA6390 |
+
+## Where things are
+
+- Repository on the Linux host: `/var/home/chris/AirportQCA6390`, branch
+  `qca6390`; remotes `mine` (this GitHub repo) and `origin` (upstream
+  Marc051297/WCN7850-macOS).
+- Linux kext toolchain: distrobox `kextbuild`, tools in `~/.local/kexttools`
+  (recreate with `tools/linuxbuild/setup-toolchain.sh`).
+- Recovery kernel collection for the checks: `wifi/deps/kc/` (git-ignored;
+  extract again from BaseSystem.dmg as described in qca6390.md).
+- The USB stick: `EFI/` (OpenCore, the real config with serials) and the raw
+  logs `qwx-log-*.txt`, `qwx-rddm*.txt` at its root.
 
 ## Building
 

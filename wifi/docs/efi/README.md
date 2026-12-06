@@ -18,8 +18,9 @@ generate new ones before using it as a template.
 - `Misc > Debug`: `Target` 0x41 (file log on the EFI partition),
   `DisplayLevel` 0x80000042.
 - `Misc > Security > SecureBootModel`: Disabled.
-- No SSDT disables the Wi-Fi device (checked: SSDT-RMNE adds a null
-  Ethernet device only).
+- No SSDT touches the Wi-Fi slot: none references its root port, and the
+  card shows in `ioreg` as `pci17cb,1101` (SSDT-RMNE only adds the null
+  Ethernet device for NullEthernet.kext).
 
 Disable the driver from Linux without editing XML by hand:
 
