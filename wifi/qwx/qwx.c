@@ -1114,6 +1114,20 @@ qwx_start(struct ifnet *ifp)
 		if (qwx_tx(sc, m, ni) != 0) {
 			ieee80211_release_node(ic, ni);
 			ifp->if_oerrors++;
+#ifdef __APPLE__
+			/*
+			 * qwx_tx() has already freed the frame. If it ran
+			 * out of ring, stop here: carrying on drops every
+			 * frame the stack hands us until a completion
+			 * arrives. oactive makes outputPacket() return
+			 * kIOReturnNoResources, and the tx completion path
+			 * clears it and restarts us.
+			 */
+			if (sc->qfullmsk != 0) {
+				ifq_set_oactive(&ifp->if_snd);
+				break;
+			}
+#endif
 			continue;
 		}
 
@@ -26761,6 +26775,8 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	if (tx_ring->queued >= sc->hw_params.tx_ring_size) {
 #ifdef __APPLE__
 		sc->macos_tx_full++;
+		/* Make qwx_start() back off instead of dropping the rest. */
+		sc->qfullmsk |= (1 << ti.ring_id);
 #endif
 		m_freem(m);
 		return ENOSPC;
@@ -26768,9 +26784,35 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 
 	msdu_id = tx_ring->cur;
 	tx_data = &tx_ring->data[msdu_id];
+#ifdef __APPLE__
+	/*
+	 * Completions arrive by msdu_id from the WBM ring, so slots are freed
+	 * out of order and data[cur] can still be in flight while the ring has
+	 * plenty of room. Probing cur alone made this fail with the ring far
+	 * from full, and qwx_start() drops the frame when qwx_tx() fails: on a
+	 * QCA6390 about 4% of frames never reached the air, which stalls TCP
+	 * for seconds. Take the next free slot; cur stays a hint.
+	 */
+	if (tx_data->m != NULL) {
+		uint32_t i, idx;
+
+		for (i = 1; i < sc->hw_params.tx_ring_size; i++) {
+			idx = (tx_ring->cur + i) %
+			    sc->hw_params.tx_ring_size;
+			if (tx_ring->data[idx].m == NULL) {
+				tx_ring->cur = idx;
+				msdu_id = idx;
+				tx_data = &tx_ring->data[idx];
+				break;
+			}
+		}
+	}
+#endif
 	if (tx_data->m != NULL) {
 #ifdef __APPLE__
+		/* Every slot is in flight: this is a real full ring. */
 		sc->macos_tx_full++;
+		sc->qfullmsk |= (1 << ti.ring_id);
 #endif
 		m_freem(m);
 		return ENOSPC;
@@ -26915,6 +26957,7 @@ qwx_dp_tx(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 		m_freem(m);
 #ifdef __APPLE__
 		sc->macos_tx_full++;	/* no TCL descriptor */
+		sc->qfullmsk |= (1 << ti.ring_id);
 #endif
 		return ENOMEM;
 	}
