@@ -78,6 +78,11 @@ base = ["-target", "x86_64-apple-macos13.0", "-fapple-kext", "-mkernel", "-nostd
         "-x", "c++", "-std=gnu++14", "-fno-rtti", "-fno-exceptions", "-fno-builtin", "-fno-common",
         "-Wno-everything", "-ferror-limit=0", "-fsyntax-only"]
 def main():
+    # KCHECK_WERROR=return-type,... : turn these warnings into errors (needs -Wno-everything gone;
+    # only errors are printed, so the other warnings stay silent).
+    werr = [w for w in os.environ.get("KCHECK_WERROR", "").split(",") if w]
+    if werr:
+        base[:] = [a for a in base if a != "-Wno-everything"] + ["-Wsystem-headers"] + [f"-Werror={w}" for w in werr]
     extra = [a for a in sys.argv[1:] if a.startswith("-")]
     srcs = [a for a in sys.argv[1:] if not a.startswith("-")]
     idx = lib.clang_createIndex(0, 0)

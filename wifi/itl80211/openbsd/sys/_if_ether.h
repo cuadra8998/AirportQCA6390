@@ -288,6 +288,13 @@ static inline int
 ether_ifattach(struct _ifnet *ifp, IOEthernetInterface *iface)
 {
     ifp->iface = iface;
+    /*
+     * Falling off the end of a non-void function is undefined behaviour in
+     * C++: upstream clang turns every caller's path past this call into a
+     * trap (ud2), which panicked AirportItlwm::configureInterface and
+     * itlwm::configureInterface ("attach bsd interface").
+     */
+    return 0;
 }
 
 static inline void
