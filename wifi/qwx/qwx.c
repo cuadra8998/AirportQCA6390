@@ -20651,6 +20651,38 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 		    sc->sc_dev.dv_xname, M_PKTLEN(frame), real_len);
 	buf_len = real_len < WMI_MGMT_SEND_DOWNLD_LEN ?
 	    real_len : WMI_MGMT_SEND_DOWNLD_LEN;
+	{
+		/*
+		 * Experiment (qwx_authref=1, default on in this build): send the
+		 * authentication frame by reference too, 24 bytes inline. If it is
+		 * then discarded like the association request (ppdu_id 0), the
+		 * firmware's fetch from host memory is what fails here.
+		 */
+		static int authref = -1;
+		const struct ieee80211_frame *fwh = mtod(frame, const struct ieee80211_frame *);
+
+		if (authref < 0) {
+			authref = 1;
+			PE_parse_boot_argn("qwx_authref", &authref, sizeof(authref));
+		}
+		if (authref && (fwh->i_fc[0] & IEEE80211_FC0_SUBTYPE_MASK) ==
+		    IEEE80211_FC0_SUBTYPE_AUTH && real_len > 24) {
+			buf_len = 24;
+			printf("%s: join: experiment: authentication sent by reference (24 inline)\n",
+			    sc->sc_dev.dv_xname);
+		}
+		/* The frame itself, for frames fetched by reference (addresses are the user's own network). */
+		if (real_len > buf_len) {
+			char hex[3 * 160 + 1];
+			uint32_t i, n = real_len < 160 ? real_len : 160;
+			uint8_t b[160];
+
+			m_copydata(frame, 0, n, b);
+			for (i = 0; i < n; i++)
+				snprintf(hex + 3 * i, 4, "%02x ", b[i]);
+			printf("%s: join: frame %s\n", sc->sc_dev.dv_xname, hex);
+		}
+	}
 #else
 	buf_len = M_PKTLEN(frame) < WMI_MGMT_SEND_DOWNLD_LEN ?
 	    M_PKTLEN(frame) : WMI_MGMT_SEND_DOWNLD_LEN;
@@ -20673,8 +20705,8 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	cmd->paddr_hi = paddr >> 32;
 #ifdef __APPLE__
 	cmd->frame_len = real_len;
-	if (real_len > WMI_MGMT_SEND_DOWNLD_LEN)
-		printf("%s: join: mgmt send by reference: len %u (%u inline) paddr 0x%llx\n",
+	if (real_len > buf_len)
+		printf("%s: join: mgmt send by reference: len %u (%u inline) paddr 0x%llx (assoc/large)\n",
 		    sc->sc_dev.dv_xname, real_len, buf_len, (unsigned long long)paddr);
 #else
 	cmd->frame_len = M_PKTLEN(frame);
