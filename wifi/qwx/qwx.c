@@ -298,6 +298,12 @@ qwx_init(struct ifnet *ifp)
 	}
 
 	if (ifp->if_flags & IFF_UP) {
+#ifdef __APPLE__
+		if (!qwz_stage_ok(16, "interface start (MAC start, interrupts on, first scan)")) {
+			splx(s);
+			return EIO;
+		}
+#endif
 		error = qwx_mac_start(sc);
 		if (error) {
 			splx(s);
@@ -20898,6 +20904,12 @@ qwx_core_start(struct qwx_softc *sc)
 	}
 	ath11k_dp_pdev_pre_alloc(sc);
 #endif
+#ifdef __APPLE__
+	if (!qwz_stage_ok(11, "DP REO destination ring setup")) {
+		ret = EIO;
+		goto err_hif_stop;
+	}
+#endif
 	ret = qwx_dp_pdev_reo_setup(sc);
 	if (ret) {
 		printf("%s: failed to initialize reo destination rings: %d\n",
@@ -20907,6 +20919,12 @@ qwx_core_start(struct qwx_softc *sc)
 
 	sc->wmi.unified_ready = 0;
 
+#ifdef __APPLE__
+	if (!qwz_stage_ok(12, "WMI init command (firmware configuration)")) {
+		ret = EIO;
+		goto err_reo_cleanup;
+	}
+#endif
 	ret = qwx_wmi_cmd_init(sc);
 	if (ret) {
 		printf("%s: failed to send wmi init cmd: %d\n", __func__, ret);
@@ -20931,6 +20949,12 @@ qwx_core_start(struct qwx_softc *sc)
 		}
 	}
 
+#ifdef __APPLE__
+	if (!qwz_stage_ok(13, "HTT version request (after WMI unified ready)")) {
+		ret = EIO;
+		goto err_reo_cleanup;
+	}
+#endif
 	ret = qwx_dp_tx_htt_h2t_ver_req_msg(sc);
 	if (ret) {
 		if (ret != ENOTSUP) {
@@ -21156,6 +21180,12 @@ qwx_core_qmi_firmware_ready(struct qwx_softc *sc)
 		    ether_sprintf(sc->mac_addr));
 	}
 
+#ifdef __APPLE__
+	if (!qwz_stage_ok(14, "pdev create (radio, rx rings, regulatory)")) {
+		ret = EIO;
+		goto err_core_stop;
+	}
+#endif
 	ret = qwx_core_pdev_create(sc);
 	if (ret) {
 		printf("%s: failed to create pdev core: %d\n",
