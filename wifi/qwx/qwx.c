@@ -18227,6 +18227,109 @@ qwx_dp_rx_process_msdu(struct qwx_softc *sc, struct qwx_rx_msdu *msdu,
 }
 
 #ifdef __APPLE__
+static const char *const qwx_macos_is_names[] = {
+	"rx_badversion",
+	"rx_tooshort",
+	"rx_wrongbss",
+	"rx_dup",
+	"rx_wrongdir",
+	"rx_mcastecho",
+	"rx_notassoc",
+	"rx_nowep",
+	"rx_unencrypted",
+	"rx_wepfail",
+	"rx_decap",
+	"rx_mgtdiscard",
+	"rx_ctl",
+	"rx_rstoobig",
+	"rx_elem_missing",
+	"rx_elem_toobig",
+	"rx_elem_toosmall",
+	"rx_badchan",
+	"rx_chanmismatch",
+	"rx_nodealloc",
+	"rx_ssidmismatch",
+	"rx_auth_unsupported",
+	"rx_auth_fail",
+	"rx_assoc_bss",
+	"rx_assoc_notauth",
+	"rx_assoc_capmismatch",
+	"rx_assoc_norate",
+	"rx_deauth",
+	"rx_disassoc",
+	"rx_badsubtype",
+	"rx_nombuf",
+	"rx_decryptcrc",
+	"rx_ahdemo_mgt",
+	"rx_bad_auth",
+	"tx_nombuf",
+	"tx_nonode",
+	"tx_unknownmgt",
+	"scan_active",
+	"scan_passive",
+	"node_timeout",
+	"crypto_nomem",
+	"rx_assoc_badrsnie",
+	"rx_unauth",
+	"tx_noauth",
+	"rx_eapol_key",
+	"rx_eapol_replay",
+	"rx_eapol_badmic",
+	"rx_remmicfail",
+	"rx_locmicfail",
+	"tkip_replays",
+	"tkip_icv_errs",
+	"ccmp_replays",
+	"ccmp_dec_errs",
+	"cmac_replays",
+	"cmac_icv_errs",
+	"pbac_errs",
+	"ht_nego_no_mandatory_mcs",
+	"ht_nego_no_basic_mcs",
+	"ht_nego_bad_crypto",
+	"ht_prot_change",
+	"ht_rx_ba_agreements",
+	"ht_tx_ba_agreements",
+	"ht_rx_frame_below_ba_winstart",
+	"ht_rx_frame_above_ba_winend",
+	"ht_rx_ba_window_slide",
+	"ht_rx_ba_window_jump",
+	"ht_rx_ba_no_buf",
+	"ht_rx_ba_frame_lost",
+	"ht_rx_ba_window_gap_timeout",
+	"ht_rx_ba_timeout",
+	"ht_tx_ba_timeout",
+	"vht_nego_no_mandatory_mcs",
+	"vht_nego_bad_crypto",
+};
+
+typedef char qwx_macos_is_names_match[(sizeof(struct ieee80211_stats) == nitems(qwx_macos_is_names) * sizeof(uint32_t)) ? 1 : -1];
+
+/* The net80211 counters that moved since the last call, by name (where received frames are discarded). */
+static void
+qwx_macos_stats_line(struct qwx_softc *sc)
+{
+	const uint32_t *cur = (const uint32_t *)&sc->sc_ic.ic_stats;
+	struct ifnet *ifp = &sc->sc_ic.ic_if;
+	char line[560];
+	size_t n = 0;
+	int i;
+
+	for (i = 0; i < (int)nitems(qwx_macos_is_names); i++) {
+		if (cur[i] != sc->macos_is_prev[i] && n < sizeof(line) - 40)
+			n += snprintf(line + n, sizeof(line) - n, " %s +%u",
+			    qwx_macos_is_names[i], cur[i] - sc->macos_is_prev[i]);
+		sc->macos_is_prev[i] = cur[i];
+	}
+	if (n || ifp->if_ierrors != sc->macos_if_ierr_prev || ifp->if_oerrors != sc->macos_if_oerr_prev)
+		printf("%s: net80211 in 5 s:%s | if ierrors +%u oerrors +%u\n", sc->sc_dev.dv_xname,
+		    n ? line : " (no counter moved)",
+		    (unsigned)(ifp->if_ierrors - sc->macos_if_ierr_prev),
+		    (unsigned)(ifp->if_oerrors - sc->macos_if_oerr_prev));
+	sc->macos_if_ierr_prev = ifp->if_ierrors;
+	sc->macos_if_oerr_prev = ifp->if_oerrors;
+}
+
 /*
  * Join tracing on the data path: an 802.11 data frame carrying EAPOL (LLC/SNAP
  * ethertype 0x888e) returns its EAPOL key-info word (0 for other EAPOL), else -1.
@@ -19276,6 +19379,7 @@ qwx_dp_service_srng(struct qwx_softc *sc, int grp_id)
 				memset(sc->macos_rxr_nss, 0, sizeof(sc->macos_rxr_nss));
 				memset(sc->macos_rxr_bw, 0, sizeof(sc->macos_rxr_bw));
 			}
+			qwx_macos_stats_line(sc);
 			c_rx = c_err = c_wbm = c_dmaerr = 0;
 			c_ns = now;
 		}

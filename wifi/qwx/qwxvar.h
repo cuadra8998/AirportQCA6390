@@ -1911,6 +1911,8 @@ struct qwx_softc {
 	uint32_t		macos_ring_reports;
 	/* rx PHY rates since the last 5 s dp line: by packet type (11a, 11b, HT, VHT, HE), MCS, NSS, width. */
 	uint32_t		macos_rxr_type[5], macos_rxr_mcs[12], macos_rxr_nss[4], macos_rxr_bw[4];
+	uint32_t		macos_is_prev[80];	/* net80211 counters at the last 5 s line */
+	uint32_t		macos_if_ierr_prev, macos_if_oerr_prev;
 #endif
 	struct {
 		u_char *data;
