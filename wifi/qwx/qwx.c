@@ -27938,11 +27938,25 @@ qwx_rx_agg_start(struct qwx_softc *sc, struct ieee80211_node *ni, uint8_t tid,
 	else
 		pn_type = HAL_PN_TYPE_NONE;
 
+#ifdef __APPLE__
+	{
+		int err = qwx_peer_rx_tid_setup(sc, ni, arvif->vdev_id, pdev_id, tid,
+		    winsize, ssn, pn_type);
+
+		printf("%s: ba: tid %u reorder queue setup: %s (%d)\n", sc->sc_dev.dv_xname,
+		    tid, err ? "FAILED, refusing" : "ok, accepting", err);
+		if (err)
+			ieee80211_addba_req_refuse(ic, ni, tid);
+		else
+			ieee80211_addba_req_accept(ic, ni, tid);
+	}
+#else
 	if (qwx_peer_rx_tid_setup(sc, ni, arvif->vdev_id, pdev_id, tid,
 	    winsize, ssn, pn_type))
 		ieee80211_addba_req_refuse(ic, ni, tid);
 	else 
 		ieee80211_addba_req_accept(ic, ni, tid);
+#endif
 }
 
 void
@@ -27977,6 +27991,10 @@ qwx_rx_agg_stop(struct qwx_softc *sc, struct ieee80211_node *ni, uint8_t tid,
 		printf("%s: failed to send wmi to delete rx tid %d\n",
 		    sc->sc_dev.dv_xname, ret);
 	}
+#ifdef __APPLE__
+	printf("%s: ba: tid %u back to window 1 (reorder queue kept)\n",
+	    sc->sc_dev.dv_xname, tid);
+#endif
 }
 
 void
@@ -28011,6 +28029,18 @@ qwx_ampdu_rx_start(struct ieee80211com *ic, struct ieee80211_node *ni,
     uint8_t tid)
 {
 	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
+#ifdef __APPLE__
+	struct ieee80211_rx_ba *ba = &ni->ni_rx_ba[tid];
+	int noba = 0;
+
+	/* qwx_noba=1 in boot-args: refuse receive block-ack (the firmware crash hunt). */
+	PE_parse_boot_argn("qwx_noba", &noba, sizeof(noba));
+	printf("%s: ba: ADDBA from the AP: tid %u window %u ssn %u timeout %u -> %s\n",
+	    sc->sc_dev.dv_xname, tid, ba->ba_winsize, ba->ba_winstart,
+	    (unsigned)ba->ba_timeout_val, noba ? "refused (qwx_noba=1)" : "setting up");
+	if (noba)
+		return ENOTSUP;
+#endif
 
 	sc->ba_rx.start_tidmask |= (1 << tid);
 	qwx_add_task(sc, systq, &sc->ba_task);
@@ -28023,6 +28053,9 @@ qwx_ampdu_rx_stop(struct ieee80211com *ic, struct ieee80211_node *ni,
 {
 	struct qwx_softc *sc = (struct qwx_softc *)(ic->ic_softc);
 
+#ifdef __APPLE__
+	printf("%s: ba: session end (DELBA or timeout): tid %u\n", sc->sc_dev.dv_xname, tid);
+#endif
 	sc->ba_rx.stop_tidmask |= (1 << tid);
 	qwx_add_task(sc, systq, &sc->ba_task);
 }
