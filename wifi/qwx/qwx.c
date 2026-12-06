@@ -21290,6 +21290,17 @@ qwx_core_qmi_firmware_ready(struct qwx_softc *sc)
 		    sc->sc_dev.dv_xname, ret);
 		goto err_core_stop;
 	}
+#ifdef __APPLE__
+	/*
+	 * Service the DP rings from here on, as Linux does (ath11k_hif_irq_enable
+	 * in ath11k_core_qmi_firmware_ready), not only from the interface start.
+	 * With one MSI vector every DP ring signals on the vector the CE and MHI
+	 * use: rings left unserviced after pdev create kept re-raising it, and
+	 * the machine froze whenever the firmware stayed up with MSI on.
+	 */
+	if (!test_bit(ATH11K_FLAG_MULTI_MSI_VECTORS, sc->sc_flags))
+		sc->ops.irq_enable(sc);
+#endif
 
 #if 0
 	mutex_unlock(&ab->core_lock);
