@@ -797,6 +797,19 @@ qwx_tx(struct qwx_softc *sc, struct mbuf *m, struct ieee80211_node *ni)
 	}
 #endif
 
+#ifdef __APPLE__
+	if (frame_type == IEEE80211_FC0_TYPE_MGT) {
+		uint8_t st = wh->i_fc[0] & IEEE80211_FC0_SUBTYPE_MASK;
+
+		if (st != IEEE80211_FC0_SUBTYPE_PROBE_REQ)
+			printf("%s: join: mgmt tx subtype 0x%02x len %d\n",
+			    sc->sc_dev.dv_xname, st, M_PKTLEN(m));
+	} else if (frame_type == IEEE80211_FC0_TYPE_DATA &&
+	    ic->ic_state != IEEE80211_S_RUN)
+		printf("%s: join: data tx len %d in state %s\n",
+		    sc->sc_dev.dv_xname, M_PKTLEN(m),
+		    ieee80211_state_name[ic->ic_state]);
+#endif
 	if (frame_type == IEEE80211_FC0_TYPE_MGT)
 		return qwx_mac_mgmt_tx_wmi(sc, arvif, pdev_id, ni, m);
 
@@ -1328,6 +1341,11 @@ qwx_newstate_task(void *arg)
 		splx(s);
 		return;
 	}
+#ifdef __APPLE__
+	if (nstate != ostate)
+		printf("%s: join: state %s -> %s\n", sc->sc_dev.dv_xname,
+		    ieee80211_state_name[ostate], ieee80211_state_name[nstate]);
+#endif
 
 	if (ostate == IEEE80211_S_SCAN) {
 		if (nstate == ostate) {
@@ -13971,6 +13989,15 @@ qwx_mgmt_rx_event(struct qwx_softc *sc, struct mbuf *m)
 
 	DNPRINTF(QWX_D_MGMT, "%s: event mgmt rx status %08x\n", __func__,
 	    rx_ev.status);
+#ifdef __APPLE__
+	if (rx_ev.status != 0) {
+		static unsigned int bad;
+
+		if (bad++ < 40)
+			printf("%s: join: mgmt rx with status 0x%x (dropped if decrypt/key-cache/CRC/MIC error)\n",
+			    sc->sc_dev.dv_xname, rx_ev.status);
+	}
+#endif
 #ifdef notyet
 	rcu_read_lock();
 #endif
@@ -14001,6 +14028,19 @@ qwx_mgmt_rx_event(struct qwx_softc *sc, struct mbuf *m)
 #endif
 
 	wh = mtod(m, struct ieee80211_frame *);
+#ifdef __APPLE__
+	{
+		uint8_t st = wh->i_fc[0] & IEEE80211_FC0_SUBTYPE_MASK;
+
+		if ((wh->i_fc[0] & IEEE80211_FC0_TYPE_MASK) == IEEE80211_FC0_TYPE_MGT &&
+		    st != IEEE80211_FC0_SUBTYPE_BEACON &&
+		    st != IEEE80211_FC0_SUBTYPE_PROBE_RESP &&
+		    st != IEEE80211_FC0_SUBTYPE_PROBE_REQ)
+			printf("%s: join: mgmt rx subtype 0x%02x len %d status 0x%x rssi %d state %s\n",
+			    sc->sc_dev.dv_xname, st, M_PKTLEN(m), rx_ev.status,
+			    rxi.rxi_rssi, ieee80211_state_name[ic->ic_state]);
+	}
+#endif
 	ni = ieee80211_find_rxnode(ic, wh);
 
 	/* In case of PMF, FW delivers decrypted frames with Protected Bit set.
@@ -14122,6 +14162,16 @@ qwx_wmi_process_mgmt_tx_comp(struct qwx_softc *sc,
 		    sc->sc_dev.dv_xname, tx_compl_param->desc_id);
 		return;
 	}
+#ifdef __APPLE__
+	{
+		struct ieee80211_frame *cwh = mtod(tx_data->m, struct ieee80211_frame *);
+		uint8_t st = cwh->i_fc[0] & IEEE80211_FC0_SUBTYPE_MASK;
+
+		if (st != IEEE80211_FC0_SUBTYPE_PROBE_REQ)
+			printf("%s: join: mgmt tx done subtype 0x%02x status %u (0 = acked)\n",
+			    sc->sc_dev.dv_xname, st, tx_compl_param->status);
+	}
+#endif
 
 	bus_dmamap_unload(sc->sc_dmat, tx_data->map);
 	m_freem(tx_data->m);
