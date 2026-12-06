@@ -14136,6 +14136,9 @@ qwx_pull_mgmt_tx_compl_param_tlv(struct qwx_softc *sc, struct mbuf *m,
 	param->desc_id = ev->desc_id;
 	param->status = ev->status;
 	param->ack_rssi = ev->ack_rssi;
+#ifdef __APPLE__
+	param->ppdu_id = ev->ppdu_id;	/* join tracing: 0 when the frame never went on air */
+#endif
 
 	free(tb, M_DEVBUF, WMI_TAG_MAX * sizeof(*tb));
 	return 0;
@@ -14168,8 +14171,9 @@ qwx_wmi_process_mgmt_tx_comp(struct qwx_softc *sc,
 		uint8_t st = cwh->i_fc[0] & IEEE80211_FC0_SUBTYPE_MASK;
 
 		if (st != IEEE80211_FC0_SUBTYPE_PROBE_REQ)
-			printf("%s: join: mgmt tx done subtype 0x%02x status %u (0 = acked)\n",
-			    sc->sc_dev.dv_xname, st, tx_compl_param->status);
+			printf("%s: join: mgmt tx done subtype 0x%02x status %u ppdu_id %u ack_rssi %u (0 = acked; no ppdu_id = never sent)\n",
+			    sc->sc_dev.dv_xname, st, tx_compl_param->status,
+			    tx_compl_param->ppdu_id, tx_compl_param->ack_rssi);
 	}
 #endif
 
@@ -20633,9 +20637,24 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	uint64_t paddr;
 
 	paddr = tx_data->map->dm_segs[0].ds_addr;
+#ifdef __APPLE__
+	/*
+	 * The frame's real length is what was DMA-mapped (the compat load sums
+	 * the mbuf chain): the pkthdr length can be stale on macOS. The firmware
+	 * fetches frame_len bytes from paddr; a wrong one was the suspect when it
+	 * discarded association requests (> 64 bytes, not sent inline).
+	 */
+	uint32_t real_len = tx_data->map->dm_mapsize;
 
+	if ((uint32_t)M_PKTLEN(frame) != real_len)
+		printf("%s: join: mgmt frame pkthdr len %d != chain len %u: using the chain\n",
+		    sc->sc_dev.dv_xname, M_PKTLEN(frame), real_len);
+	buf_len = real_len < WMI_MGMT_SEND_DOWNLD_LEN ?
+	    real_len : WMI_MGMT_SEND_DOWNLD_LEN;
+#else
 	buf_len = M_PKTLEN(frame) < WMI_MGMT_SEND_DOWNLD_LEN ?
 	    M_PKTLEN(frame) : WMI_MGMT_SEND_DOWNLD_LEN;
+#endif
 
 	len = sizeof(*cmd) + sizeof(*frame_tlv) + roundup(buf_len, 4);
 
@@ -20652,7 +20671,14 @@ qwx_wmi_mgmt_send(struct qwx_softc *sc, struct qwx_vif *arvif, uint8_t pdev_id,
 	cmd->chanfreq = 0;
 	cmd->paddr_lo = paddr & 0xffffffff;
 	cmd->paddr_hi = paddr >> 32;
+#ifdef __APPLE__
+	cmd->frame_len = real_len;
+	if (real_len > WMI_MGMT_SEND_DOWNLD_LEN)
+		printf("%s: join: mgmt send by reference: len %u (%u inline) paddr 0x%llx\n",
+		    sc->sc_dev.dv_xname, real_len, buf_len, (unsigned long long)paddr);
+#else
 	cmd->frame_len = M_PKTLEN(frame);
+#endif
 	cmd->buf_len = buf_len;
 	cmd->tx_params_valid = 0;
 
