@@ -4313,6 +4313,20 @@ qwx_pci_intr(void *arg)
 			task_add(systq, &psc->rddm_task);
 			psc->rddm_triggered = 1;
 		}
+#elif defined(__APPLE__)
+		/*
+		 * Once per crash: the poll mode runs this every 5 ms and the
+		 * execution environment stays RDDM until the chip is reset.
+		 * Recover whether or not the interface runs (qwx_init_task).
+		 */
+		if (!sc->macos_fw_crashed &&
+		    !test_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags)) {
+			printf("%s: fatal firmware error: scheduling a firmware restart\n",
+			    sc->sc_dev.dv_xname);
+			set_bit(ATH11K_FLAG_CRASH_FLUSH, sc->sc_flags);
+			sc->macos_fw_crashed = 1;
+			task_add(systq, &sc->init_task);
+		}
 #else
 		printf("%s: fatal firmware error\n",
 		   sc->sc_dev.dv_xname);
@@ -4584,8 +4598,12 @@ qwx_pci_poll_tick(void *arg)
 {
 	struct qwx_pci_softc *psc = (struct qwx_pci_softc *)arg;
 
-	if (!psc->sc_polling || psc->sc_powered_down)
+	if (!psc->sc_polling)
 		return;
+	if (psc->sc_powered_down) {
+		psc->sc_polling = 0;	/* chip reset: qwx_pci_macos_poll_start runs again after the next pdev create */
+		return;
+	}
 	qwx_pci_intr(psc);
 	if (psc->sc_polling && !psc->sc_powered_down)
 		timeout_add_msec(&psc->sc_poll_to, QWX_POLL_MS);

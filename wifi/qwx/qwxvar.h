@@ -1899,6 +1899,7 @@ struct qwx_softc {
 	int			macos_vif_up;
 	uint8_t			macos_vif_addr[IEEE80211_ADDR_LEN];	/* the address the vdev was created with */
 	int			macos_vdev_delete_done;
+	int			macos_fw_crashed;	/* RDDM seen: the init task tears down and boots the firmware again */
 #endif
 	struct {
 		u_char *data;

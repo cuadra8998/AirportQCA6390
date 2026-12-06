@@ -97,6 +97,8 @@ void ieee80211_node_switch_bss(struct ieee80211com *, struct ieee80211_node *);
 void qwx_pci_macos_poll_start(struct qwx_softc *);	/* if_qwx_pci.c */
 void qwx_mac_vdev_delete(struct qwx_softc *, struct qwx_vif *);
 int qwx_mac_op_add_interface(struct qwx_pdev *);
+int qwx_mac_vdev_stop(struct qwx_softc *, struct qwx_vif *, int);
+int qwx_peer_delete(struct qwx_softc *, uint32_t, uint8_t, struct ath11k_peer *);
 #endif
 
 #ifdef QWX_DEBUG
@@ -343,6 +345,8 @@ qwx_init(struct ifnet *ifp)
 		return error;
 	}
 #ifdef __APPLE__
+	sc->macos_fw_up = 1;	/* a fresh firmware (attach or crash recovery) */
+	sc->macos_vif_up = 0;
 macos_fw_running:
 #endif
 
@@ -24209,6 +24213,21 @@ qwx_mac_vdev_delete(struct qwx_softc *sc, struct qwx_vif *arvif)
 
 	if ((sc->allocated_vdev_map & (1U << arvif->vdev_id)) == 0)
 		return;
+	/* Deleting a vdev that is up, started or has peers crashed the firmware. */
+	if (arvif->is_up) {
+		qwx_wmi_vdev_down(sc, arvif->vdev_id, pdev->pdev_id);
+		arvif->is_up = 0;
+	}
+	if (sc->num_started_vdevs > 0)
+		qwx_mac_vdev_stop(sc, arvif, pdev->pdev_id);
+	{
+		struct ath11k_peer *peer, *tmp;
+
+		TAILQ_FOREACH_SAFE(peer, &sc->peers, entry, tmp) {
+			if (peer->vdev_id == arvif->vdev_id)
+				qwx_peer_delete(sc, arvif->vdev_id, pdev->pdev_id, peer);
+		}
+	}
 	sc->macos_vdev_delete_done = 0;
 	ret = qwx_wmi_vdev_delete(sc, arvif->vdev_id, pdev->pdev_id);
 	if (ret) {
@@ -24788,6 +24807,24 @@ qwx_init_task(void *arg)
 		return;
 	}
 
+#ifdef __APPLE__
+	if (sc->macos_fw_crashed) {
+		/* The firmware is gone: the upstream teardown (qwx_core_deinit), not the soft stop. */
+		sc->macos_fw_up = 0;
+		sc->macos_vif_up = 0;
+		if (ifp->if_flags & IFF_RUNNING)
+			qwx_stop(ifp);
+		else
+			qwx_core_deinit(sc);
+		sc->macos_fw_crashed = 0;
+		printf("%s: firmware crashed: restarting it\n", sc->sc_dev.dv_xname);
+		if (ifp->if_flags & IFF_UP)
+			qwx_init(ifp);
+		rw_exit(&sc->ioctl_rwl);
+		splx(s);
+		return;
+	}
+#endif
 	if (ifp->if_flags & IFF_RUNNING)
 		qwx_stop(ifp);
 
@@ -27046,6 +27083,27 @@ qwx_auth(struct qwx_softc *sc)
 	qwx_recalculate_mgmt_rate(sc, ni, arvif->vdev_id, pdev->pdev_id);
 	ni->ni_txrate = 0;
 
+#ifdef __APPLE__
+	/*
+	 * Chips with vdev_start_delay (QCA6390, WCN6855): Linux creates the
+	 * AP's peer and its DP state first and starts the vdev afterwards
+	 * (ath11k_mac_station_add -> ath11k_start_vdev_delay). The QCA6390
+	 * firmware refused the vdev start in qwx's order (status 0xffffffff).
+	 */
+	if (sc->hw_params.vdev_start_delay) {
+		ret = qwx_mac_station_add(sc, arvif, pdev->pdev_id, ni);
+		if (ret)
+			return ret;
+		ret = qwx_mac_vdev_start(sc, arvif, pdev->pdev_id);
+		if (ret) {
+			printf("%s: failed to start MAC for VDEV: %d\n",
+			    sc->sc_dev.dv_xname, arvif->vdev_id);
+			return ret;
+		}
+		qwx_recalculate_mgmt_rate(sc, ni, arvif->vdev_id, pdev->pdev_id);
+		return 0;
+	}
+#endif
 	/* Start vdev. */
 	ret = qwx_mac_vdev_start(sc, arvif, pdev->pdev_id);
 	if (ret) {
