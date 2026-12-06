@@ -1292,6 +1292,43 @@ m_makespace(mbuf_t m0, int skip, int hlen, int *off)
 {
 	mbuf_t m, last = m0, n;
 
+	if (skip < (int)mbuf_pkthdr_len(m0)) {
+		/*
+		 * Insertion before the end (qwx: the 802.11 header put back in
+		 * front of a native-Wi-Fi rx frame, skip 0; a CCMP header after
+		 * the 802.11 header, skip = header length). OpenBSD's m_makespace
+		 * never replaces the chain's head and callers keep using m0, so
+		 * the space is made inside the first mbuf: in its leading space
+		 * (rx buffers have it: the hardware descriptor was cut off the
+		 * front), else by sliding its data into its trailing space. The
+		 * bytes before skip must sit in the first mbuf.
+		 */
+		size_t len0 = mbuf_len(m0);
+		uint8_t *d;
+
+		if (skip < 0 || (size_t)skip > len0) {
+			QWZLOG("m_makespace: insertion at %d beyond the first mbuf (%zu bytes)", skip, len0);
+			return NULL;
+		}
+		if (mbuf_leadingspace(m0) >= (size_t)hlen) {
+			d = (uint8_t *)mbuf_data(m0) - hlen;
+			mbuf_setdata(m0, d, len0 + hlen);
+			if (skip > 0)
+				memmove(d, d + hlen, skip);
+		} else if (mbuf_trailingspace(m0) >= (size_t)hlen) {
+			d = (uint8_t *)mbuf_data(m0);
+			memmove(d + skip + hlen, d + skip, len0 - skip);
+			mbuf_setlen(m0, len0 + hlen);
+		} else {
+			QWZLOG("m_makespace: no room for %d bytes at %d (leading %zu, trailing %zu)",
+			    hlen, skip, mbuf_leadingspace(m0), mbuf_trailingspace(m0));
+			return NULL;
+		}
+		if (mbuf_flags(m0) & MBUF_PKTHDR)
+			mbuf_pkthdr_setlen(m0, mbuf_pkthdr_len(m0) + hlen);
+		*off = skip;
+		return m0;
+	}
 	if (skip != (int)mbuf_pkthdr_len(m0)) {
 		QWZLOG("m_makespace: insertion at %d not supported", skip);
 		return NULL;
