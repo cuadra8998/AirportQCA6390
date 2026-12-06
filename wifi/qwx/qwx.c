@@ -934,6 +934,59 @@ qwx_tx(struct qwx_softc *sc, struct mbuf *m, struct ieee80211_node *ni)
 	return qwx_dp_tx(sc, arvif, pdev_id, ni, m);
 }
 
+#ifdef __APPLE__
+/*
+ * Download runs ~5 Mbit/s with no TCP loss and ~20 ms loaded latency while
+ * upload reaches 21: look at the receive window macOS advertises in the TCP
+ * segments it sends (the sender may not have more than that in flight).
+ */
+static void
+qwx_macos_tcp_out(struct qwx_softc *sc, struct mbuf *m)
+{
+	uint8_t b[14 + 60 + 60];
+	int len = M_PKTLEN(m), ihl, thl, n, i;
+	uint32_t win;
+
+	n = MIN(len, (int)sizeof(b));
+	if (n < 14 + 20 + 20)
+		return;
+	m_copydata(m, 0, n, b);
+	if (b[12] != 0x08 || b[13] != 0x00 || (b[14] >> 4) != 4 || b[14 + 9] != 6)
+		return;
+	ihl = (b[14] & 0xf) * 4;
+	if (14 + ihl + 20 > n)
+		return;
+	thl = (b[14 + ihl + 12] >> 4) * 4;
+	win = (b[14 + ihl + 14] << 8) | b[14 + ihl + 15];
+	if (b[14 + ihl + 13] & 0x02) {		/* SYN: our window scale and MSS */
+		for (i = 14 + ihl + 20; i < 14 + ihl + thl && i < n; ) {
+			if (b[i] == 0)
+				break;
+			if (b[i] == 1) {
+				i++;
+				continue;
+			}
+			if (i + 1 >= n || b[i + 1] < 2)
+				break;
+			if (b[i] == 2 && i + 3 < n)
+				sc->macos_tcp_mss = (b[i + 2] << 8) | b[i + 3];
+			if (b[i] == 3 && i + 2 < n)
+				sc->macos_tcp_wscale = b[i + 2];
+			i += b[i + 1];
+		}
+		return;
+	}
+	if (!(b[14 + ihl + 13] & 0x10))		/* ACK segments only */
+		return;
+	if (sc->macos_tcp_acks == 0 || win < sc->macos_tcp_win_min)
+		sc->macos_tcp_win_min = win;
+	if (win > sc->macos_tcp_win_max)
+		sc->macos_tcp_win_max = win;
+	sc->macos_tcp_win_sum += win;
+	sc->macos_tcp_acks++;
+}
+#endif
+
 void
 qwx_start(struct ifnet *ifp)
 {
@@ -975,6 +1028,9 @@ qwx_start(struct ifnet *ifp)
 #if NBPFILTER > 0
 		if (ifp->if_bpf != NULL)
 			bpf_mtap(ifp->if_bpf, m, BPF_DIRECTION_OUT);
+#endif
+#ifdef __APPLE__
+		qwx_macos_tcp_out(sc, m);
 #endif
 		if ((m = ieee80211_encap(ifp, m, &ni)) == NULL) {
 			ifp->if_oerrors++;
@@ -18328,6 +18384,18 @@ qwx_macos_stats_line(struct qwx_softc *sc)
 		    (unsigned)(ifp->if_oerrors - sc->macos_if_oerr_prev));
 	sc->macos_if_ierr_prev = ifp->if_ierrors;
 	sc->macos_if_oerr_prev = ifp->if_oerrors;
+	if (sc->macos_tcp_acks) {
+		int sh = sc->macos_tcp_wscale;
+
+		printf("%s: tcp out in 5 s: %u acks, window min %u avg %u max %u (x%d: %u..%u KB), our syn: wscale %d mss %d\n",
+		    sc->sc_dev.dv_xname, sc->macos_tcp_acks, sc->macos_tcp_win_min,
+		    (unsigned)(sc->macos_tcp_win_sum / sc->macos_tcp_acks), sc->macos_tcp_win_max,
+		    1 << sh, (sc->macos_tcp_win_min << sh) / 1024, (sc->macos_tcp_win_max << sh) / 1024,
+		    sh, sc->macos_tcp_mss);
+		sc->macos_tcp_acks = 0;
+		sc->macos_tcp_win_sum = 0;
+		sc->macos_tcp_win_max = 0;
+	}
 }
 
 /*

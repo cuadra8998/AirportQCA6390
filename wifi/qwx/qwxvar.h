@@ -1913,6 +1913,10 @@ struct qwx_softc {
 	uint32_t		macos_rxr_type[5], macos_rxr_mcs[12], macos_rxr_nss[4], macos_rxr_bw[4];
 	uint32_t		macos_is_prev[80];	/* net80211 counters at the last 5 s line */
 	uint32_t		macos_if_ierr_prev, macos_if_oerr_prev;
+	/* Outgoing TCP (our receive window, as advertised to the sender) since the last 5 s line. */
+	uint32_t		macos_tcp_acks, macos_tcp_win_min, macos_tcp_win_max;
+	uint64_t		macos_tcp_win_sum;
+	int			macos_tcp_wscale, macos_tcp_mss;	/* from our last SYN */
 #endif
 	struct {
 		u_char *data;
