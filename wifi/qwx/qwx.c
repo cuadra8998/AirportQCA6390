@@ -1203,6 +1203,16 @@ qwx_start(struct ifnet *ifp)
 			continue;
 		}
 
+#ifdef __APPLE__
+		/*
+		 * The frame is with the hardware. Count it: netstat and ioreg
+		 * reported Opkts 0 for the life of the interface, while Obytes
+		 * moved, because nothing ever incremented this. Input is
+		 * counted the same way in ieee80211_input() and _mbuf.cpp.
+		 */
+		if (ifp->netStat != NULL)
+			ifp->netStat->outputPackets++;
+#endif
 		if (ifp->if_flags & IFF_UP)
 			ifp->if_timer = 1;
 	}

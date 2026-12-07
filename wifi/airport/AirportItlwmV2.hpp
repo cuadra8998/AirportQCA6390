@@ -138,6 +138,15 @@ public:
                         uint32_t              type,
                         void *                  argument ) override;
 #endif
+    /*
+     * IOLinkSpeed used to be the 54 Mbit/s of the one registered medium,
+     * whatever the link was really doing, which misleads ioreg, the Wi-Fi
+     * menu and anyone reading a diagnostic. This reports the negotiated rate
+     * getRATE() already computes, refreshed from the watchdog.
+     */
+    void refreshLinkSpeed();
+    UInt64 reportedLinkSpeed = 0;
+
     virtual bool setLinkStatus(
                                UInt32                  status,
                                const IONetworkMedium * activeMedium = 0,

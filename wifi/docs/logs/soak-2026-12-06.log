@@ -1,0 +1,33 @@
+19:13:23 soak start, 1800s, baseline state: UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:14:24 74 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:15:24 70 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:16:24 71 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:17:24 79 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:18:27 68 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:19:27 78 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:20:27 69 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:21:27 69 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:22:28 64 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:23:28 74 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:24:28 85 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:25:28 87 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:26:28 79 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:27:29 56 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:28:29 72 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:29:30 52 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:30:30 45 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:31:31 51 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:32:31 65 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:33:31 63 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:34:33 55 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:35:33 67 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:36:34 62 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:37:34 60 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:38:34 71 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:39:34 69 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:40:35 70 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:41:35 66 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:42:35 71 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:43:35 67 Mbit/s | link=active ierrs=0 oerrs=0 rtx=0 | UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:43:35 soak end, final state: UP dead=0 episodes=0 given_up=0 fails=0 proven=0 recover=1 silent=1 m0=1
+19:43:35 final counters: Ibytes=15421078467 Ierrs=0 Oerrs=0

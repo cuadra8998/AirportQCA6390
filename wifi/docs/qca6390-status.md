@@ -322,16 +322,23 @@ reading meant the race had not fired on that boot, not that it could not.
 With the teardown enabled this is survivable (the engine recovers in under a
 second); without it, it is still the "Wi-Fi dies" path.
 
-### 4. Firmware crash under sustained traffic: status unknown
+### 4. Firmware crash under sustained traffic: did not reproduce in a 30-minute soak
 
 - The assert was always the same: `Asserted in:0x104b8a8:0x16d5ef0, line#494`,
   file `cmnos_thread.c` (the firmware's scheduler), in every crash with a dump
   (logs 15-19); no public report found.
-- It **did not reproduce** on the fixed build across about 4 minutes and 742 MB
-  of saturated traffic. That is not proof it is fixed — the old build's crashes
-  came after minutes of traffic too, and the ring floods and `oerrors` the tx
-  bug produced are a plausible trigger the fix removed. Treat it as open until
-  a much longer soak run passes.
+- **Soak, 2026-12-06 (`logs/soak-2026-12-06.log`): 30 minutes, 15.42 GB
+  received at a 68.1 Mbit/s mean, two parallel streams. Nothing moved.** Zero
+  `ierrs`, zero `oerrs`, zero TCP retransmits, `debug.qwz.state` never left
+  `UP dead=0 episodes=0 fails=0`, no `QwxRDDM` property, and the link stayed
+  `active` throughout. Per-minute throughput ran 45-87 Mbit/s with a soft patch
+  around minute 14-18 that recovered on its own and produced no errors.
+- That is 20x the previous longest clean run (742 MB) and far past the few
+  minutes that used to be enough to crash it. It is strong evidence the tx-ring
+  fix removed the trigger, but still not a proof: the assert was always in the
+  firmware's own scheduler, and a trigger that needs a particular AP, rate or
+  traffic shape could simply be absent here. Treat the crash as probably fixed
+  and keep the RDDM capture in place.
 - Before the assert the AP used to drop from HT MCS3 2-stream 40 MHz to
   MCS0-1 1-stream 20 MHz with loaded latency rising: the chip stopped
   receiving well before the firmware gave up.
@@ -349,9 +356,20 @@ second); without it, it is still the "Wi-Fi dies" path.
   REO queue/timeout configuration against Linux, and a command-by-command
   comparison of WMI/HTT setup against Linux ath11k for QCA6390.
 
-### 5. Download ~40-56 Mbit/s (Linux on the same machine: ~110)
+### 5. Download 68 Mbit/s sustained (Linux on the same machine: ~110)
 
-Roughly 2x better than before fix 3 and roughly 2x short of Linux.
+Roughly 2x better than before fix 3 and now about 1.6x short of Linux.
+
+- Best measurement to date, from the soak: **68.1 Mbit/s mean over 30 minutes**
+  on 5 GHz channel 149 at 40 MHz, two parallel streams, 15.42 GB with no errors.
+- **New lead: the limit looks per-flow, not per-radio.** Two streams sustained
+  68 Mbit/s where a single stream sustained 39.6 Mbit/s over 150 s earlier the
+  same day. The bands differ between those two runs (the earlier one was not on
+  channel 149), so this is suggestive rather than conclusive. The clean test is
+  cheap and has not been run: same association, one stream against four, a few
+  minutes each. If four flows beat one by that margin, the ceiling is in
+  per-flow behaviour — aggregation, the per-peer rate table, or how qwx feeds
+  one TID — and not in the radio.
 
 - **The old hypothesis in this file was wrong.** It blamed a small TCP receive
   window advertised by macOS. The `tcp out` lines show macOS autotuning the
@@ -363,8 +381,10 @@ Roughly 2x better than before fix 3 and roughly 2x short of Linux.
   Linux reaches the top of the HT range, and p90 RTT is still 208 ms, so there
   is queueing somewhere. Read `nss-field` under load, not idle — idle it reads
   1 stream, loaded it is 2 (`nss-field 0 97 19617 0`).
-- `IOLinkSpeed` is a hardcoded placeholder (`54000000`) and `Opkts` is never
-  incremented; both are cosmetic but misleading when reading `ioreg`.
+- `IOLinkSpeed` and `Opkts` used to lie (a hardcoded `54000000`, and a
+  transmit count that nothing incremented). Both are fixed: the link speed now
+  comes from `getRATE()` and is refreshed from the 1 s watchdog whenever it
+  moves, and `qwx_start()` counts frames it hands to the hardware.
 
 ### 6. Multi-MSI is blocked by IOKit, not unimplemented
 

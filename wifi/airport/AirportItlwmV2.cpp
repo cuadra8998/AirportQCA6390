@@ -165,6 +165,7 @@ void AirportItlwm::watchdogAction(IOTimerEventSource *timer)
     struct _ifnet *ifp = &fHalService->get80211Controller()->ic_ac.ac_if;
     (*ifp->if_watchdog)(ifp);
     checkDataStall();
+    refreshLinkSpeed();
 
     watchdogTimer->setTimeoutMS(kWatchDogTimerPeriod);
 }
@@ -892,6 +893,35 @@ IOReturn AirportItlwm::selectMedium(const IONetworkMedium *medium) {
     return kIOReturnSuccess;
 }
 
+/*
+ * Report the rate the link is actually running at. getRATE() is what the Wi-Fi
+ * menu and `wdutil info` already use: the measured rx rate of recent data
+ * frames, or the negotiated MCS/NSS when there is none. Called once at link-up
+ * and then from the 1 s watchdog, and it only re-publishes when the value
+ * moves, so an idle link costs nothing.
+ *
+ * super::setLinkStatus is called directly: our own override returns early when
+ * the status word has not changed, which is exactly the case here.
+ */
+void AirportItlwm::refreshLinkSpeed()
+{
+#ifdef AIRPORT_WCL
+    struct apple80211_rate_data rd = {};
+    UInt64 bps;
+
+    if (fNetIf == NULL || pmStopping || !(currentStatus & kIONetworkLinkActive))
+        return;
+    if (static_cast<AirportItlwmSkywalkInterface *>(fNetIf)->getRATE(&rd) !=
+        kIOReturnSuccess || rd.num_radios < 1 || rd.rate[0] == 0)
+        return;
+    bps = (UInt64)rd.rate[0] * 1000000ULL;
+    if (bps == reportedLinkSpeed)
+        return;
+    reportedLinkSpeed = bps;
+    super::setLinkStatus(currentStatus, getSelectedMedium(), bps, NULL);
+#endif
+}
+
 bool AirportItlwm::
 setLinkStatus(UInt32 status, const IONetworkMedium * activeMedium, UInt64 speed, OSData * data)
 {
@@ -901,8 +931,10 @@ setLinkStatus(UInt32 status, const IONetworkMedium * activeMedium, UInt64 speed,
     }
     bool ret = super::setLinkStatus(status, activeMedium, speed, data);
     currentStatus = status;
+    reportedLinkSpeed = speed;		/* what we just published; refreshLinkSpeed() corrects it */
     if (fNetIf) {
         if (status & kIONetworkLinkActive) {
+            refreshLinkSpeed();
 #ifdef __PRIVATE_SPI__
             bsdInterface->startOutputThread();
 #endif
