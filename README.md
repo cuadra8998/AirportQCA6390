@@ -25,7 +25,8 @@ WCN7850 kexts, not this one.
 ## Status (2026-12-06)
 
 Tested on an installed macOS 26.7.1 (25G241) on a Dell XPS 13 9310, booted from
-OpenCore on a USB stick.
+OpenCore on the internal drive, dual-booting Bazzite Linux from the same EFI
+partition.
 
 | | |
 |---|---|

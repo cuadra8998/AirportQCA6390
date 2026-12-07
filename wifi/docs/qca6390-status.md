@@ -15,7 +15,13 @@ corrected below, with what disproved them.
   `PciRoot(0x0)/Pci(0x1C,0x0)/Pci(0x0,0x0)`.
 - OpenCore EFI (built with OC Simplify), SMBIOS MacBookPro16,2,
   SecureBootModel Disabled (needed for WhateverXe's kexts). The EFI is on a
-  **USB stick**, so the internal EFI (shared with Bazzite Linux) is untouched.
+  **internal** EFI partition since 2026-12-06, alongside Bazzite Linux's own
+  bootloader: OpenCore sits in `EFI/OC` with its own NVRAM entry
+  (`efibootmgr -c -l '\EFI\OC\OpenCore.efi'`), nothing of Linux's was
+  replaced, and `ScanPolicy = 0` with `HideAuxiliary = false` puts both systems
+  in the one picker. Both boot. Before that it lived on a USB stick to keep the
+  internal EFI untouched; that stick is still a complete, working fallback and
+  is worth keeping.
 - macOS **26.7.1 (25G241)** installed, dual-booting Bazzite. `check-kc-imports.py`
   now runs against 25G241's own `BootKernelExtensions.kc` and passes.
 - Builds run **natively on this Mac** with the Xcode command-line tools
@@ -412,7 +418,7 @@ Two things that cost time:
   wrapper that `exec`s `/usr/bin/xcrun llvm-nm "$@"`. The script should grow an
   `xcrun llvm-nm` fallback on macOS.
 
-Install: replace `EFI/OC/Kexts/AirportQCA6390.kext` on the USB stick and
+Install: replace `EFI/OC/Kexts/AirportQCA6390.kext` in the EFI partition and
 reboot. Firmware: `firmware-qca6390/fetch-firmware.sh` (linux-firmware,
 checked against SHA256SUMS).
 
@@ -465,6 +471,10 @@ hold key material.
   `kextbuild`, tools in `~/.local/kexttools` (recreate with
   `tools/linuxbuild/setup-toolchain.sh`).
 - Kernel collections for the ABI checks: `wifi/deps/kc/` (git-ignored).
-- The USB stick: `EFI/` (OpenCore, the real config with serials) and the raw
-  logs `qwx-log-*.txt`, `qwx-rddm*.txt` at its root. The internal EFI belongs
-  to Bazzite and is never written.
+- The internal EFI partition: `EFI/OC` (OpenCore, the real config with
+  serials) next to Bazzite's bootloader. Its config has since diverged from the
+  USB one (it also carries `revpatch=cpuname,sbvmm`, `alcid=99` and `-tgldmic`),
+  so a change on one does not follow to the other.
+- The USB stick: the previous OpenCore EFI, kept as a fallback, plus the raw
+  logs `qwx-log-*.txt`, `qwx-rddm*.txt` and `opencore-internal-efi-plan.md` on
+  its data partition.
