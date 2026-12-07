@@ -2801,7 +2801,17 @@ void AirportItlwm::engineRun()
         return;
     }
     QWZ_CRUMB("eng:bringup");
-    wakeRecover(kWakeViaDead);		/* on a retry the chip is already down, but wakeRecover cleared chipIsDown, so chipDown ran its teardown branch and ItlQwz::sleepHardware logged "the chip is already powered down; nothing to do" */
+    /*
+     * Claim the DRIVER_READY this bring-up will produce. macOS re-applies the
+     * private Wi-Fi address as soon as the interface is back, and it can set
+     * ic_wcl_mac_reconfig before our READY is delivered; WCL would then
+     * consume our READY as that reconfiguration's own and skip the
+     * DriverAvailable post, so airportd never learns the adapter recovered and
+     * never scans again (seen 2026-12-06: no scan request for 400 s).
+     */
+    fHalService->get80211Controller()->ic_wcl_chip_restart = true;
+    wakeRecover(kWakeViaDead);
+    fHalService->get80211Controller()->ic_wcl_chip_restart = false;		/* on a retry the chip is already down, but wakeRecover cleared chipIsDown, so chipDown ran its teardown branch and ItlQwz::sleepHardware logged "the chip is already powered down; nothing to do" */
     ok = !fHalService->wakeNeedsRecovery() && fHalService->firmwareUp() && !fHalService->faultPending(NULL);
     engineBusy = false;
     QWZ_CRUMB("eng:done");

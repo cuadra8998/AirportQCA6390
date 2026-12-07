@@ -182,33 +182,58 @@ branch calls `qwx_core_deinit()` without clearing `pdevs_active`, which
 `qwx_stop()` does -- a latent bug in the existing crash path, fixed only inside
 the new function.
 
-### 2. After a chip re-init, scans succeed but report no networks
+### 2. A successful recovery was never announced to airportd (fixed, untested)
 
-Found by the teardown boot, and now the thing that blocks it. Once the chip has
-been re-initialised (recovery, or Wi-Fi off/on), the radio comes up, the vdev is
-re-created without error and `DRIVER_READY` fires, but **no network ever reaches
-the Wi-Fi menu** and the station never associates.
+Why the teardown boot showed an empty Wi-Fi menu. **Not caused by the
+teardown** -- a pre-existing race that only became reachable once a recovery
+could succeed at all.
 
-What the log shows, which is why this is odd:
+The diagnosis, from the timestamps. airportd does not scan on its own: it waits
+for a `DriverAvailable` message, then starts its scan loop. A healthy boot
+(`logs/qwx-log-10-assoc-discarded.txt`):
 
-- Scans launch and finish successfully, on both bands:
-  `WCL scan req #1 ... launched` -> `WCL scan done #1: id 1 status 0x0
-  (Success) age 3886 ms`, then the same for the 5 GHz channel set.
-- The chip is receiving: 20 to 31 WMI management-rx events (`0x7001`) per
-  report, which is beacons arriving.
-- net80211 drops nothing: the 5 s line prints only `scan_active +2`, no drop
-  counters.
+```
+20.335 wcl: event DRIVER_READY (mac_reconfig 0)   <- real; DriverAvailable posted
+25.235 wcl: event DRIVER_READY (mac_reconfig 1)   <- the private-address change, swallowed
+29.160 WCL scan req #1                            <- airportd starts scanning
+```
 
-So beacons arrive and the scan completes, but the results do not become
-networks. The lead to follow is between the WMI management-rx handler and
-`ieee80211_input`/the scan result list, not the firmware.
+The teardown boot, after the engine recovered the chip:
 
-One concrete anomaly in the same reports: `rx buffers: 2020 of 4096 slots
-unposted` after a re-init, where a first boot shows `0 of 4096`. Half the rx
-ring is never posted again after `qwx_dp_free()` and the re-allocation. Worth
-checking first, together with whether the NULL guard added in `09249a1`
-(`rx_data == NULL || bufs_max == 0`) latches off a ring that the re-init is
-supposed to bring back.
+```
+30.920 pm: wake: SUCCESS                          <- bring-up succeeded
+       (no DRIVER_READY with mac_reconfig 0 anywhere)
+30.950 wcl: event DRIVER_STOPPED (mac_reconfig 1)
+31.009 wcl: event DRIVER_READY   (mac_reconfig 1) <- swallowed
+       ... no scan request at all until 409 s
+```
+
+`consumeMacReconfiguration()` deliberately swallows the DRIVER_STOPPED /
+DRIVER_READY pair of a private-address application, because that is an internal
+MAC operation and not an adapter reset. But `ic_wcl_mac_reconfig` is a single
+bool with no owner: macOS re-applies the private address the moment the
+interface is back, so it was set **before** the recovery own READY was
+delivered, and the recovery READY was consumed as the address change own.
+airportd was never told the adapter had come back, so it never scanned again.
+
+That also explains why a manual Wi-Fi off/on fixed it: that produces a real
+`DRIVER_READY (mac_reconfig 0)`, and the first scan request followed 28 s later
+-- the same cadence as the 8.8 s on the archived healthy boot, so the delay from
+notification to first scan is airportd own, not a fault.
+
+The fix adds `ic_wcl_chip_restart`, which the engine sets around its bring-up to
+claim the READY that bring-up will produce. When a READY arrives with both flags
+set, WCL retires the pending reconfiguration and **still** posts
+DriverAvailable. `tests/test_interface_recovery.py` covers the flag being
+cleared again. Not yet booted.
+
+A loose end seen in the same reports and not explained: `rx buffers: 2020 of
+4096 slots unposted` after a re-init, where a first boot shows `0 of 4096`.
+Scan beacons arrive over WMI management rx, not this ring, so it is not the
+cause of the empty menu, but half the rx ring not being re-posted after
+`qwx_dp_free()` and re-allocation is worth a look -- including whether the NULL
+guard from `09249a1` (`rx_data == NULL || bufs_max == 0`) latches off a ring the
+re-init means to bring back.
 
 ### 3. The vdev/scan race is not eliminated
 

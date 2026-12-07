@@ -1412,7 +1412,23 @@ void AirportItlwmSkywalkInterface::handleWCLEvent(int code, void *data)
             // An address application is requested by WCL itself, not a new
             // adapter reset. Replaying firmware-load events here rotates the
             // scan MAC again and recursively restarts the card.
-            if (AirportWCL::consumeMacReconfiguration(ic->ic_wcl_mac_reconfig, ready)) {
+            if (ready && ic->ic_wcl_chip_restart && ic->ic_wcl_mac_reconfig) {
+                /*
+                 * A real chip restart finished while an address application was
+                 * pending. The reconfiguration is satisfied by this same READY,
+                 * so retire it, but let the notification through: airportd needs
+                 * the DriverAvailable to start scanning again.
+                 */
+                ic->ic_wcl_mac_reconfig = false;
+                ic->ic_wcl_chip_restart = false;
+                qwz_log("airport: wcl: DRIVER_READY of a chip restart kept (an address "
+                        "application was pending); telling airportd the adapter is back\n");
+                resumeWCLJoin();
+            } else if (AirportWCL::consumeMacReconfiguration(ic->ic_wcl_mac_reconfig, ready)) {
+                static unsigned int swallowed;
+                if (qwz_log_ratelimit(&swallowed, 24, 8))
+                    qwz_log("airport: wcl: %s treated as internal (address application): "
+                            "airportd is not notified\n", ready ? "DRIVER_READY" : "DRIVER_STOPPED");
                 if (ready)
                     resumeWCLJoin();
                 break;

@@ -46,7 +46,7 @@ constexpr unsigned kEngDead=1,kEngRecover=2,kEngInterface=4;
 constexpr unsigned kWakeViaDead=6,QWZ_FAIL_FIRST=3,QWZ_FAIL_FINAL=5;
 constexpr uint64_t QWZ_COOLDOWN_MS=20000,QWZ_FLAP_MS=60000,QWZ_CHIP_WAIT_MS=10000;
 struct MockHAL {
-    struct {struct {unsigned if_flags=IFF_UP;} ic_if;bool ic_wcl_mac_reconfig=true;} ic;
+    struct {struct {unsigned if_flags=IFF_UP;} ic_if;bool ic_wcl_mac_reconfig=true;bool ic_wcl_chip_restart=false;} ic;
     bool fault=false,wake=false,firmware=true;
     unsigned recovered=0,engineUpdates=0;
     auto get80211Controller()->decltype(&ic){return &ic;}
@@ -105,6 +105,8 @@ int main(){
     d.engineRun();
     assert(d.downs==1 && d.wakes==1 && d.hal.recovered==1 && !d.hal.fault);
     assert(!d.hal.ic.ic_wcl_mac_reconfig && !d.engFailCont && d.engReason==QWZ_DEAD_INIT);
+    /* The bring-up claims its DRIVER_READY and must not leave the claim behind. */
+    assert(!d.hal.ic.ic_wcl_chip_restart);
     // A manual power-off or successful intervening enable must win.
     AirportItlwm off;off.hal.ic.ic_if.if_flags=0;off.requestInterfaceRecovery(55);
     assert(!off.engineReq);off.engineReq=kEngInterface;off.engineRun();assert(!off.downs);

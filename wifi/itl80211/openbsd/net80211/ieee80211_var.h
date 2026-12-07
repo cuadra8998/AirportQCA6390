@@ -440,6 +440,14 @@ struct ieee80211com {
     void            (*ic_update_chw)(struct ieee80211com *);
 #ifdef AIRPORT_WCL
     bool ic_wcl_mac_reconfig;
+    /*
+     * A real chip restart is in flight (the recovery engine). Its
+     * DRIVER_READY must reach airportd even if a private-address
+     * application has set ic_wcl_mac_reconfig in the meantime, which would
+     * otherwise swallow it as an internal event and leave airportd never
+     * told the adapter is back.
+     */
+    bool ic_wcl_chip_restart;
     bool ic_wcl_enterprise;
     bool ic_wcl_join_requested;
     bool ic_wcl_scan_requested;
