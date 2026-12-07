@@ -2736,7 +2736,9 @@ void AirportItlwm::engineRun()
     if (!qwz_dead_armed())
         return;				/* recover=0 or m0=0: legacy handling, nothing declares DEAD, nothing to restart */
     pending = fHalService->faultPending(&reason);
-    interfaceFailed = !pending && (req & kEngInterface) != 0 && interfaceNeedsRecovery();
+    interfaceFailed = !pending && (req & kEngInterface) != 0 &&
+                      (interfaceNeedsRecovery() || engForce);
+    engForce = false;		/* one restart per request, whatever this run decides */
     asked = !pending && (req & kEngRecover) != 0 && fHalService->wakeNeedsRecovery();	/* debug.qwz.recover=2 on a chip that is down after GIVEN_UP */
     retrying = !pending && !asked && engFailCont != 0 && fHalService->wakeNeedsRecovery();	/* the retry rule: a failed attempt left DEAD clear (qwz_init clears it before the bring-up) */
     if (!pending && !asked && !retrying && !interfaceFailed)
@@ -5174,6 +5176,14 @@ int AirportItlwm::m0Sysctl(void *arg, int what, int val, char *buf, size_t len)
                  self->engEpisodes, self->engGivenUp, self->engFailCont, qwz_recovery_proven, qwz_recover, qwz_silent, qwz_m0_on);
         return 0;
     case QWZ_M0_RECOVER:
+        if (val == 3) {
+            /* Forced: no fault, no failed interface, nothing down. */
+            self->engineRearm("sysctl force");
+            self->engForce = true;
+            qwz_logc("qwz: engine: debug.qwz.recover=3: forcing one firmware restart\n");
+            self->engineRequest(kEngInterface, QWZ_DEAD_INIT);
+            return 0;
+        }
         self->engineRearm("sysctl");
         if (!self->fHalService->faultPending(&reason) && self->fHalService->wakeNeedsRecovery())
             self->engineRequest(kEngRecover, QWZ_DEAD_USER);

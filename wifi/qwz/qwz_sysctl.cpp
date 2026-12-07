@@ -269,13 +269,13 @@ qwz_sysctl_recover(struct sysctl_oid *oidp, void *arg1, int arg2, struct sysctl_
 
 	if (err || req->newptr == USER_ADDR_NULL)
 		return err;
-	if (v == 2) {
+	if (v == 2 || v == 3) {
 		fn = qwz_sysctl_m0_cb;
 		arg = qwz_sysctl_m0_arg;
 		if (fn == NULL)
 			return ENXIO;
-		qwz_log("qwz: sysctl debug.qwz.recover=2 received\n");
-		return fn(arg, QWZ_M0_RECOVER, 2, NULL, 0);
+		qwz_log("qwz: sysctl debug.qwz.recover=%d received\n", v);
+		return fn(arg, QWZ_M0_RECOVER, v, NULL, 0);
 	}
 	if (v != 0 && v != 1)
 		return EINVAL;

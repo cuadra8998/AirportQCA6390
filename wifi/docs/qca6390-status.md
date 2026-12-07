@@ -225,7 +225,36 @@ The fix adds `ic_wcl_chip_restart`, which the engine sets around its bring-up to
 claim the READY that bring-up will produce. When a READY arrives with both flags
 set, WCL retires the pending reconfiguration and **still** posts
 DriverAvailable. `tests/test_interface_recovery.py` covers the flag being
-cleared again. Not yet booted.
+cleared again. Not yet proven on hardware: the boot that carried it did not fire
+the race (`episodes=0`, no teardown lines at all), which is why the forced
+restart below exists.
+
+**Nothing could start the engine on demand on this chip.** `ItlQwx` overrides
+neither `declareDead()` nor `faultPending()` -- both keep the no-op defaults in
+`include/HAL/ItlHalService.hpp` -- and `qwz_sysctl_set_inject()` is called only
+from `ItlQwz.cpp`, so `debug.qwz.inject` answers `ENXIO` on an AirportQCA6390
+load. `debug.qwz.recover=2` reaches `m0Sysctl`, but its branches all require a
+pending fault, a chip that is down, or `interfaceNeedsRecovery()` (IFF_UP
+without IFF_RUNNING), so on a healthy chip it does nothing. The only thing that
+had ever started the engine here was a genuine interface-init failure, i.e. the
+vdev race itself -- which fires on some boots and not others.
+
+So `debug.qwz.recover=3` was added: it sets `engForce` and requests
+`kEngInterface`, and `engineRun()` accepts the request on a healthy interface
+when that flag is set (cleared on the same run, so one restart per request).
+Test scaffolding, chip-independent, and the normal paths are untouched:
+
+```sh
+sudo sysctl debug.qwz.recover=3      # one forced firmware restart
+sysctl debug.qwz.state               # episodes should go up, state UP
+```
+
+Expect Wi-Fi to drop for about a second and come back by itself, with the
+networks still listed. An empty menu afterwards means the notification fix is
+still wrong, and the log will say so: look for
+`DRIVER_READY of a chip restart kept` (the fix firing) against
+`treated as internal (address application): airportd is not notified` (the
+bug).
 
 A loose end seen in the same reports and not explained: `rx buffers: 2020 of
 4096 slots unposted` after a re-init, where a first boot shows `0 of 4096`.
@@ -383,6 +412,7 @@ hold key material.
 | `qwz_stage=N` | stop bring-up after stage N |
 | `qwx_poll=1` | poll mode instead of MSI |
 | `qwx_recover=1` | restart crashed firmware automatically (default: hold) |
+| `debug.qwz.recover=3` | (sysctl, not a boot-arg) force one firmware restart on a healthy chip, to exercise the recovery path |
 | `qwx_teardown=1` | power the chip down when the firmware must go away (Wi-Fi off, sleep, a firmware restart) instead of keeping it up and refusing to come back. Opt-in until a boot proves it: powering a live firmware down froze this machine once |
 | `qwx_noba=1` | refuse receive block-ack |
 | `-qwxoff` | do not attach AirportQCA6390 |

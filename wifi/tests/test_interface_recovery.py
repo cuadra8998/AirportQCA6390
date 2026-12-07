@@ -58,7 +58,7 @@ struct MockHAL {
 };
 struct AirportItlwm {
     MockHAL hal;MockHAL *fHalService=&hal;
-    bool engineBusy=false,engGivenUp=false,engDeferred=false,chipBusy=false;
+    bool engineBusy=false,engGivenUp=false,engDeferred=false,chipBusy=false,engForce=false;
     bool noWakeFix=false,awake=true,downAllowed=true,wakeWorks=true,offDuringDown=false;
     uint32_t engineReq=0,engineReason=0,engReason=0,engAbsorbed=0,engChipBusy=0;
     uint32_t interfaceInitFailures=0,engFailCont=0,engEpisodes=0;

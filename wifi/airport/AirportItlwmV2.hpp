@@ -333,6 +333,14 @@ public:
     volatile uint32_t engineReq, engineReason;
     uint32_t engReason;			/* reason of the first attempt of the open episode: retries reuse it (the DEAD flag is clear by then) */
     bool engineBusy, engGivenUp, engDeferred;
+    /*
+     * debug.qwz.recover=3: force one restart on a healthy chip, so the
+     * recovery path can be exercised on demand. The QCA6390 HAL implements
+     * neither declareDead() nor faultPending() and registers no inject hook,
+     * so without this nothing but a real interface-init failure can start the
+     * engine there.
+     */
+    bool engForce = false;
     uint32_t engFailCont, engEpisodes;
     unsigned int engAbsorbed, engChipBusy, engClosed;	/* rate limiters of the single-flight logs (engClosed: the "recovered by" line, M2a WP0) */
     uint64_t engCooldownMs, engLastOkMs, engBeginMs;
