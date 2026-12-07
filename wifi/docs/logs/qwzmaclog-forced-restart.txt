@@ -1,0 +1,588 @@
+  |   "QwzMacLog" = "[   42.772 13c] qwx0: rx buffers: 1 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[   42.772 13c] qwx0: wmi events since last report: 0x3:1 0x1:1 0x4009:1 0x16005:1 0x3a001:2 0x2:1 0x4010:1 0x1d00a:1 0x3001:227 0x4002:118 0x5006:2 0x7001:57 other 0
+[   43.392 a18] airport: WCL scan done #1: id 1 status 0x0 (Success) age 6097 ms | completed 1 skip 0 state SCAN idle 1
+[   43.394 7da] airport: ioctl 255 (APPLE80211_IOC_BTCOEX_PROFILE) first asked of the driver
+[   43.410 73d] airport: ioctl 259 (APPLE80211_IOC_MAX_NSS_FOR_AP) first asked of the driver
+[   43.442 220] airport: ioctl 427 (APPLE80211_IOC_WCL_LOW_LATENCY_INFO) first asked of the driver
+[   43.442 220] airport: ioctl 368 (APPLE80211_IOC_SET_MAC_ADDRESS) first asked of the driver
+[   43.442 220] qwx0: join: state SCAN -> INIT
+[   43.442 220] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[   43.442 220] airport: wcl: DRIVER_STOPPED treated as internal (address application): airportd is not notified
+[   43.442 220] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 1)
+[   43.442 220] qwz: stage: 16 interface up: boot the firmware again
+[   43.442 220] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[   43.442 220] qwx0: address changed: recreating the vdev
+[   43.469 220] airport: wcl: event DRIVER_READY (mac_reconfig 1)
+[   43.469 220] airport: wcl: DRIVER_READY treated as internal (address application): airportd is not notified
+[   43.469 220] airport: ioctl 442 (APPLE80211_IOC_WCL_ASSOCIATE) first asked of the driver
+[   43.469 220] airport: WCL join raw #1: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[   43.469 220] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[   43.469 220] airport: WCL join start #1: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 0 scanPending 0 joinPending 0
+[   43.469 252] qwx0: join: state INIT -> SCAN
+[   44.054 74c] airport: getCARD_CAPABILITIES #28 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   44.175 771] airport: getCARD_CAPABILITIES #29 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   44.607 763] airport: getCARD_CAPABILITIES #30 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   45.158 771] airport: getCARD_CAPABILITIES #31 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   46.455 13c] airport: join pick #1: nodes 4 rejected 4 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked none ch -1 rssi 0
+[   48.694 13c] qwx0: net80211 in 5 s: scan_active +1 | if ierrors +0 oerrors +0
+[   48.694 13c] qwx0: intr: 21 runs/s (mhi 0, dp 0, ce 0 0 20 0 0 0 0 0 0), 489 since attach
+[   51.659 13c] airport: join pick #2: nodes 6 rejected 5 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -63
+[   51.659 13c] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[   51.659 252] qwx0: join: state SCAN -> AUTH
+[   51.797 252] qwx0: join: mgmt tx subtype 0xb0 len 30
+[   51.800 13c] qwx0: join: mgmt tx done subtype 0xb0 status 0 ppdu_id 1181000 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[   51.802 13c] qwx0: join: mgmt rx subtype 0xb0 len 41 status 0x0 rssi -66 state AUTH
+[   51.802 252] qwx0: join: state AUTH -> ASSOC
+[   51.802 252] qwx0: join: peer assoc deferred to RUN (QCA6390 order)
+[   51.802 252] qwx0: join: mgmt tx subtype 0x00 len 119
+[   51.802 252] qwx0: join: frame 00 00 00 00 c8 d7 19 3f da 05 fa 4d 27 f3 09 ac c8 d7 19 3f da 05 10 00 01 04 64 00 00 0e 44 4c 4f 41 43 32 32 20 2d 20 35 47 48 7a 01 08 8c 12 98 24 b0 48 60 6c 30 1a 01 00 00 0f ac 04 01 00 00 0f ac 04 01 00 00 0f ac 02 8c 00 00 00 00 0f ac 06 2d 1a 6e 08 03 ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 dd 07 00 50 f2 02 00 01 00 
+[   51.802 252] qwx0: join: mgmt send by reference: len 119 (64 inline) paddr 0x13317000 (assoc/large)
+[   51.803 13c] qwx0: join: mgmt tx done subtype 0x00 status 0 ppdu_id 1185097 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[   51.803 13c] qwx0: join: mgmt rx subtype 0x10 len 194 status 0x0 rssi -65 state ASSOC
+[   51.803 13c] airport: wcl: event STA_ASSOC_DONE ic_assoc_status 0x0 joinPending 1 assocNotified 0 state ASSOC chan 149
+[   51.804 252] qwx0: join: state ASSOC -> RUN
+[   51.804 252] qwx0: join: associated, aid 5: peer assoc + vdev up
+[   51.810 13c] qwx0: join: data rx EAPOL key-info 0x008a len 155 protected 0 state ASSOC
+[   51.810 13c] airport: rsn: eapol-key tx queued (info 0x010a len 127): 0
+[   51.810 13c] airport: rsn: eapol-key rx 4-way msg1 (info 0x008a ver 2): replay-dropped 0 bad-mic 0, port 0 -> 0, supplicant state 2, ic state 3
+[   51.813 252] qwx0: join: data tx EAPOL key-info 0x010a len 159
+[   51.814 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -66 state RUN
+[   51.825 13c] qwx0: join: data tx done msdu 0 rel_src 0 status 0 (TQM 0, acked 0)
+[   51.829 13c] qwx0: join: data rx EAPOL key-info 0x13ca len 189 protected 0 state RUN
+[   51.829 13c] airport: rsn: eapol-key tx queued (info 0x030a len 99): 0
+[   51.829 13c] qwx0: join: data tx EAPOL key-info 0x030a len 131
+[   51.829 13c] airport: rsn: eapol-key rx 4-way msg3 (info 0x13ca ver 2): replay-dropped 0 bad-mic 0, port 0 -> 0, supplicant state 3, ic state 4
+[   51.831 252] airport: wcl: link up (join pending 1, link indicated 0)
+[   51.831 252] airport: lqm: 100 (link up)
+[   51.831 13c] qwx0: join: data tx done msdu 1 rel_src 0 status 0 (TQM 0, acked 0)
+[   51.851 a98] airport: getCARD_CAPABILITIES #32 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   51.857 13c] qwx0: join: data tx done msdu 4 rel_src 0 status 0 (TQM 0, acked 0)
+[   51.862 13c] qwx0: join: data rx fc 880a len 368 state RUN
+[   51.898 13c] qwx0: join: data tx done msdu 2 rel_src 0 status 0 (TQM 0, acked 0)
+[   51.898 13c] qwx0: join: data tx done msdu 3 rel_src 0 status 0 (TQM 0, acked 0)
+[   51.898 13c] qwx0: join: data tx done msdu 5 rel_src 0 status 0 (TQM 0, acked 0)
+[   51.899 220] airport: ioctl 433 (APPLE80211_IOC_WCL_BSS_INFO) first asked of the driver
+[   51.899 220] airport: ioctl 460 (APPLE80211_IOC_WCL_EXTENDED_BSS_INFO) first asked of the driver
+[   51.899 220] airport: ioctl 454 (APPLE80211_IOC_WCL_LINK_STATE_UPDATE) first asked of the driver
+[   51.899 220] airport: wcl: LINK_STATE_UPDATE up (bytes[6..8] 01 00 01)
+[   51.899 220] airport: ioctl 502 (APPLE80211_IOC_WCL_UPDATE_FAST_LANE) first asked of the driver
+[   51.899 220] airport: ioctl 424 (APPLE80211_IOC_WCL_FW_HOT_CHANNELS) first asked of the driver
+[   51.899 220] airport: ioctl 434 (APPLE80211_IOC_WCL_TRAFFIC_COUNTERS) first asked of the driver
+[   51.899 220] airport: ioctl 443 (APPLE80211_IOC_WCL_QOS_PARAMS) first asked of the driver
+[   51.899 220] airport: wcl: LINK_STATE_UPDATE up (bytes[6..8] 01 01 00)
+[   51.900 220] airport: ioctl 372 (APPLE80211_IOC_BSS_BLACKLIST) first asked of the driver
+[   51.921 bca] airport: getCARD_CAPABILITIES #33 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   51.921 bca] airport: AWDL VIRTUAL_IF_CREATE #3 version=0 role=6 unk1=0x0 mac=<mac> -> unsupported
+[   51.929 bbd] airport: getCARD_CAPABILITIES #34 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   51.931 bbd] airport: ioctl 563 (APPLE80211_IOC_CONNECTION_ID) first asked of the driver
+[   51.945 220] airport: WCL scan req #2: id 1 type 2 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 10 first 2/0x8a 3/0x8a 4/0x8a list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[   51.947 bbd] airport: getCARD_CAPABILITIES #35 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   51.981 bbd] airport: getCARD_CAPABILITIES #36 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   51.983 bbd] airport: getCARD_CAPABILITIES #37 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   52.001 13c] qwx0: join: data rx fc 0842 len 216 state RUN
+[   52.003 13c] qwx0: join: data tx done msdu 6 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.003 13c] qwx0: join: data tx done msdu 7 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.003 13c] qwx0: join: data tx done msdu 8 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.006 13c] qwx0: join: data tx done msdu 9 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.092 13c] qwx0: join: data tx done msdu 10 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.098 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -65 state RUN
+[   52.098 13c] qwx0: ba: ADDBA from the AP: tid 0 window 64 ssn 3 timeout 0 -> setting up
+[   52.098 252] qwx0: ba: tid 0 reorder queue setup: ok, accepting (0)
+[   52.098 252] qwx0: join: mgmt tx subtype 0xd0 len 33
+[   52.100 13c] qwx0: join: mgmt tx done subtype 0xd0 status 0 ppdu_id 1181010 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[   52.101 13c] qwx0: join: data rx fc 0862 len 64 state RUN
+[   52.102 13c] qwx0: join: data rx fc 0862 len 60 state RUN
+[   52.103 13c] qwx0: join: data rx fc 0862 len 687 state RUN
+[   52.104 13c] qwx0: join: data rx fc 0862 len 64 state RUN
+[   52.104 13c] qwx0: join: data rx fc 0862 len 108 state RUN
+[   52.105 13c] qwx0: join: data rx fc 0862 len 707 state RUN
+[   52.105 13c] qwx0: join: data rx fc 0862 len 108 state RUN
+[   52.106 13c] qwx0: join: data rx fc 0842 len 104 state RUN
+[   52.108 13c] qwx0: join: data tx done msdu 11 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.108 13c] qwx0: join: data tx done msdu 12 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.111 13c] qwx0: join: data rx fc 880a len 106 state RUN
+[   52.133 13c] qwx0: join: data tx done msdu 13 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.133 13c] qwx0: join: data tx done msdu 14 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.134 13c] qwx0: join: data tx done msdu 15 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.134 13c] qwx0: join: data tx done msdu 16 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.134 13c] qwx0: join: data tx done msdu 17 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.137 13c] qwx0: join: data tx done msdu 18 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.137 13c] qwx0: join: data tx done msdu 19 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.143 13c] qwx0: join: data tx done msdu 20 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.143 13c] qwx0: join: data tx done msdu 21 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.194 13c] qwx0: join: data tx done msdu 22 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.195 13c] qwx0: join: data tx done msdu 23 rel_src 0 status 0 (TQM 0, acked 0)
+[   52.205 13c] qwx0: join: data rx fc 0842 len 104 state RUN
+[   52.625 bcd] airport: getCARD_CAPABILITIES #38 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   52.625 bcd] airport: ioctl 353 (APPLE80211_IOC_NSS) first asked of the driver
+[   52.625 bcd] airport: getNSS nss 2
+[   53.712 13c] qwx0: join: dp rings in 5 s: rx 74 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 88 full 0 done 88 not-acked 0 err 0, rx delivered 74 dropped 0
+[   53.712 13c] qwx0: rx rates in 5 s: 11a 21 11b 0 HT 53 VHT 0 HE 0 | mcs0-11 36 0 0 35 1 2 0 0 0 0 0 0 | nss-field 0 38 36 0 | bw 20/40/80/160 36 38 0 0
+[   53.712 13c] qwx0: net80211 in 5 s: rx_badsubtype +2 rx_eapol_key +2 ht_rx_ba_agreements +1 ht_tx_ba_agreements +1 | if ierrors +0 oerrors +0
+[   54.074 13c] qwx0: intr: 54 runs/s (mhi 0, dp 18, ce 0 0 12 0 0 0 0 0 0), 876 since attach
+[   55.584 771] airport: getNSS nss 2
+[   55.775 bd1] airport: getCARD_CAPABILITIES #39 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   55.776 bd1] airport: AWDL VIRTUAL_IF_CREATE #4 version=0 role=6 unk1=0x0 mac=<mac> -> unsupported
+[   56.198 13c] airport: join pick #3: nodes 6 rejected 5 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -65
+[   56.198 dcc] airport: WCL scan done #2: id 1 status 0x0 (Success) age 4253 ms | completed 1 skip 0 state RUN idle 0
+[   56.208 220] airport: WCL scan req #3: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 2/0x8a 3/0x8a list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[   56.299 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -65 state RUN
+[   56.299 13c] qwx0: ba: ADDBA from the AP: tid 1 window 64 ssn 0 timeout 0 -> setting up
+[   56.299 252] qwx0: ba: tid 1 reorder queue setup: ok, accepting (0)
+[   56.299 252] qwx0: join: mgmt tx subtype 0xd0 len 33
+[   56.302 13c] qwx0: join: mgmt tx done subtype 0xd0 status 0 ppdu_id 1181062 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[   56.899 e2d] airport: ioctl 346 (APPLE80211_IOC_BEACON_INFO) first asked of the driver
+[   58.733 13c] qwx0: join: dp rings in 5 s: rx 92 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 212 full 0 done 210 not-acked 0 err 0, rx delivered 166 dropped 0
+[   58.733 13c] qwx0: rx rates in 5 s: 11a 7 11b 0 HT 85 VHT 0 HE 0 | mcs0-11 9 1 65 13 3 1 0 0 0 0 0 0 | nss-field 0 13 79 0 | bw 20/40/80/160 9 83 0 0
+[   58.733 13c] qwx0: net80211 in 5 s: ht_rx_ba_agreements +1 ht_tx_ba_agreements +1 | if ierrors +0 oerrors +0
+[   58.733 13c] qwx0: tcp out in 5 s: 31 acks, window min 1999 avg 2046 max 2059 (x64: 124..128 KB), our syn: wscale 6 mss 1460
+[   59.360 13c] qwx0: intr: 35 runs/s (mhi 0, dp 7, ce 0 0 20 0 0 0 0 0 0), 1168 since attach
+[   59.434 f12] airport: getCARD_CAPABILITIES #40 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   59.523 bcd] airport: getCARD_CAPABILITIES #41 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   60.682 13c] airport: join pick #4: nodes 7 rejected 6 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -62
+[   60.682 1203] airport: WCL scan done #3: id 1 status 0x0 (Success) age 4474 ms | completed 1 skip 0 state RUN idle 0
+[   60.704 220] airport: WCL scan req #4: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[   61.901 1253] airport: ioctl 444 (APPLE80211_IOC_WCL_LINK_UP_DONE) first asked of the driver
+[   63.408 b7b] airport: getCARD_CAPABILITIES #42 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   63.482 7da] airport: getCARD_CAPABILITIES #43 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   63.585 b7b] airport: getCARD_CAPABILITIES #44 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   63.748 13c] qwx0: join: dp rings in 5 s: rx 208 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 449 full 0 done 449 not-acked 0 err 0, rx delivered 374 dropped 0
+[   63.749 13c] qwx0: rx rates in 5 s: 11a 5 11b 0 HT 203 VHT 0 HE 0 | mcs0-11 5 2 110 83 5 3 0 0 0 0 0 0 | nss-field 0 13 195 0 | bw 20/40/80/160 5 203 0 0
+[   63.749 13c] qwx0: net80211 in 5 s: rx_badsubtype +1 | if ierrors +0 oerrors +0
+[   63.749 13c] qwx0: tcp out in 5 s: 89 acks, window min 1826 avg 2033 max 2068 (x64: 114..129 KB), our syn: wscale 6 mss 1460
+[   64.680 13c] qwx0: intr: 58 runs/s (mhi 0, dp 27, ce 0 0 17 0 0 0 0 0 0), 1551 since attach
+[   64.680 13c] qwx0: rings (20 s): 57s:510/512 58s:509/512 61s:510/512 82d:1/512 104s:32766/32767 128s:2018/4096
+[   64.681 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[   64.681 13c] qwx0: wmi events since last report: 0x3001:380 0x4002:195 0x5006:1 0x7001:101 0x5001:1 0x7006:4 0x6006:1 0x5003:2 other 0
+[   65.517 13c] airport: join pick #5: nodes 7 rejected 6 (fail bits or'd 0x30) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -62
+[   65.517 1386] airport: WCL scan done #4: id 1 status 0x0 (Success) age 4813 ms | completed 1 skip 0 state RUN idle 0
+[   65.539 220] airport: WCL scan req #5: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 6/0x8a 11/0x8a list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[   66.493 7da] airport: getCARD_CAPABILITIES #45 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   66.727 7da] airport: getCARD_CAPABILITIES #46 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   68.879 13c] qwx0: join: dp rings in 5 s: rx 268 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 706 full 0 done 705 not-acked 0 err 0, rx delivered 642 dropped 0
+[   68.879 13c] qwx0: rx rates in 5 s: 11a 0 11b 0 HT 268 VHT 0 HE 0 | mcs0-11 0 1 15 75 1 156 20 0 0 0 0 0 | nss-field 0 178 90 0 | bw 20/40/80/160 0 268 0 0
+[   68.879 13c] qwx0: tcp out in 5 s: 101 acks, window min 1976 avg 2039 max 2068 (x64: 123..129 KB), our syn: wscale 6 mss 1460
+[   69.984 13c] qwx0: intr: 59 runs/s (mhi 0, dp 20, ce 0 0 19 0 0 0 0 0 0), 1944 since attach
+[   69.986 13c] airport: join pick #6: nodes 9 rejected 8 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -65
+[   69.986 14d9] airport: WCL scan done #5: id 1 status 0x0 (Success) age 4447 ms | completed 1 skip 0 state RUN idle 0
+[   70.125 947] airport: getCARD_CAPABILITIES #47 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   70.691 bc8] airport: getCARD_CAPABILITIES #48 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   70.799 75c] airport: getCARD_CAPABILITIES #49 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   71.851 b7b] airport: getCARD_CAPABILITIES #50 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   72.307 bcd] airport: getCARD_CAPABILITIES #51 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   72.423 11bf] airport: ioctl 195 (APPLE80211_IOC_MCS_VHT) first asked of the driver
+[   72.423 11bf] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[   72.430 11bf] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[   72.445 bcd] airport: ioctl 8 (APPLE80211_IOC_RATE) first asked of the driver
+[   72.445 bcd] airport: getRATE rate 45 (rx 0 kbps)
+[   72.491 11bf] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[   72.497 bc5] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[   72.515 bc5] airport: getRATE rate 45 (rx 0 kbps)
+[   73.913 13c] qwx0: join: dp rings in 5 s: rx 103 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 817 full 0 done 817 not-acked 0 err 0, rx delivered 745 dropped 0
+[   73.913 13c] qwx0: rx rates in 5 s: 11a 7 11b 0 HT 96 VHT 0 HE 0 | mcs0-11 7 0 0 4 1 70 21 0 0 0 0 0 | nss-field 0 100 3 0 | bw 20/40/80/160 7 96 0 0
+[   73.913 13c] qwx0: tcp out in 5 s: 29 acks, window min 1953 avg 2033 max 2068 (x64: 122..129 KB), our syn: wscale 6 mss 1460
+[   74.762 bc8] airport: getCARD_CAPABILITIES #52 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   75.138 bcd] airport: getCARD_CAPABILITIES #53 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[   75.142 13c] qwx0: intr: 37 runs/s (mhi 0, dp 17, ce 0 0 10 0 0 0 0 0 0), 2107 since attach
+[   78.931 13c] qwx0: join: dp rings in 5 s: rx 107 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 924 full 0 done 924 not-acked 0 err 0, rx delivered 852 dropped 0
+[   78.931 13c] qwx0: rx rates in 5 s: 11a 5 11b 0 HT 102 VHT 0 HE 0 | mcs0-11 5 0 0 5 0 91 6 0 0 0 0 0 | nss-field 0 102 5 0 | bw 20/40/80/160 5 102 0 0
+[   78.931 13c] qwx0: tcp out in 5 s: 21 acks, window min 2008 avg 2044 max 2068 (x64: 125..129 KB), our syn: wscale 6 mss 1460
+[   80.262 13c] qwx0: intr: 62 runs/s (mhi 0, dp 27, ce 0 0 10 0 0 0 0 0 0), 2318 since attach
+[   83.949 13c] qwx0: join: dp rings in 5 s: rx 168 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 1053 full 0 done 1053 not-acked 0 err 0, rx delivered 1020 dropped 0
+[   83.949 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 164 VHT 0 HE 0 | mcs0-11 4 0 0 5 1 139 19 0 0 0 0 0 | nss-field 0 163 5 0 | bw 20/40/80/160 4 164 0 0
+[   83.949 13c] qwx0: tcp out in 5 s: 1 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[   85.382 13c] qwx0: intr: 57 runs/s (mhi 0, dp 32, ce 0 0 11 0 0 0 0 0 0), 2564 since attach
+[   85.382 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[   85.382 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[   85.382 13c] qwx0: wmi events since last report: 0x3001:85 0x7001:182 0x4002:44 other 0
+[   88.966 13c] qwx0: join: dp rings in 5 s: rx 728 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 1360 full 0 done 1360 not-acked 0 err 0, rx delivered 1748 dropped 0
+[   88.966 13c] qwx0: rx rates in 5 s: 11a 6 11b 0 HT 722 VHT 0 HE 0 | mcs0-11 6 0 6 41 238 424 13 0 0 0 0 0 | nss-field 0 716 12 0 | bw 20/40/80/160 6 722 0 0
+[   90.502 13c] qwx0: intr: 60 runs/s (mhi 0, dp 31, ce 0 0 10 0 0 0 0 0 0), 3040 since attach
+[   93.971 13c] qwx0: join: dp rings in 5 s: rx 568 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 1721 full 0 done 1721 not-acked 0 err 0, rx delivered 2316 dropped 0
+[   93.971 13c] qwx0: rx rates in 5 s: 11a 7 11b 0 HT 561 VHT 0 HE 0 | mcs0-11 7 0 7 11 428 111 4 0 0 0 0 0 | nss-field 0 558 10 0 | bw 20/40/80/160 7 561 0 0
+[   93.971 13c] qwx0: tcp out in 5 s: 12 acks, window min 2014 avg 2042 max 2057 (x64: 125..128 KB), our syn: wscale 6 mss 1460
+[   95.597 13c] qwx0: intr: 40 runs/s (mhi 0, dp 15, ce 0 0 10 0 0 0 0 0 0), 3331 since attach
+[   99.002 13c] qwx0: join: dp rings in 5 s: rx 242 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 2053 full 0 done 2053 not-acked 0 err 0, rx delivered 2558 dropped 0
+[   99.002 13c] qwx0: rx rates in 5 s: 11a 6 11b 0 HT 236 VHT 0 HE 0 | mcs0-11 6 0 4 7 40 132 53 0 0 0 0 0 | nss-field 0 233 9 0 | bw 20/40/80/160 6 236 0 0
+[   99.002 13c] qwx0: tcp out in 5 s: 19 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  100.743 13c] qwx0: intr: 47 runs/s (mhi 0, dp 22, ce 0 0 11 0 0 0 0 0 0), 3611 since attach
+[  101.837 168d] airport: getCARD_CAPABILITIES #54 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  102.282 168e] airport: getCARD_CAPABILITIES #55 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  102.388 168e] airport: getCARD_CAPABILITIES #56 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  104.004 13c] qwx0: join: dp rings in 5 s: rx 172 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 2244 full 0 done 2243 not-acked 0 err 0, rx delivered 2730 dropped 0
+[  104.004 13c] qwx0: rx rates in 5 s: 11a 9 11b 0 HT 163 VHT 0 HE 0 | mcs0-11 9 0 0 0 9 0 148 6 0 0 0 0 | nss-field 0 170 2 0 | bw 20/40/80/160 9 163 0 0
+[  104.004 13c] qwx0: tcp out in 5 s: 44 acks, window min 2000 avg 2046 max 2059 (x64: 125..128 KB), our syn: wscale 6 mss 1460
+[  105.863 13c] qwx0: intr: 85 runs/s (mhi 0, dp 39, ce 0 0 10 0 0 0 0 0 0), 3866 since attach
+[  105.863 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  105.863 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  105.863 13c] qwx0: wmi events since last report: 0x7001:200 other 0
+[  109.037 13c] qwx0: join: dp rings in 5 s: rx 182 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 2475 full 0 done 2475 not-acked 0 err 0, rx delivered 2912 dropped 0
+[  109.037 13c] qwx0: rx rates in 5 s: 11a 9 11b 0 HT 173 VHT 0 HE 0 | mcs0-11 9 0 0 3 6 61 99 4 0 0 0 0 | nss-field 0 177 5 0 | bw 20/40/80/160 9 173 0 0
+[  110.983 13c] qwx0: intr: 13 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 4048 since attach
+[  114.045 13c] qwx0: join: dp rings in 5 s: rx 9 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 2482 full 0 done 2482 not-acked 0 err 0, rx delivered 2921 dropped 0
+[  114.045 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 6 VHT 0 HE 0 | mcs0-11 3 0 0 0 2 0 4 0 0 0 0 0 | nss-field 0 9 0 0 | bw 20/40/80/160 3 6 0 0
+[  116.103 13c] qwx0: intr: 16 runs/s (mhi 0, dp 4, ce 0 0 10 0 0 0 0 0 0), 4113 since attach
+[  119.049 13c] qwx0: join: dp rings in 5 s: rx 83 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 2563 full 0 done 2563 not-acked 0 err 0, rx delivered 3004 dropped 0
+[  119.049 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 79 VHT 0 HE 0 | mcs0-11 4 0 0 3 10 50 16 0 0 0 0 0 | nss-field 0 80 3 0 | bw 20/40/80/160 4 79 0 0
+[  119.049 13c] qwx0: tcp out in 5 s: 16 acks, window min 1993 avg 2043 max 2059 (x64: 124..128 KB), our syn: wscale 6 mss 1460
+[  121.208 13c] qwx0: intr: 65 runs/s (mhi 0, dp 29, ce 0 0 9 0 0 0 0 0 0), 4383 since attach
+[  124.091 13c] qwx0: join: dp rings in 5 s: rx 3500 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3162 full 0 done 3162 not-acked 0 err 0, rx delivered 6504 dropped 0
+[  124.091 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 3498 VHT 0 HE 0 | mcs0-11 2 0 0 0 56 6 3373 63 0 0 0 0 | nss-field 0 3489 11 0 | bw 20/40/80/160 2 3498 0 0
+[  124.091 13c] qwx0: tcp out in 5 s: 27 acks, window min 1962 avg 2034 max 2059 (x64: 122..128 KB), our syn: wscale 6 mss 1460
+[  126.342 13c] qwx0: intr: 31 runs/s (mhi 0, dp 11, ce 0 0 9 0 0 0 0 0 0), 5056 since attach
+[  126.342 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  126.342 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  126.342 13c] qwx0: wmi events since last report: 0x7001:198 other 0
+[  129.108 13c] qwx0: join: dp rings in 5 s: rx 64 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3224 full 0 done 3224 not-acked 0 err 0, rx delivered 6568 dropped 0
+[  129.108 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 62 VHT 0 HE 0 | mcs0-11 2 0 0 1 7 23 31 0 0 0 0 0 | nss-field 0 61 3 0 | bw 20/40/80/160 2 62 0 0
+[  131.463 13c] qwx0: intr: 11 runs/s (mhi 0, dp 1, ce 0 0 10 0 0 0 0 0 0), 5171 since attach
+[  134.071 1690] airport: getCARD_CAPABILITIES #57 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  134.125 13c] qwx0: join: dp rings in 5 s: rx 7 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3227 full 0 done 3227 not-acked 0 err 0, rx delivered 6575 dropped 0
+[  134.126 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 5 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 5 0 0 0 0 0 0 | nss-field 0 7 0 0 | bw 20/40/80/160 2 5 0 0
+[  134.161 168e] airport: getCARD_CAPABILITIES #58 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  134.202 11bf] airport: getCARD_CAPABILITIES #59 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  136.583 13c] qwx0: intr: 15 runs/s (mhi 0, dp 3, ce 0 0 10 0 0 0 0 0 0), 5233 since attach
+[  139.143 13c] qwx0: join: dp rings in 5 s: rx 19 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3246 full 0 done 3246 not-acked 0 err 0, rx delivered 6594 dropped 0
+[  139.143 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 16 VHT 0 HE 0 | mcs0-11 3 0 0 1 1 7 7 0 0 0 0 0 | nss-field 0 17 2 0 | bw 20/40/80/160 3 16 0 0
+[  139.143 13c] qwx0: tcp out in 5 s: 1 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  141.703 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 5301 since attach
+[  144.161 13c] qwx0: join: dp rings in 5 s: rx 9 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3253 full 0 done 3253 not-acked 0 err 0, rx delivered 6603 dropped 0
+[  144.161 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 7 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 7 0 0 0 0 0 | nss-field 0 9 0 0 | bw 20/40/80/160 2 7 0 0
+[  146.823 13c] qwx0: intr: 12 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 5355 since attach
+[  146.824 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  146.824 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  146.824 13c] qwx0: wmi events since last report: 0x7001:201 other 0
+[  149.179 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3262 full 0 done 3262 not-acked 0 err 0, rx delivered 6613 dropped 0
+[  149.179 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 9 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 9 0 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 1 9 0 0
+[  149.179 13c] qwx0: tcp out in 5 s: 6 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  151.944 13c] qwx0: intr: 24 runs/s (mhi 0, dp 7, ce 0 0 10 0 0 0 0 0 0), 5439 since attach
+[  154.196 13c] qwx0: join: dp rings in 5 s: rx 31 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3288 full 0 done 3288 not-acked 0 err 0, rx delivered 6644 dropped 0
+[  154.197 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 29 VHT 0 HE 0 | mcs0-11 2 0 0 1 3 0 23 2 0 0 0 0 | nss-field 0 30 1 0 | bw 20/40/80/160 2 29 0 0
+[  154.197 13c] qwx0: tcp out in 5 s: 6 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  157.064 13c] qwx0: intr: 14 runs/s (mhi 0, dp 1, ce 0 0 10 0 0 0 0 0 0), 5508 since attach
+[  158.962 7da] airport: getCARD_CAPABILITIES #60 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  159.214 13c] qwx0: join: dp rings in 5 s: rx 15 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3316 full 0 done 3316 not-acked 0 err 0, rx delivered 6659 dropped 0
+[  159.214 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 11 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 11 0 0 0 0 0 | nss-field 0 15 0 0 | bw 20/40/80/160 4 11 0 0
+[  162.184 13c] qwx0: intr: 13 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 5595 since attach
+[  164.232 13c] qwx0: join: dp rings in 5 s: rx 18 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3333 full 0 done 3333 not-acked 0 err 0, rx delivered 6677 dropped 0
+[  164.232 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 16 VHT 0 HE 0 | mcs0-11 2 0 0 0 2 0 13 1 0 0 0 0 | nss-field 0 18 0 0 | bw 20/40/80/160 2 16 0 0
+[  166.008 138c] airport: getCARD_CAPABILITIES #61 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  166.079 168f] airport: getCARD_CAPABILITIES #62 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  166.110 168f] airport: getCARD_CAPABILITIES #63 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  167.298 13c] qwx0: intr: 10 runs/s (mhi 0, dp 1, ce 0 0 9 0 0 0 0 0 0), 5650 since attach
+[  167.299 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  167.299 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  167.299 13c] qwx0: wmi events since last report: 0x7001:199 other 0
+[  169.250 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3337 full 0 done 3337 not-acked 0 err 0, rx delivered 6685 dropped 0
+[  169.250 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 4 VHT 0 HE 0 | mcs0-11 4 0 0 0 1 0 3 0 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 4 4 0 0
+[  172.424 13c] qwx0: intr: 17 runs/s (mhi 0, dp 3, ce 0 0 10 0 0 0 0 0 0), 5713 since attach
+[  174.267 13c] qwx0: join: dp rings in 5 s: rx 9 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3342 full 0 done 3342 not-acked 0 err 0, rx delivered 6694 dropped 0
+[  174.267 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 5 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 5 0 0 0 0 0 | nss-field 0 9 0 0 | bw 20/40/80/160 4 5 0 0
+[  177.544 13c] qwx0: intr: 15 runs/s (mhi 0, dp 6, ce 0 0 10 0 0 0 0 0 0), 5775 since attach
+[  179.285 13c] qwx0: join: dp rings in 5 s: rx 30 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 3349 full 0 done 3349 not-acked 0 err 0, rx delivered 6724 dropped 0
+[  179.285 13c] qwx0: rx rates in 5 s: 11a 26 11b 0 HT 4 VHT 0 HE 0 | mcs0-11 26 0 0 0 0 0 4 0 0 0 0 0 | nss-field 0 30 0 0 | bw 20/40/80/160 26 4 0 0
+[  182.664 13c] qwx0: intr: 12 runs/s (mhi 0, dp 3, ce 0 0 10 0 0 0 0 0 0), 6947 since attach
+[  183.175 13c] qwx0: join: data rx EAPOL key-info 0x1382 len 165 protected 0 state RUN
+[  183.175 13c] airport: rsn: eapol-key tx queued (info 0x0302 len 99): 0
+[  183.175 13c] qwx0: join: data tx EAPOL key-info 0x0302 len 131
+[  183.175 13c] airport: rsn: eapol-key rx group msg1 (info 0x1382 ver 2): replay-dropped 0 bad-mic 0, port 1 -> 1, supplicant state 3, ic state 4
+[  183.195 13c] qwx0: join: data rx EAPOL key-info 0x1382 len 165 protected 0 state RUN
+[  183.195 13c] airport: rsn: eapol-key tx queued (info 0x0302 len 99): 0
+[  183.195 13c] qwx0: join: data tx EAPOL key-info 0x0302 len 131
+[  183.195 13c] airport: rsn: eapol-key rx group msg1 (info 0x1382 ver 2): replay-dropped 0 bad-mic 0, port 1 -> 1, supplicant state 3, ic state 4
+[  184.303 13c] qwx0: join: dp rings in 5 s: rx 1744 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4470 full 0 done 4470 not-acked 0 err 0, rx delivered 8468 dropped 0
+[  184.303 13c] qwx0: rx rates in 5 s: 11a 14 11b 0 HT 1730 VHT 0 HE 0 | mcs0-11 14 0 10 416 471 696 133 4 0 0 0 0 | nss-field 0 1318 426 0 | bw 20/40/80/160 14 1730 0 0
+[  184.303 13c] qwx0: net80211 in 5 s: rx_eapol_key +2 | if ierrors +0 oerrors +0
+[  187.784 13c] qwx0: intr: 22 runs/s (mhi 0, dp 5, ce 0 0 10 0 0 0 0 0 0), 7179 since attach
+[  187.784 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  187.784 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  187.785 13c] qwx0: wmi events since last report: 0x7001:201 0x5003:1 other 0
+[  189.320 13c] qwx0: join: dp rings in 5 s: rx 18 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4487 full 0 done 4487 not-acked 0 err 0, rx delivered 8486 dropped 0
+[  189.320 13c] qwx0: rx rates in 5 s: 11a 8 11b 0 HT 10 VHT 0 HE 0 | mcs0-11 8 0 0 1 1 8 0 0 0 0 0 0 | nss-field 0 17 1 0 | bw 20/40/80/160 8 10 0 0
+[  189.320 13c] qwx0: tcp out in 5 s: 1 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  192.377 265a] airport: getCARD_CAPABILITIES #64 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  192.387 2882] airport: getCARD_CAPABILITIES #65 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  192.905 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 7239 since attach
+[  194.338 13c] qwx0: join: dp rings in 5 s: rx 5 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4489 full 0 done 4489 not-acked 0 err 0, rx delivered 8491 dropped 0
+[  194.338 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 2 0 0 0 0 0 0 | nss-field 0 5 0 0 | bw 20/40/80/160 3 2 0 0
+[  197.129 11bf] airport: getCARD_CAPABILITIES #66 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  197.204 11bf] airport: getCARD_CAPABILITIES #67 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  197.234 2263] airport: getCARD_CAPABILITIES #68 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  198.025 13c] qwx0: intr: 10 runs/s (mhi 0, dp 1, ce 0 0 10 0 0 0 0 0 0), 7291 since attach
+[  199.356 13c] qwx0: join: dp rings in 5 s: rx 5 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4492 full 0 done 4492 not-acked 0 err 0, rx delivered 8496 dropped 0
+[  199.356 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 2 0 0 0 0 0 0 | nss-field 0 5 0 0 | bw 20/40/80/160 3 2 0 0
+[  203.145 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 7346 since attach
+[  204.373 13c] qwx0: join: dp rings in 5 s: rx 3 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4493 full 0 done 4493 not-acked 0 err 0, rx delivered 8499 dropped 0
+[  204.373 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 1 0 0 0 0 0 0 | nss-field 0 3 0 0 | bw 20/40/80/160 2 1 0 0
+[  208.265 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 7402 since attach
+[  208.265 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  208.265 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  208.265 13c] qwx0: wmi events since last report: 0x7001:200 other 0
+[  209.391 13c] qwx0: join: dp rings in 5 s: rx 36 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4520 full 0 done 4520 not-acked 0 err 0, rx delivered 8535 dropped 0
+[  209.391 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 33 VHT 0 HE 0 | mcs0-11 3 0 0 1 0 21 11 0 0 0 0 0 | nss-field 0 35 1 0 | bw 20/40/80/160 3 33 0 0
+[  213.385 13c] qwx0: intr: 13 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 7490 since attach
+[  214.409 13c] qwx0: join: dp rings in 5 s: rx 13 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4528 full 0 done 4528 not-acked 0 err 0, rx delivered 8548 dropped 0
+[  214.409 13c] qwx0: rx rates in 5 s: 11a 6 11b 0 HT 7 VHT 0 HE 0 | mcs0-11 6 0 0 0 1 0 6 0 0 0 0 0 | nss-field 0 13 0 0 | bw 20/40/80/160 6 7 0 0
+[  218.505 13c] qwx0: intr: 11 runs/s (mhi 0, dp 3, ce 0 0 10 0 0 0 0 0 0), 7545 since attach
+[  219.427 13c] qwx0: join: dp rings in 5 s: rx 6 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4531 full 0 done 4531 not-acked 0 err 0, rx delivered 8554 dropped 0
+[  219.427 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 2 0 0 0 0 0 | nss-field 0 6 0 0 | bw 20/40/80/160 4 2 0 0
+[  223.625 13c] qwx0: intr: 12 runs/s (mhi 0, dp 1, ce 0 0 10 0 0 0 0 0 0), 7612 since attach
+[  224.444 13c] qwx0: join: dp rings in 5 s: rx 17 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4546 full 0 done 4546 not-acked 0 err 0, rx delivered 8571 dropped 0
+[  224.444 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 15 VHT 0 HE 0 | mcs0-11 2 0 0 0 1 0 14 0 0 0 0 0 | nss-field 0 17 0 0 | bw 20/40/80/160 2 15 0 0
+[  228.253 138c] airport: getCARD_CAPABILITIES #69 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  228.315 1389] airport: getCARD_CAPABILITIES #70 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  228.340 1691] airport: getCARD_CAPABILITIES #71 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  228.745 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 7674 since attach
+[  228.745 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  228.745 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  228.745 13c] qwx0: wmi events since last report: 0x7001:200 other 0
+[  229.462 13c] qwx0: join: dp rings in 5 s: rx 5 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4550 full 0 done 4550 not-acked 0 err 0, rx delivered 8576 dropped 0
+[  229.462 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 3 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 3 0 0 0 0 0 | nss-field 0 5 0 0 | bw 20/40/80/160 2 3 0 0
+[  229.462 13c] qwx0: tcp out in 5 s: 1 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  233.865 13c] qwx0: intr: 12 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 7733 since attach
+[  234.480 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4552 full 0 done 4552 not-acked 0 err 0, rx delivered 8584 dropped 0
+[  234.480 13c] qwx0: rx rates in 5 s: 11a 6 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 6 0 0 0 0 0 1 1 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 6 2 0 0
+[  238.985 13c] qwx0: intr: 22 runs/s (mhi 0, dp 8, ce 0 0 10 0 0 0 0 0 0), 7808 since attach
+[  239.497 13c] qwx0: join: dp rings in 5 s: rx 22 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4567 full 0 done 4567 not-acked 0 err 0, rx delivered 8606 dropped 0
+[  239.497 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 20 VHT 0 HE 0 | mcs0-11 2 0 0 0 1 0 0 19 0 0 0 0 | nss-field 0 22 0 0 | bw 20/40/80/160 2 20 0 0
+[  244.106 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 7865 since attach
+[  244.515 13c] qwx0: join: dp rings in 5 s: rx 12 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4567 full 0 done 4567 not-acked 0 err 0, rx delivered 8618 dropped 0
+[  244.515 13c] qwx0: rx rates in 5 s: 11a 6 11b 0 HT 6 VHT 0 HE 0 | mcs0-11 6 0 0 0 2 0 0 4 0 0 0 0 | nss-field 0 12 0 0 | bw 20/40/80/160 6 6 0 0
+[  249.226 13c] qwx0: intr: 13 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 7926 since attach
+[  249.226 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  249.226 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  249.226 13c] qwx0: wmi events since last report: 0x7001:200 other 0
+[  249.533 13c] qwx0: join: dp rings in 5 s: rx 7 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4572 full 0 done 4572 not-acked 0 err 0, rx delivered 8625 dropped 0
+[  249.533 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 5 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 5 0 0 0 0 | nss-field 0 7 0 0 | bw 20/40/80/160 2 5 0 0
+[  249.533 13c] qwx0: tcp out in 5 s: 2 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  254.346 13c] qwx0: intr: 12 runs/s (mhi 0, dp 4, ce 0 0 10 0 0 0 0 0 0), 7988 since attach
+[  254.550 13c] qwx0: join: dp rings in 5 s: rx 20 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4581 full 0 done 4581 not-acked 0 err 0, rx delivered 8645 dropped 0
+[  254.550 13c] qwx0: rx rates in 5 s: 11a 12 11b 0 HT 8 VHT 0 HE 0 | mcs0-11 12 0 0 0 1 0 0 7 0 0 0 0 | nss-field 0 19 1 0 | bw 20/40/80/160 12 8 0 0
+[  259.365 7da] airport: getCARD_CAPABILITIES #72 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  259.423 2266] airport: getCARD_CAPABILITIES #73 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  259.445 2266] airport: getCARD_CAPABILITIES #74 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  259.466 13c] qwx0: intr: 18 runs/s (mhi 0, dp 6, ce 0 0 10 0 0 0 0 0 0), 8074 since attach
+[  259.568 13c] qwx0: join: dp rings in 5 s: rx 48 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4584 full 0 done 4584 not-acked 0 err 0, rx delivered 8693 dropped 0
+[  259.568 13c] qwx0: rx rates in 5 s: 11a 46 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 46 0 0 0 0 0 0 2 0 0 0 0 | nss-field 0 48 0 0 | bw 20/40/80/160 46 2 0 0
+[  264.586 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4586 full 0 done 4586 not-acked 0 err 0, rx delivered 8701 dropped 0
+[  264.586 13c] qwx0: rx rates in 5 s: 11a 6 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 6 0 0 0 0 0 0 2 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 6 2 0 0
+[  264.586 13c] qwx0: intr: 13 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 8131 since attach
+[  269.604 13c] qwx0: join: dp rings in 5 s: rx 10 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4592 full 0 done 4592 not-acked 0 err 0, rx delivered 8711 dropped 0
+[  269.604 13c] qwx0: rx rates in 5 s: 11a 5 11b 0 HT 5 VHT 0 HE 0 | mcs0-11 5 0 0 0 0 0 0 5 0 0 0 0 | nss-field 0 10 0 0 | bw 20/40/80/160 5 5 0 0
+[  269.706 13c] qwx0: intr: 12 runs/s (mhi 0, dp 3, ce 0 0 10 0 0 0 0 0 0), 8192 since attach
+[  269.706 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  269.706 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  269.706 13c] qwx0: wmi events since last report: 0x7001:199 other 0
+[  274.621 13c] qwx0: join: dp rings in 5 s: rx 5 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4594 full 0 done 4594 not-acked 0 err 0, rx delivered 8716 dropped 0
+[  274.621 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 3 0 0 0 1 0 0 1 0 0 0 0 | nss-field 0 4 1 0 | bw 20/40/80/160 3 2 0 0
+[  274.621 13c] qwx0: tcp out in 5 s: 1 acks, window min 2048 avg 2048 max 2048 (x64: 128..128 KB), our syn: wscale 6 mss 1460
+[  274.826 13c] qwx0: intr: 12 runs/s (mhi 0, dp 1, ce 0 0 10 0 0 0 0 0 0), 8247 since attach
+[  279.639 13c] qwx0: join: dp rings in 5 s: rx 8 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4600 full 0 done 4600 not-acked 0 err 0, rx delivered 8724 dropped 0
+[  279.639 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 5 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 5 0 0 0 0 | nss-field 0 8 0 0 | bw 20/40/80/160 3 5 0 0
+[  279.946 13c] qwx0: intr: 15 runs/s (mhi 0, dp 4, ce 0 0 10 0 0 0 0 0 0), 8310 since attach
+[  284.657 13c] qwx0: join: dp rings in 5 s: rx 7 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4605 full 0 done 4605 not-acked 0 err 0, rx delivered 8731 dropped 0
+[  284.657 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 4 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 4 0 0 0 0 | nss-field 0 7 0 0 | bw 20/40/80/160 3 4 0 0
+[  285.066 13c] qwx0: intr: 10 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 8361 since attach
+[  289.675 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4607 full 0 done 4607 not-acked 0 err 0, rx delivered 8735 dropped 0
+[  289.675 13c] qwx0: rx rates in 5 s: 11a 3 11b 0 HT 1 VHT 0 HE 0 | mcs0-11 3 0 0 0 0 0 0 1 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 3 1 0 0
+[  290.186 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 8414 since attach
+[  290.187 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  290.187 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  290.187 13c] qwx0: wmi events since last report: 0x7001:200 other 0
+[  290.484 1690] airport: getCARD_CAPABILITIES #75 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  290.544 1690] airport: getCARD_CAPABILITIES #76 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  290.566 1691] airport: getCARD_CAPABILITIES #77 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  294.692 13c] qwx0: join: dp rings in 5 s: rx 6 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4609 full 0 done 4609 not-acked 0 err 0, rx delivered 8741 dropped 0
+[  294.692 13c] qwx0: rx rates in 5 s: 11a 4 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 4 0 0 0 0 0 0 2 0 0 0 0 | nss-field 0 6 0 0 | bw 20/40/80/160 4 2 0 0
+[  295.307 13c] qwx0: intr: 11 runs/s (mhi 0, dp 2, ce 0 0 10 0 0 0 0 0 0), 8470 since attach
+[  299.710 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 4612 full 0 done 4612 not-acked 0 err 0, rx delivered 8745 dropped 0
+[  299.710 13c] qwx0: rx rates in 5 s: 11a 2 11b 0 HT 2 VHT 0 HE 0 | mcs0-11 2 0 0 0 0 0 0 2 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 2 2 0 0
+[  300.427 13c] qwx0: intr: 10 runs/s (mhi 0, dp 0, ce 0 0 10 0 0 0 0 0 0), 8524 since attach
+[  303.505 30e9] qwz: sysctl debug.qwz.recover=3 received
+[  303.505 30e9] qwz: engine: debug.qwz.recover=3: forcing one firmware restart
+[  303.505 252] qwz: engine: ==== firmware restart: attempt 1 of 5, reason INTERFACE_INIT ====
+[  303.506 252] qwz: crumb: eng:teardown
+[  303.506 252] qwz: pm: ==== firmware dead: interface down, chip power-down ====
+[  303.506 252] qwx: pm: sleep: waited 0 ms for in-flight state work
+[  303.506 252] qwx0: join: state RUN -> INIT
+[  303.534 252] airport: wcl: link down (join pending 0, link indicated 1)
+[  303.534 252] airport: lqm: -2 (link down)
+[  303.535 252] airport: wcl: event DRIVER_STOPPED (mac_reconfig 0)
+[  303.535 252] qwx0: pm: sleep: powering the chip down
+[  303.535 252] qwx0: teardown step: interface already stopped: deinit only
+[  303.535 252] qwx0: teardown step: deinit: interrupts off
+[  303.535 252] qwx0: teardown step: deinit: core stop
+[  303.536 252] qwx0: teardown step: core stop: QMI firmware stop
+[  303.536 220] airport: ioctl 425 (APPLE80211_IOC_WCL_LEAVE_NETWORK) first asked of the driver
+[  303.537 220] airport: wcl: LEAVE_NETWORK (ic_state INIT, join pending 0)
+[  303.537 220] airport: wcl: LINK_STATE_UPDATE down (bytes[6..8] 00 01 01)
+[  303.538 220] airport: ioctl 437 (APPLE80211_IOC_WCL_ARP_MODE) first asked of the driver
+[  303.545 252] qwx0: teardown step: core stop: flush rx rings
+[  303.545 252] qwx0: teardown step: core stop: CE stop
+[  303.547 252] qwx0: teardown step: core stop: WMI detach
+[  303.547 252] qwx0: teardown step: core stop: REO cleanup
+[  303.548 252] qwx0: teardown step: deinit: pdev destroy
+[  303.553 252] qwx0: teardown step: deinit: chip power down
+[  303.553 252] qwx0: teardown step: power down: force wake
+[  303.559 30eb] airport: getCARD_CAPABILITIES #78 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  303.570 252] qwx0: teardown step: power down: MSI off
+[  303.570 252] qwx0: teardown step: power down: MHI reset
+[  303.583 252] qwx0: teardown step: power down: chip reset
+[  303.737 252] qwx0: teardown step: power down: done
+[  303.737 252] qwx0: teardown step: deinit: free data path
+[  303.740 252] qwx0: teardown step: deinit: QMI service
+[  303.741 252] qwx0: teardown step: deinit: done
+[  303.742 252] qwx0: teardown step: chip is down
+[  303.742 252] qwx: pm: sleep: chip down in 207 ms; saved id 110117cb cmd 0406; full re-init on wake
+[  303.742 252] qwz: crumb: eng:bringup
+[  303.742 252] qwz: pm: ==== firmware restart: recovering the Wi-Fi chip ====
+[  303.742 252] qwz: pm: wake: recovery run from dead-firmware restart
+[  303.743 252] qwx: pm: wake: dev id 110117cb cmd 0406 bar0 a2500004 pmcsr 0008
+[  303.743 252] qwx: pm: wake: PCI ready (recovery step: none (config already valid)) in 0 ms: id 110117cb cmd 0406
+[  303.744 252] qwz: pm: wake: firmware re-init (enable interface)
+[  303.744 252] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 0)
+[  303.744 252] qwz: stage: 16 interface up: boot the firmware again
+[  303.744 252] qwz: stage: 9 chip reset (SoC global reset)
+[  303.904 252] qwz: stage: 10 MHI start (BHI firmware download)
+[  303.907 2f98] airport: getCARD_CAPABILITIES #79 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  303.938 2880] airport: getCARD_CAPABILITIES #80 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  303.938 2880] airport: AWDL VIRTUAL_IF_CREATE #5 version=0 role=6 unk1=0x0 mac=<mac> -> unsupported
+[  303.942 30f8] airport: ioctl 57 (APPLE80211_IOC_MCS) first asked of the driver
+[  303.946 2b9b] airport: getNSS nss 2
+[  303.957 2266] airport: getNSS nss 2
+[  303.968 138c] airport: getNSS nss 2
+[  304.351 252] qwz: stage: 11 DP REO destination ring setup
+[  304.352 252] qwz: stage: 12 WMI init command (firmware configuration)
+[  304.480 252] qwz: stage: 13 HTT version request (after WMI unified ready)
+[  304.481 252] qwz: stage: 14 pdev create (radio, rx rings, regulatory)
+[  304.486 252] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[  304.543 252] airport: wcl: event DRIVER_READY (mac_reconfig 0)
+[  304.543 252] qwz: pm: wake: SUCCESS, total wake recovery 801 ms
+[  304.544 252] qwz: crumb: eng:done
+[  304.544 252] qwz: engine: recovered in 1039 ms (attempt 1)
+[  304.545 252] qwx0: join: state INIT -> SCAN
+[  304.545 3179] airport: getCARD_CAPABILITIES #81 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  304.545 3179] qwx0: interface down: settling a starting scan first
+[  304.575 3179] qwx0: join: state SCAN -> INIT
+[  304.575 3179] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[  304.575 3179] airport: wcl: DRIVER_STOPPED treated as internal (address application): airportd is not notified
+[  304.575 3179] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 1)
+[  304.575 3179] qwz: stage: 16 interface up: boot the firmware again
+[  304.575 3179] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[  304.576 3179] qwx0: address changed: recreating the vdev
+[  304.630 3179] airport: wcl: event DRIVER_READY (mac_reconfig 1)
+[  304.630 3179] airport: wcl: DRIVER_READY treated as internal (address application): airportd is not notified
+[  304.630 252] qwx0: join: state INIT -> SCAN
+[  304.631 220] airport: getCARD_CAPABILITIES #82 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  304.637 452] airport: getCARD_CAPABILITIES #83 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  304.667 220] airport: WCL scan req! #1: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 1 first 149/0x12 list 0 probes 0 | state SCAN idle 0 scanPending 1 joinPending 0 bgscan 0 skip 1 prev_ssid_len 0 | deferred (waiting for the in-flight scan before restart) family flags 0x8 active 40 passive 110 rest 45
+[  304.725 13c] qwx0: join: dp rings in 5 s: rx 4 reo-exception 0 wbm-error 0 rxdma-error 0 (state SCAN) | totals: tx sent 4615 full 0 done 4615 not-acked 0 err 0, rx delivered 8749 dropped 0
+[  304.725 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 3 VHT 0 HE 0 | mcs0-11 1 0 0 0 0 0 0 3 0 0 0 0 | nss-field 0 4 0 0 | bw 20/40/80/160 1 3 0 0
+[  304.725 13c] qwx0: net80211 in 5 s: rx_mgtdiscard +1 scan_active +2 | if ierrors +0 oerrors +0
+[  305.535 13c] qwx0: intr: 121 runs/s (mhi 0, dp 0, ce 0 0 83 0 0 0 0 0 0), 8772 since attach
+[  308.150 30f8] airport: getNSS nss 2
+[  308.516 31ea] airport: WCL deferred scan restarted after 3849 ms
+[  310.755 13c] qwx0: net80211 in 5 s: rx_mgtdiscard +3 | if ierrors +0 oerrors +0
+[  310.755 13c] qwx0: intr: 26 runs/s (mhi 0, dp 0, ce 0 0 24 0 0 0 0 0 0), 8860 since attach
+[  310.755 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:556/4096
+[  310.755 13c] qwx0: rx buffers: 1462 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  310.755 13c] qwx0: wmi events since last report: 0x7001:154 0x5002:1 0x5003:4 0x6007:1 0x3:1 0x1:1 0x4009:1 0x16005:1 0x3a001:2 0x2:1 0x4010:1 0x3001:81 other 44
+[  314.620 32c6] airport: WCL scan done #6: id 1 status 0x0 (Success) age 9953 ms | completed 1 skip 0 state SCAN idle 1
+[  314.670 220] qwx0: join: state SCAN -> INIT
+[  314.670 220] airport: wcl: event DRIVER_STOPPED (mac_reconfig 1)
+[  314.670 220] airport: wcl: DRIVER_STOPPED treated as internal (address application): airportd is not notified
+[  314.670 220] airport: wcl: event DRIVER_RESET_BEGIN (mac_reconfig 1)
+[  314.670 220] qwz: stage: 16 interface up: boot the firmware again
+[  314.671 220] qwz: stage: 17 interface start (MAC start, interrupts on, first scan)
+[  314.671 220] qwx0: address changed: recreating the vdev
+[  314.695 220] airport: wcl: event DRIVER_READY (mac_reconfig 1)
+[  314.695 220] airport: wcl: DRIVER_READY treated as internal (address application): airportd is not notified
+[  314.695 220] airport: WCL join raw #2: auth lower 1 upper 0x8 ssid_len 14 | key len 32 cipher 6 (PMK) flags 0x0 index 0 isPassphrase 0 printable 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | pmk_len? @1d8 0 @1dc 0 | candidates 1 | decodeJoin: accepted
+[  314.695 220] qwz: WCL join ssid_len=14 bssid=<mac> chanspec=0xd095 auth lower=1 upper=0x8 -> personal, key len=32 type=6, rsn_ie len=22
+[  314.696 220] airport: WCL join start #2: ssid_len 14 bssid <mac> chanspec 0xd095 auth lower 1 upper 0x8 -> personal (supported 1) | key len 32 cipher 6 isPassphrase 0 | rsn_ie len 22 akm=000fac:2 caps=0x0000 | state 0 scanPending 0 joinPending 0
+[  314.696 252] qwx0: join: state INIT -> SCAN
+[  315.834 13c] qwx0: net80211 in 5 s: scan_active +1 | if ierrors +0 oerrors +0
+[  316.143 13c] qwx0: intr: 48 runs/s (mhi 0, dp 0, ce 0 0 44 0 0 0 0 0 0), 9072 since attach
+[  317.690 13c] airport: join pick #7: nodes 1 rejected 0 (fail bits or'd 0x0) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -63
+[  317.690 13c] airport: rsn: join: the AP offers AKMs 0x2, RSN caps 0x000c, RSNXE caps 0x00; this join uses AKM 0x2, management frame protection off (WPA3 switch 0)
+[  317.690 252] qwx0: join: state SCAN -> AUTH
+[  317.802 252] qwx0: join: mgmt tx subtype 0xb0 len 30
+[  317.803 13c] qwx0: join: mgmt tx done subtype 0xb0 status 0 ppdu_id 1185053 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[  317.804 13c] qwx0: join: mgmt rx subtype 0xb0 len 41 status 0x0 rssi -62 state AUTH
+[  317.804 252] qwx0: join: state AUTH -> ASSOC
+[  317.804 252] qwx0: join: peer assoc deferred to RUN (QCA6390 order)
+[  317.804 252] qwx0: join: mgmt tx subtype 0x00 len 119
+[  317.804 252] qwx0: join: frame 00 00 00 00 c8 d7 19 3f da 05 fa 4d 27 f3 09 ac c8 d7 19 3f da 05 10 00 01 04 64 00 00 0e 44 4c 4f 41 43 32 32 20 2d 20 35 47 48 7a 01 08 8c 12 98 24 b0 48 60 6c 30 1a 01 00 00 0f ac 04 01 00 00 0f ac 04 01 00 00 0f ac 02 8c 00 00 00 00 0f ac 06 2d 1a 6e 08 03 ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 dd 07 00 50 f2 02 00 01 00 
+[  317.804 252] qwx0: join: mgmt send by reference: len 119 (64 inline) paddr 0x13313000 (assoc/large)
+[  317.805 13c] qwx0: join: mgmt tx done subtype 0x00 status 0 ppdu_id 1180958 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[  317.806 13c] qwx0: join: mgmt rx subtype 0x10 len 194 status 0x0 rssi -62 state ASSOC
+[  317.806 13c] airport: wcl: event STA_ASSOC_DONE ic_assoc_status 0x0 joinPending 1 assocNotified 0 state ASSOC chan 149
+[  317.806 252] qwx0: join: state ASSOC -> RUN
+[  317.806 252] qwx0: join: associated, aid 5: peer assoc + vdev up
+[  317.813 13c] qwx0: join: data rx EAPOL key-info 0x008a len 155 protected 0 state RUN
+[  317.813 13c] airport: rsn: eapol-key tx queued (info 0x010a len 127): 0
+[  317.813 13c] qwx0: join: data tx EAPOL key-info 0x010a len 159
+[  317.813 13c] airport: rsn: eapol-key rx 4-way msg1 (info 0x008a ver 2): replay-dropped 0 bad-mic 0, port 0 -> 0, supplicant state 2, ic state 4
+[  317.815 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -62 state RUN
+[  317.833 13c] qwx0: join: data rx EAPOL key-info 0x13ca len 189 protected 0 state RUN
+[  317.833 13c] airport: rsn: eapol-key tx queued (info 0x030a len 99): 0
+[  317.833 13c] qwx0: join: data tx EAPOL key-info 0x030a len 131
+[  317.833 13c] airport: rsn: eapol-key rx 4-way msg3 (info 0x13ca ver 2): replay-dropped 0 bad-mic 0, port 0 -> 0, supplicant state 3, ic state 4
+[  317.835 252] airport: wcl: link up (join pending 1, link indicated 0)
+[  317.835 252] airport: lqm: 100 (link up)
+[  317.836 220] airport: wcl: LINK_STATE_UPDATE up (bytes[6..8] 01 00 01)
+[  317.836 220] airport: wcl: LINK_STATE_UPDATE up (bytes[6..8] 01 01 00)
+[  317.850 32d1] airport: getRATE rate 15 (rx 0 kbps)
+[  317.856 330b] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[  317.859 32d3] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[  317.864 32cb] airport: getCARD_CAPABILITIES #84 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  317.865 32cb] airport: AWDL VIRTUAL_IF_CREATE #6 version=0 role=6 unk1=0x0 mac=<mac> -> unsupported
+[  317.867 3313] airport: getRATE rate 15 (rx 0 kbps)
+[  317.896 2f98] airport: getCARD_CAPABILITIES #85 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  317.909 32d0] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[  317.911 1389] airport: getMCS_VHT refused: curmode 4 bss 0xffffff9f91b80010 flags 0x6c51a
+[  317.915 2f98] airport: getCARD_CAPABILITIES #86 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  317.916 32d3] airport: getRATE rate 60 (rx 0 kbps)
+[  317.927 2b9c] airport: getRATE rate 60 (rx 0 kbps)
+[  317.953 220] airport: WCL scan req #6: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 13 first 1/0x8a 2/0x8a 3/0x8a list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[  317.954 3309] airport: getCARD_CAPABILITIES #87 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  317.975 2b9c] airport: getRATE rate 60 (rx 0 kbps)
+[  318.032 330e] airport: getRATE rate 60 (rx 0 kbps)
+[  318.116 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -61 state RUN
+[  318.116 13c] qwx0: ba: ADDBA from the AP: tid 0 window 64 ssn 7 timeout 0 -> setting up
+[  318.246 32d0] airport: getNSS nss 2
+[  319.786 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -63 state RUN
+[  320.394 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -61 state RUN
+[  320.656 252] qwx0: ba: tid 0 reorder queue setup: ok, accepting (0)
+[  320.656 252] qwx0: join: mgmt tx subtype 0xd0 len 33
+[  320.693 13c] qwx0: join: mgmt tx done subtype 0xd0 status 0 ppdu_id 1185122 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[  320.847 13c] qwx0: join: dp rings in 5 s: rx 241 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 5109 full 0 done 5109 not-acked 0 err 0, rx delivered 8990 dropped 0
+[  320.847 13c] qwx0: rx rates in 5 s: 11a 17 11b 0 HT 224 VHT 0 HE 0 | mcs0-11 22 0 4 1 31 0 164 19 0 0 0 0 | nss-field 0 213 28 0 | bw 20/40/80/160 22 219 0 0
+[  320.847 13c] qwx0: net80211 in 5 s: rx_eapol_key +2 ht_rx_ba_agreements +1 ht_tx_ba_agreements +1 | if ierrors +0 oerrors +0
+[  321.010 330e] airport: getNSS nss 2
+[  321.402 13c] qwx0: intr: 102 runs/s (mhi 0, dp 22, ce 0 0 63 0 0 0 0 0 0), 9459 since attach
+[  321.599 3167] airport: getCARD_CAPABILITIES #88 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  321.671 3315] airport: getCARD_CAPABILITIES #89 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  321.696 30f8] airport: getCARD_CAPABILITIES #90 (capsae 0): caps[2] 0e [3] 20 [4] 01 [5] 40 [6] 00 [9] 02 [17] 00
+[  322.418 13c] qwx0: join: mgmt rx subtype 0xd0 len 33 status 0x0 rssi -63 state RUN
+[  322.418 13c] qwx0: ba: ADDBA from the AP: tid 1 window 64 ssn 0 timeout 0 -> setting up
+[  322.418 a13] qwx0: ba: tid 1 reorder queue setup: ok, accepting (0)
+[  322.418 a13] qwx0: join: mgmt tx subtype 0xd0 len 33
+[  322.420 13c] qwx0: join: mgmt tx done subtype 0xd0 status 0 ppdu_id 1185154 ack_rssi 0 (0 = acked; no ppdu_id = never sent)
+[  324.990 13c] airport: join pick #8: nodes 7 rejected 6 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -65
+[  324.990 34ee] airport: WCL scan done #7: id 1 status 0x0 (Success) age 7037 ms | completed 1 skip 0 state RUN idle 0
+[  324.999 220] airport: WCL scan req #7: id 1 type 1 ssid_len 0 ssid_hash 811c9dc5 bssid zero ch 25 first 36/0x92 40/0x92 44/0x92 list 0 probes 0 | state RUN idle 0 scanPending 1 joinPending 0 bgscan 1 skip 0 prev_ssid_len 0 | launched (bgscan)
+[  325.863 13c] qwx0: join: dp rings in 5 s: rx 187 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 5382 full 0 done 5382 not-acked 0 err 0, rx delivered 9177 dropped 0
+[  325.863 13c] qwx0: rx rates in 5 s: 11a 7 11b 0 HT 180 VHT 0 HE 0 | mcs0-11 7 0 0 0 10 0 149 21 0 0 0 0 | nss-field 0 184 3 0 | bw 20/40/80/160 7 180 0 0
+[  325.863 13c] qwx0: net80211 in 5 s: ht_rx_ba_agreements +1 | if ierrors +0 oerrors +0
+[  325.863 13c] qwx0: tcp out in 5 s: 36 acks, window min 2021 avg 2046 max 2059 (x64: 126..128 KB), our syn: wscale 6 mss 1460
+[  326.643 13c] qwx0: intr: 43 runs/s (mhi 0, dp 4, ce 0 0 31 0 0 0 0 0 0), 9797 since attach
+[  329.379 13c] airport: join pick #9: nodes 7 rejected 6 (fail bits or'd 0x70) name-matched-but-rejected 0 (strongest: ch -1 rssi 0 fail 0x0); picked yes ch 149 rssi -62
+[  329.379 3575] airport: WCL scan done #8: id 1 status 0x0 (Success) age 4380 ms | completed 1 skip 0 state RUN idle 0
+[  330.870 13c] qwx0: join: dp rings in 5 s: rx 52 reo-exception 0 wbm-error 0 rxdma-error 0 (state RUN) | totals: tx sent 5453 full 0 done 5453 not-acked 0 err 0, rx delivered 9229 dropped 0
+[  330.870 13c] qwx0: rx rates in 5 s: 11a 1 11b 0 HT 51 VHT 0 HE 0 | mcs0-11 1 0 0 0 4 0 37 10 0 0 0 0 | nss-field 0 50 2 0 | bw 20/40/80/160 1 51 0 0
+[  331.750 13c] qwx0: intr: 49 runs/s (mhi 0, dp 20, ce 0 0 10 0 0 0 0 0 0), 9992 since attach
+[  331.751 13c] qwx0: rings (20 s): 57s:510/512 58s:510/512 61s:510/512 104s:32766/32767 128s:2018/4096
+[  331.751 13c] qwx0: rx buffers: 0 of 4096 slots unposted; refill shortfalls: mbuf 0 cluster 0 dma-map 0 ring 0; retries 0
+[  331.751 13c] qwx0: wmi events since last report: 0x3001:303 0x7001:124 0x4002:156 0x5006:1 0x5001:1 0x7006:4 0x6006:1 0x5003:2 other 0
+"

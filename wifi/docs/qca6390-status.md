@@ -249,12 +249,54 @@ sudo sysctl debug.qwz.recover=3      # one forced firmware restart
 sysctl debug.qwz.state               # episodes should go up, state UP
 ```
 
-Expect Wi-Fi to drop for about a second and come back by itself, with the
-networks still listed. An empty menu afterwards means the notification fix is
-still wrong, and the log will say so: look for
-`DRIVER_READY of a chip restart kept` (the fix firing) against
+Expect the chip back in about a second and the rejoin 10 to 30 s later: the
+rejoin is airportd-paced, since every `DRIVER_STOPPED` wipes `ic_psk` and the
+PMKSA, so the driver cannot rejoin by itself. An empty menu and no rejoin after
+a minute means the notification fix is still wrong, and the log distinguishes
+the cases: `DRIVER_READY of a chip restart kept` (the fix firing) against
 `treated as internal (address application): airportd is not notified` (the
-bug).
+swallow).
+
+### What the forced restart proved (2026-12-06, log `logs/qwzmaclog-forced-restart.txt`)
+
+**The teardown and the recovery work, from a live association, and macOS
+reconnects on its own.** From `RUN`:
+
+```
+303.505  sysctl debug.qwz.recover=3 received
+303.506  pm: ==== firmware dead: interface down, chip power-down ====
+303.535  teardown step: interface already stopped: deinit only
+         ... every step: QMI firmware stop, flush rx rings, CE stop, WMI
+             detach, REO cleanup, pdev destroy, force wake, MSI off,
+             MHI reset, chip reset
+303.742  teardown step: chip is down                 (237 ms, no freeze)
+304.543  wcl: event DRIVER_READY (mac_reconfig 0)
+304.544  engine: recovered in 1039 ms (attempt 1)
+314.696  WCL join start #2 ... key len 32            (airportd, keychain key)
+317.806  join: state ASSOC -> RUN
+```
+
+`debug.qwz.state`: `UP episodes=1 given_up=0 fails=0`, and the interface was
+back with its address and default route. 14 s end to end.
+
+**The notification fix was NOT exercised, so it stays unproven.** The
+recovery own `DRIVER_READY` arrived at 304.543 with `mac_reconfig 0`, and the
+address application only began 32 ms later, at 304.575. Nothing was swallowed,
+`DriverAvailable` was posted on the ordinary path, and the
+`ic_wcl_chip_restart` branch never ran (no `chip restart kept` line in the
+log). The race needs the address application to land in the few tens of
+milliseconds *before* the READY, which is not controllable from outside.
+
+**A refinement the new log line gave for free: a swallowed READY is not always
+fatal.** At 43.4 s on the same boot both the `DRIVER_STOPPED` and the
+`DRIVER_READY` of an address application were swallowed, and `WCL join start
+#1` fired immediately afterwards on the same thread -- `resumeWCLJoin()`
+replaying a *deferred* join. So the empty-menu failure needs **both** a
+swallowed READY **and** no deferred join to replay. That is why the earlier
+boot died there and this one did not, and it narrows where the fix matters.
+
+Proving it deliberately would need a test-only knob that holds the recovery
+READY long enough for the address application to land first.
 
 A loose end seen in the same reports and not explained: `rx buffers: 2020 of
 4096 slots unposted` after a re-init, where a first boot shows `0 of 4096`.
