@@ -119,10 +119,10 @@ flooding the ring.
 
 ## Open problems (in priority order)
 
-### 1. No chip teardown: recovery, sleep/wake and Wi-Fi off/on cannot work
+### 1. Chip teardown: done, on by default since 2026-12-06 (was the top problem)
 
-**Booted on 2026-12-06. The teardown itself works; it is held back by the
-scan problem in item 2 below, so `qwx_teardown=1` is off again.**
+**Fixed.** Kept here because the reasoning matters for the rest of the file.
+The teardown is on by default; `qwx_teardown=0` restores the old behaviour.
 
 What the boot proved, with `qwx_teardown=1`:
 
@@ -165,16 +165,13 @@ broken out into its five steps, and the previously unlabelled
 `sc->ops.power_down` inside `qwx_core_deinit` has a line of its own. A freeze
 should now name the step that started it.
 
-How to test it, least dangerous first. `qwx_teardown=1` changes three paths,
-all of which go through `chipDown` -> `sleepHardware`:
-
-1. **Wi-Fi off, then on, from the menu.** The safest test: if it freezes, a
-   power cycle recovers and the next boot is unaffected. Do this one first.
-2. A firmware restart (the recovery engine, after a crash or a data stall).
-3. System sleep. Riskiest, and `pmset -a sleep 0` is set anyway: leave it last.
-
-Save the log after each (`ioreg -l -w0 -r -k QwzMacLog`) and read the
-`teardown step:` lines. The last one printed is the step that hung.
+The teardown is reached by three paths, all through `chipDown` ->
+`sleepHardware`: Wi-Fi off/on, a firmware restart (the recovery engine), and
+system sleep. The first two are proven; **system sleep has never been tried**,
+and `pmset -a sleep 0` is still the advice. If anything there hangs, the
+`teardown step:` lines in the log ring name the step that started last, and
+they are published as they are written, so they survive a freeze
+(`ioreg -l -w0 -r -k QwzMacLog`).
 
 Not yet done: the `was_running` branch of `qwx_macos_hard_stop()` is unreachable
 today (every caller stops the interface first), and `qwx_init_task`'s crash
@@ -455,7 +452,7 @@ hold key material.
 | `qwx_poll=1` | poll mode instead of MSI |
 | `qwx_recover=1` | restart crashed firmware automatically (default: hold) |
 | `debug.qwz.recover=3` | (sysctl, not a boot-arg) force one firmware restart on a healthy chip, to exercise the recovery path |
-| `qwx_teardown=1` | power the chip down when the firmware must go away (Wi-Fi off, sleep, a firmware restart) instead of keeping it up and refusing to come back. Opt-in until a boot proves it: powering a live firmware down froze this machine once |
+| `qwx_teardown=0` | keep the firmware up when it must go away (Wi-Fi off, sleep, a firmware restart) instead of powering the chip down: the pre-2026-12-06 behaviour, where Wi-Fi needs a restart of the Mac afterwards. The teardown is on by default |
 | `qwx_noba=1` | refuse receive block-ack |
 | `-qwxoff` | do not attach AirportQCA6390 |
 

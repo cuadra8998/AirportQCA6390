@@ -3757,19 +3757,25 @@ qwx_macos_crash_step(struct qwx_softc *sc, const char *what)
 }
 
 /*
- * qwx_teardown=1 in boot-args: power the chip down when the firmware has to
- * go away (system sleep, a firmware restart), instead of keeping it up and
- * refusing to come back. Powering a live firmware down froze this machine
- * once, at attach with qwz_stage=15, and no log of it was ever captured
- * because the step lines above were gated on a crash; until a boot proves the
- * path, it stays opt-in.
+ * Power the chip down when the firmware has to go away (system sleep, a
+ * firmware restart), instead of keeping it up and refusing to come back.
+ *
+ * On by default since 2026-12-06, when a forced restart
+ * (debug.qwz.recover=3) proved it on hardware: from a live association the
+ * teardown ran every step in 237 ms without freezing, the firmware came back
+ * in 1039 ms and macOS rejoined by itself. Before that it was opt-in, because
+ * powering a live firmware down had frozen this machine once, at attach with
+ * qwz_stage=15.
+ *
+ * qwx_teardown=0 in boot-args restores the old behaviour: the firmware is kept
+ * up and Wi-Fi needs a restart of the Mac after a crash or a sleep.
  */
 int
 qwx_macos_teardown_enabled(struct qwx_softc *sc)
 {
-	int v = 0;
-
 	if (sc->macos_teardown == 0) {
+		int v = 1;	/* absent boot-arg leaves this alone */
+
 		PE_parse_boot_argn("qwx_teardown", &v, sizeof(v));
 		sc->macos_teardown = v != 0 ? 1 : -1;
 	}

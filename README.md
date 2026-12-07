@@ -32,9 +32,10 @@ OpenCore on a USB stick.
 | Driver loads, firmware boots, networks listed | Works |
 | WPA2-Personal join, DHCP, browsing | Works |
 | Speed | About 40-56 Mbit/s down, after a transmit-ring fix roughly doubled it (Linux on the same laptop: about 110 down). Rate control is the next lead |
-| Stability | The link stays up. The firmware crash under sustained traffic (`cmnos_thread.c` line 494) stopped reproducing after the transmit-ring fix, but has not been soaked long enough to call it fixed. On a crash the driver saves a dump and keeps the system running, but the firmware cannot be restarted (the QCA6390 chip teardown is not ported): reboot |
+| Stability | The link stays up, and a firmware restart recovers on its own in about a second, with macOS rejoining by itself. The firmware crash under sustained traffic (`cmnos_thread.c` line 494) stopped reproducing after the transmit-ring fix, but has not been soaked long enough to call it fixed |
 | 802.11 modes | 802.11a/b/g/n only (the qwx base advertises no ac/ax capabilities) |
-| WPA3, AirDrop/AWDL, sleep/wake, Bluetooth | Not supported |
+| WPA3, AirDrop/AWDL, Bluetooth | Not supported |
+| Sleep/wake | Untried: the chip teardown it needs works now, but `pmset -a sleep 0` is still the advice |
 
 Not for daily use yet.
 
