@@ -121,8 +121,23 @@ flooding the ring.
 
 ### 1. No chip teardown: recovery, sleep/wake and Wi-Fi off/on cannot work
 
-**A first cut is on `feat/qca6390-teardown`, behind `qwx_teardown=1`, and has
-not been booted yet.**
+**Booted on 2026-12-06. The teardown itself works; it is held back by the
+scan problem in item 2 below, so `qwx_teardown=1` is off again.**
+
+What the boot proved, with `qwx_teardown=1`:
+
+- The teardown runs end to end and **does not freeze**: every step logged, chip
+  down in 193 ms the first time and 197 ms the second. The `qwz_stage=15`
+  freeze that made this port adopt the Linux model did not reproduce.
+- The recovery engine recovers for the first time: `engine: recovered in 984 ms
+  (attempt 1)`, `debug.qwz.state` `UP episodes=1 fails=0`. The same boot would
+  previously have burned five attempts in 0 ms each and ended in `GIVEN UP`.
+- Wi-Fi off/on works: a full cold re-init through every stage (9 chip reset,
+  10 MHI, 11 DP REO, 12 WMI init, 13 HTT, 14 pdev create, 17 interface start)
+  in 802 ms, from a `networksetup -setairportpower` toggle.
+
+So item 1 is no longer the blocker. Log: `logs/` (saved as
+`qwzmaclog-teardown-boot.txt`).
 
 What the gap is. This port follows ath11k's Linux model: the firmware boots
 once at attach and is kept up, and interface down only stops the interface
@@ -167,7 +182,48 @@ branch calls `qwx_core_deinit()` without clearing `pdevs_active`, which
 `qwx_stop()` does -- a latent bug in the existing crash path, fixed only inside
 the new function.
 
-### 2. Firmware crash under sustained traffic: status unknown
+### 2. After a chip re-init, scans succeed but report no networks
+
+Found by the teardown boot, and now the thing that blocks it. Once the chip has
+been re-initialised (recovery, or Wi-Fi off/on), the radio comes up, the vdev is
+re-created without error and `DRIVER_READY` fires, but **no network ever reaches
+the Wi-Fi menu** and the station never associates.
+
+What the log shows, which is why this is odd:
+
+- Scans launch and finish successfully, on both bands:
+  `WCL scan req #1 ... launched` -> `WCL scan done #1: id 1 status 0x0
+  (Success) age 3886 ms`, then the same for the 5 GHz channel set.
+- The chip is receiving: 20 to 31 WMI management-rx events (`0x7001`) per
+  report, which is beacons arriving.
+- net80211 drops nothing: the 5 s line prints only `scan_active +2`, no drop
+  counters.
+
+So beacons arrive and the scan completes, but the results do not become
+networks. The lead to follow is between the WMI management-rx handler and
+`ieee80211_input`/the scan result list, not the firmware.
+
+One concrete anomaly in the same reports: `rx buffers: 2020 of 4096 slots
+unposted` after a re-init, where a first boot shows `0 of 4096`. Half the rx
+ring is never posted again after `qwx_dp_free()` and the re-allocation. Worth
+checking first, together with whether the NULL guard added in `09249a1`
+(`rx_data == NULL || bufs_max == 0`) latches off a ring that the re-init is
+supposed to bring back.
+
+### 3. The vdev/scan race is not eliminated
+
+`e89c592` made it rarer, not impossible. On the teardown boot it fired again at
+22.8 s: `interface down: settling a starting scan first` ran and the scan did
+reach IDLE within 31 ms, but the vdev re-create that followed still ended in
+`tx credits timeout` -> `failed to set vdev 0 tx encap mode: 35` ->
+`vdev re-create failed: 35`. So the settle is not the whole fix; the firmware
+stops granting WMI tx credits for another reason. The earlier `UP episodes=0`
+reading meant the race had not fired on that boot, not that it could not.
+
+With the teardown enabled this is survivable (the engine recovers in under a
+second); without it, it is still the "Wi-Fi dies" path.
+
+### 4. Firmware crash under sustained traffic: status unknown
 
 - The assert was always the same: `Asserted in:0x104b8a8:0x16d5ef0, line#494`,
   file `cmnos_thread.c` (the firmware's scheduler), in every crash with a dump
@@ -194,7 +250,7 @@ the new function.
   REO queue/timeout configuration against Linux, and a command-by-command
   comparison of WMI/HTT setup against Linux ath11k for QCA6390.
 
-### 3. Download ~40-56 Mbit/s (Linux on the same machine: ~110)
+### 5. Download ~40-56 Mbit/s (Linux on the same machine: ~110)
 
 Roughly 2x better than before fix 3 and roughly 2x short of Linux.
 
@@ -211,7 +267,7 @@ Roughly 2x better than before fix 3 and roughly 2x short of Linux.
 - `IOLinkSpeed` is a hardcoded placeholder (`54000000`) and `Opkts` is never
   incremented; both are cosmetic but misleading when reading `ioreg`.
 
-### 4. Multi-MSI is blocked by IOKit, not unimplemented
+### 6. Multi-MSI is blocked by IOKit, not unimplemented
 
 **This corrects an earlier reading of this file and of
 [qca6390.md](qca6390.md).** `pci_intr_enable_msivec()` in
@@ -230,7 +286,7 @@ So `sc->num_msivec` falls back to 1 and qwx runs its one-MSI path (the same one
 OpenBSD machines without multi-MSI use). This is also **not** the throughput
 limit: handler runs peak at 74/s. Do not spend time here expecting speed.
 
-### 5. Later
+### 7. Later
 
 - 802.11ac/ax (the link is 11n: the OpenBSD qwx base only does HT).
 - Sleep/wake (unsupported: keep `pmset -a sleep 0`). Blocked on item 1.
